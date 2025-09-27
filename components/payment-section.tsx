@@ -10,6 +10,7 @@ import { Separator } from "@/components/ui/separator"
 import { CreditCard, Smartphone, Wallet, Shield, CheckCircle } from "lucide-react"
 import { useBooking } from "@/contexts/booking-context"
 import { ThankYouSection } from "./thank-you-section"
+import { toast } from "sonner"
 
 export function PaymentSection() {
   const [paymentMethod, setPaymentMethod] = React.useState("promptpay")
@@ -123,12 +124,23 @@ export function PaymentSection() {
 
           if (!response.ok) {
             console.error('Failed to send email:', await response.text())
+            toast.warning("การจองสำเร็จ แต่ไม่สามารถส่งอีเมลยืนยันได้", {
+              description: "กรุณาติดต่อทีมงานเพื่อขอใบยืนยัน",
+              duration: 7000,
+            })
           } else {
             console.log('Confirmation email sent successfully')
+            toast.success("ส่งอีเมลยืนยันแล้ว!", {
+              description: "กรุณาตรวจสอบอีเมลของท่าน",
+              duration: 5000,
+            })
           }
         } catch (emailError) {
           console.error('Error sending email:', emailError)
-          // Don't fail the payment process if email fails
+          toast.warning("การจองสำเร็จ แต่ไม่สามารถส่งอีเมลยืนยันได้", {
+            description: "กรุณาติดต่อทีมงานเพื่อขอใบยืนยัน",
+            duration: 7000,
+          })
         }
       }
       
@@ -139,10 +151,40 @@ export function PaymentSection() {
         transactionId,
         paymentMethod: paymentMethodName
       })
+
+      // Show success toast
+      toast.success("จองสำเร็จ!", {
+        description: `รหัสการจอง: ${bookingId}`,
+        duration: 5000,
+      })
+
+      // Scroll to thank you section after a short delay (works on all screen sizes)
+      setTimeout(() => {
+        const thankYouSection = document.getElementById('thank-you-section')
+        if (thankYouSection) {
+          // Use scrollIntoView for better cross-device compatibility
+          thankYouSection.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+            inline: 'nearest'
+          })
+        } else {
+          // Fallback to scroll to top if section not found
+          window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+          })
+        }
+      }, 800) // Slightly longer delay to ensure Thank You section is rendered
       
     } catch (error) {
       console.error('Payment error:', error)
-      // Handle payment error here
+      
+      // Show error toast
+      toast.error("เกิดข้อผิดพลาดในการชำระเงิน", {
+        description: "กรุณาลองใหม่อีกครั้ง",
+        duration: 5000,
+      })
     } finally {
       setIsProcessing(false)
     }
