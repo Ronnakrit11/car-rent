@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Plane, MapPin, Users, Luggage } from "lucide-react"
+import { Plane, MapPin, Users, Luggage, Star, Check } from "lucide-react"
 
 const routes = [
   {
@@ -53,9 +53,91 @@ const vehicles = [
   },
 ]
 
+const carModels = {
+  Sedan: [
+    {
+      id: "toyota-camry",
+      name: "Toyota Camry",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "WiFi"],
+      image: "/images/toyota-camry.jpg",
+      rating: 4.8,
+    },
+    {
+      id: "honda-accord",
+      name: "Honda Accord",
+      year: "2023",
+      features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
+      image: "/images/honda-accord.jpg",
+      rating: 4.7,
+    },
+    {
+      id: "nissan-altima",
+      name: "Nissan Altima",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "Bluetooth", "GPS"],
+      image: "/images/nissan-altima.jpg",
+      rating: 4.6,
+    },
+  ],
+  SUV: [
+    {
+      id: "toyota-fortuner",
+      name: "Toyota Fortuner",
+      year: "2023",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "WiFi", "กระจกฟิล์ม"],
+      image: "/images/toyota-fortuner.jpg",
+      rating: 4.9,
+    },
+    {
+      id: "ford-everest",
+      name: "Ford Everest",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "Android Auto"],
+      image: "/images/ford-everest.jpg",
+      rating: 4.8,
+    },
+    {
+      id: "isuzu-mu-x",
+      name: "Isuzu MU-X",
+      year: "2023",
+      features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
+      image: "/images/isuzu-mu-x.jpg",
+      rating: 4.7,
+    },
+  ],
+  Van: [
+    {
+      id: "toyota-hiace",
+      name: "Toyota Hiace",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะนั่งสบาย", "GPS", "WiFi", "ที่วางกระเป๋า"],
+      image: "/images/toyota-hiace.jpg",
+      rating: 4.8,
+    },
+    {
+      id: "hyundai-h1",
+      name: "Hyundai H1",
+      year: "2023",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "Android Auto", "โต๊ะพับได้"],
+      image: "/images/hyundai-h1.jpg",
+      rating: 4.9,
+    },
+    {
+      id: "nissan-urvan",
+      name: "Nissan Urvan",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
+      image: "/images/nissan-urvan.jpg",
+      rating: 4.6,
+    },
+  ],
+}
+
 export function RouteSelection() {
   const [selectedRoute, setSelectedRoute] = React.useState("")
   const [selectedVehicle, setSelectedVehicle] = React.useState("")
+  const [selectedCar, setSelectedCar] = React.useState("")
 
   return (
     <section className="py-12 bg-background">
@@ -100,7 +182,7 @@ export function RouteSelection() {
           </Card>
 
           {/* Vehicle Selection */}
-          <Card>
+          <Card className="mb-8">
             <CardHeader>
               <CardTitle>เลือกประเภทรถ</CardTitle>
             </CardHeader>
@@ -114,7 +196,10 @@ export function RouteSelection() {
                         ? "border-primary bg-primary/5"
                         : "border-border hover:border-primary/50"
                     }`}
-                    onClick={() => setSelectedVehicle(vehicle.type)}
+                    onClick={() => {
+                      setSelectedVehicle(vehicle.type)
+                      setSelectedCar("") // Reset car selection when vehicle type changes
+                    }}
                   >
                     <div className="text-center">
                       <div className="text-4xl mb-2">{vehicle.image}</div>
@@ -136,6 +221,76 @@ export function RouteSelection() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Car Model Selection - Show only when vehicle type is selected */}
+          {selectedVehicle && carModels[selectedVehicle as keyof typeof carModels] && (
+            <Card>
+              <CardHeader>
+                <CardTitle>เลือกรถยนต์ {selectedVehicle}</CardTitle>
+                <p className="text-sm text-muted-foreground">เลือกรถยนต์ที่ต้องการสำหรับการเดินทาง</p>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {carModels[selectedVehicle as keyof typeof carModels].map((car) => (
+                    <div
+                      key={car.id}
+                      className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                        selectedCar === car.id
+                          ? "border-primary bg-primary/5"
+                          : "border-border hover:border-primary/50"
+                      }`}
+                      onClick={() => setSelectedCar(car.id)}
+                    >
+                      <div className="space-y-3">
+                        {/* Car Image Placeholder */}
+                        <div className="w-full h-32 bg-muted rounded-lg flex items-center justify-center">
+                          <div className="text-4xl">
+                            {selectedVehicle === "Sedan" && "🚗"}
+                            {selectedVehicle === "SUV" && "🚙"}
+                            {selectedVehicle === "Van" && "🚐"}
+                          </div>
+                        </div>
+                        
+                        {/* Car Info */}
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <h3 className="font-semibold text-lg">{car.name}</h3>
+                            {selectedCar === car.id && (
+                              <Check className="h-5 w-5 text-primary" />
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground mb-2">ปี {car.year}</p>
+                          
+                          {/* Rating */}
+                          <div className="flex items-center gap-1 mb-3">
+                            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                            <span className="text-sm font-medium">{car.rating}</span>
+                          </div>
+                          
+                          {/* Features */}
+                          <div className="space-y-1">
+                            <p className="text-sm font-medium text-foreground">สิ่งอำนวยความสะดวก:</p>
+                            <div className="flex flex-wrap gap-1">
+                              {car.features.slice(0, 3).map((feature, index) => (
+                                <Badge key={index} variant="secondary" className="text-xs">
+                                  {feature}
+                                </Badge>
+                              ))}
+                              {car.features.length > 3 && (
+                                <Badge variant="outline" className="text-xs">
+                                  +{car.features.length - 3} อื่นๆ
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </section>
