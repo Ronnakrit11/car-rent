@@ -10,6 +10,10 @@ interface BookingData {
   selectedTime?: string
   flightNo?: string
   passengers?: number
+  paymentCompleted?: boolean
+  bookingId?: string
+  paymentMethod?: string
+  transactionId?: string
 }
 
 interface BookingContextType {

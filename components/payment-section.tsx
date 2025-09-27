@@ -8,17 +8,72 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { CreditCard, Smartphone, Wallet, Shield, CheckCircle } from "lucide-react"
+import { useBooking } from "@/contexts/booking-context"
+import { ThankYouSection } from "./thank-you-section"
 
 export function PaymentSection() {
   const [paymentMethod, setPaymentMethod] = React.useState("promptpay")
   const [isProcessing, setIsProcessing] = React.useState(false)
+  const { bookingData, updateBookingData } = useBooking()
+
+  // Calculate total price from booking data
+  const routes = [
+    {
+      id: "suvarnabhumi-pattaya",
+      name: "สุวรรณภูมิ ⇄ พัทยา",
+      price: 1200,
+      duration: "1.5 ชม.",
+    },
+    {
+      id: "donmueang-pattaya",
+      name: "ดอนเมือง ⇄ พัทยา",
+      price: 1400,
+      duration: "2 ชม.",
+    },
+    {
+      id: "bangkok-daily",
+      name: "เหมาวัน กรุงเทพฯ",
+      price: 2500,
+      duration: "8 ชม.",
+    },
+  ]
+
+  const selectedRouteData = routes.find(route => route.id === bookingData.selectedRoute)
+  const basePrice = selectedRouteData?.price || 1200
+  const vehicleUpgrade = 300
+  const expressway = 150
+  const totalPrice = basePrice + vehicleUpgrade + expressway
 
   const handlePayment = async () => {
     setIsProcessing(true)
     // Simulate payment processing
     await new Promise((resolve) => setTimeout(resolve, 2000))
     setIsProcessing(false)
-    // Handle successful payment
+    
+    // Generate booking details
+    const bookingId = "BK" + Date.now().toString().slice(-6)
+    const transactionId = "TXN" + Date.now().toString().slice(-8)
+    const paymentMethodName = paymentMethod === "promptpay" ? "PromptPay" : 
+                             paymentMethod === "credit" ? "บัตรเครดิต/เดบิต" : "TrueMoney Wallet"
+    
+    // Update booking data with payment info
+    updateBookingData({
+      paymentCompleted: true,
+      bookingId,
+      transactionId,
+      paymentMethod: paymentMethodName
+    })
+  }
+
+  // If payment is completed, show Thank You section
+  if (bookingData.paymentCompleted) {
+    return (
+      <ThankYouSection 
+        bookingId={bookingData.bookingId}
+        paymentMethod={bookingData.paymentMethod}
+        transactionId={bookingData.transactionId}
+      />
+    )
   }
 
   return (
@@ -132,7 +187,7 @@ export function PaymentSection() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="text-center">
-                    <p className="text-2xl font-bold text-primary">฿1,650</p>
+                    <p className="text-2xl font-bold text-primary">฿{totalPrice.toLocaleString()}</p>
                     <p className="text-sm text-muted-foreground">ยอดชำระทั้งสิ้น</p>
                   </div>
 
