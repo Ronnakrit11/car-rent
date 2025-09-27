@@ -119,14 +119,34 @@ export function BookingSummary() {
     ? carModels[contextData.selectedVehicle as keyof typeof carModels]?.find(car => car.id === contextData.selectedCar)
     : null
 
-  // Mock data - in real app this would come from state management
+  // Format date for display
+  const formatDate = (date: Date | undefined) => {
+    if (!date) return "กรุณาเลือกวันที่"
+    
+    const options: Intl.DateTimeFormatOptions = {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    }
+    
+    return date.toLocaleDateString('th-TH', options)
+  }
+
+  // Format time for display
+  const formatTime = (time: string | undefined) => {
+    if (!time) return "กรุณาเลือกเวลา"
+    return time
+  }
+
+  // Booking data using real context data
   const bookingData = {
-    route: selectedRouteData?.name || "สุวรรณภูมิ ⇄ พัทยา",
-    vehicle: contextData.selectedVehicle || "SUV",
+    route: selectedRouteData?.name || "กรุณาเลือกเส้นทาง",
+    vehicle: contextData.selectedVehicle || "กรุณาเลือกประเภทรถ",
     selectedCar: selectedCarData,
-    date: "15 มีนาคม 2024",
-    time: "14:30",
-    passengers: 4,
+    date: formatDate(contextData.selectedDate),
+    time: formatTime(contextData.selectedTime),
+    flightNo: contextData.flightNo,
+    passengers: contextData.passengers || 4,
     basePrice: selectedRouteData?.price || 1200,
     vehicleUpgrade: 300,
     expressway: 150,
@@ -226,6 +246,11 @@ export function BookingSummary() {
                         {bookingData.date} เวลา {bookingData.time}
                       </p>
                       <p className="text-sm text-muted-foreground">วันที่และเวลา</p>
+                      {bookingData.flightNo && (
+                        <p className="text-sm text-primary mt-1">
+                          เที่ยวบิน: {bookingData.flightNo}
+                        </p>
+                      )}
                     </div>
                   </div>
 

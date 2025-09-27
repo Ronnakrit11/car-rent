@@ -6,8 +6,9 @@ interface BookingData {
   selectedRoute: string
   selectedVehicle: string
   selectedCar: string
-  selectedDate?: string
+  selectedDate?: Date
   selectedTime?: string
+  flightNo?: string
   passengers?: number
 }
 

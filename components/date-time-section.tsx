@@ -6,10 +6,22 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { DatePicker } from "@/components/ui/date-picker"
 import { Calendar, Clock, Plane } from "lucide-react"
+import { useBooking } from "@/contexts/booking-context"
 
 export function DateTimeSection() {
+  const { bookingData, updateBookingData } = useBooking()
   const [pickupDate, setPickupDate] = React.useState<Date>()
+  const [pickupTime, setPickupTime] = React.useState("10:00")
   const [flightNo, setFlightNo] = React.useState("")
+
+  // Update context when date/time changes
+  React.useEffect(() => {
+    updateBookingData({
+      selectedDate: pickupDate,
+      selectedTime: pickupTime,
+      flightNo: flightNo || undefined
+    })
+  }, [pickupDate, pickupTime, flightNo, updateBookingData])
 
   return (
     <section className="py-12 bg-muted/30">
@@ -42,7 +54,13 @@ export function DateTimeSection() {
                     <Clock className="h-4 w-4" />
                     เวลารับ
                   </Label>
-                  <Input id="pickup-time" type="time" defaultValue="10:00" className="w-full" />
+                  <Input 
+                    id="pickup-time" 
+                    type="time" 
+                    value={pickupTime}
+                    onChange={(e) => setPickupTime(e.target.value)}
+                    className="w-full" 
+                  />
                 </div>
 
                 <div className="space-y-2">
