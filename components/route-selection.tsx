@@ -1,0 +1,143 @@
+"use client"
+
+import * as React from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Plane, MapPin, Users, Luggage } from "lucide-react"
+
+const routes = [
+  {
+    id: "suvarnabhumi-pattaya",
+    name: "สุวรรณภูมิ ⇄ พัทยา",
+    price: 1200,
+    duration: "1.5 ชม.",
+    popular: true,
+  },
+  {
+    id: "donmueang-pattaya",
+    name: "ดอนเมือง ⇄ พัทยา",
+    price: 1400,
+    duration: "2 ชม.",
+    popular: true,
+  },
+  {
+    id: "bangkok-daily",
+    name: "เหมาวัน กรุงเทพฯ",
+    price: 2500,
+    duration: "8 ชม.",
+    popular: false,
+  },
+]
+
+const vehicles = [
+  {
+    type: "Sedan",
+    passengers: 3,
+    luggage: 2,
+    price: 0,
+    image: "🚗",
+  },
+  {
+    type: "SUV",
+    passengers: 6,
+    luggage: 4,
+    price: 300,
+    image: "🚙",
+  },
+  {
+    type: "Van",
+    passengers: 9,
+    luggage: 6,
+    price: 500,
+    image: "🚐",
+  },
+]
+
+export function RouteSelection() {
+  const [selectedRoute, setSelectedRoute] = React.useState("")
+  const [selectedVehicle, setSelectedVehicle] = React.useState("")
+
+  return (
+    <section className="py-12 bg-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-foreground mb-2">1. เลือกเส้นทาง & ประเภทรถ</h2>
+            <p className="text-muted-foreground">เลือกเส้นทางและประเภทรถที่ต้องการ</p>
+          </div>
+
+          {/* Route Selection */}
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MapPin className="h-5 w-5" />
+                เลือกเส้นทาง
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {routes.map((route) => (
+                  <div
+                    key={route.id}
+                    className={`relative p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                      selectedRoute === route.id
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:border-primary/50"
+                    }`}
+                    onClick={() => setSelectedRoute(route.id)}
+                  >
+                    {route.popular && <Badge className="absolute -top-2 -right-2 bg-orange-500">ยอดนิยม</Badge>}
+                    <div className="text-center">
+                      <Plane className="h-8 w-8 mx-auto mb-2 text-primary" />
+                      <h3 className="font-semibold mb-1">{route.name}</h3>
+                      <p className="text-sm text-muted-foreground mb-2">{route.duration}</p>
+                      <p className="text-lg font-bold text-primary">฿{route.price.toLocaleString()}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Vehicle Selection */}
+          <Card>
+            <CardHeader>
+              <CardTitle>เลือกประเภทรถ</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {vehicles.map((vehicle) => (
+                  <div
+                    key={vehicle.type}
+                    className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                      selectedVehicle === vehicle.type
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:border-primary/50"
+                    }`}
+                    onClick={() => setSelectedVehicle(vehicle.type)}
+                  >
+                    <div className="text-center">
+                      <div className="text-4xl mb-2">{vehicle.image}</div>
+                      <h3 className="font-semibold mb-2">{vehicle.type}</h3>
+                      <div className="flex justify-center gap-4 mb-2 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-1">
+                          <Users className="h-4 w-4" />
+                          {vehicle.passengers}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Luggage className="h-4 w-4" />
+                          {vehicle.luggage}
+                        </div>
+                      </div>
+                      {vehicle.price > 0 && <p className="text-sm font-medium text-primary">+฿{vehicle.price}</p>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
+  )
+}
