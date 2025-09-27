@@ -4,6 +4,7 @@ import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Plane, MapPin, Users, Luggage, Star, Check } from "lucide-react"
+import { useBooking } from "@/contexts/booking-context"
 
 const routes = [
   {
@@ -60,7 +61,7 @@ const carModels = {
       name: "Toyota Camry",
       year: "2022",
       features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "WiFi"],
-      image: "/images/toyota-camry.jpg",
+      image: "/camry2.png",
       rating: 4.8,
     },
     {
@@ -68,7 +69,7 @@ const carModels = {
       name: "Honda Accord",
       year: "2023",
       features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
-      image: "/images/honda-accord.jpg",
+      image: "/accord.png",
       rating: 4.7,
     },
     {
@@ -76,7 +77,7 @@ const carModels = {
       name: "Nissan Altima",
       year: "2022",
       features: ["เครื่องปรับอากาศ", "เบาะหนัง", "Bluetooth", "GPS"],
-      image: "/images/nissan-altima.jpg",
+      image: "/nissanat.jpg",
       rating: 4.6,
     },
   ],
@@ -86,7 +87,7 @@ const carModels = {
       name: "Toyota Fortuner",
       year: "2023",
       features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "WiFi", "กระจกฟิล์ม"],
-      image: "/images/toyota-fortuner.jpg",
+      image: "/Fortuner.jpg",
       rating: 4.9,
     },
     {
@@ -94,7 +95,7 @@ const carModels = {
       name: "Ford Everest",
       year: "2022",
       features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "Android Auto"],
-      image: "/images/ford-everest.jpg",
+      image: "/ford.png",
       rating: 4.8,
     },
     {
@@ -102,7 +103,7 @@ const carModels = {
       name: "Isuzu MU-X",
       year: "2023",
       features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
-      image: "/images/isuzu-mu-x.jpg",
+      image: "/mux.png",
       rating: 4.7,
     },
   ],
@@ -112,7 +113,7 @@ const carModels = {
       name: "Toyota Hiace",
       year: "2022",
       features: ["เครื่องปรับอากาศ", "เบาะนั่งสบาย", "GPS", "WiFi", "ที่วางกระเป๋า"],
-      image: "/images/toyota-hiace.jpg",
+      image: "/hiace.webp",
       rating: 4.8,
     },
     {
@@ -120,7 +121,7 @@ const carModels = {
       name: "Hyundai H1",
       year: "2023",
       features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "Android Auto", "โต๊ะพับได้"],
-      image: "/images/hyundai-h1.jpg",
+      image: "/Hyundai.jpg",
       rating: 4.9,
     },
     {
@@ -128,16 +129,26 @@ const carModels = {
       name: "Nissan Urvan",
       year: "2022",
       features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
-      image: "/images/nissan-urvan.jpg",
+      image: "/NissanUrvan.png",
       rating: 4.6,
     },
   ],
 }
 
 export function RouteSelection() {
+  const { bookingData, updateBookingData } = useBooking()
   const [selectedRoute, setSelectedRoute] = React.useState("")
   const [selectedVehicle, setSelectedVehicle] = React.useState("")
   const [selectedCar, setSelectedCar] = React.useState("")
+
+  // Update context when selections change
+  React.useEffect(() => {
+    updateBookingData({
+      selectedRoute,
+      selectedVehicle,
+      selectedCar
+    })
+  }, [selectedRoute, selectedVehicle, selectedCar, updateBookingData])
 
   return (
     <section className="py-12 bg-background">
@@ -242,13 +253,21 @@ export function RouteSelection() {
                       onClick={() => setSelectedCar(car.id)}
                     >
                       <div className="space-y-3">
-                        {/* Car Image Placeholder */}
-                        <div className="w-full h-32 bg-muted rounded-lg flex items-center justify-center">
-                          <div className="text-4xl">
-                            {selectedVehicle === "Sedan" && "🚗"}
-                            {selectedVehicle === "SUV" && "🚙"}
-                            {selectedVehicle === "Van" && "🚐"}
-                          </div>
+                        {/* Car Image */}
+                        <div className="w-full h-32 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
+                          {car.image.startsWith('/') ? (
+                            <img 
+                              src={car.image} 
+                              alt={car.name}
+                              className="w-full h-full object-cover rounded-lg"
+                            />
+                          ) : (
+                            <div className="text-4xl">
+                              {selectedVehicle === "Sedan" && "🚗"}
+                              {selectedVehicle === "SUV" && "🚙"}
+                              {selectedVehicle === "Van" && "🚐"}
+                            </div>
+                          )}
                         </div>
                         
                         {/* Car Info */}

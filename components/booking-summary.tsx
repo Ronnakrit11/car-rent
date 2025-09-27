@@ -2,20 +2,135 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
-import { Receipt, MapPin, Calendar, Car, User } from "lucide-react"
+import { Receipt, MapPin, Calendar, Car, User, Star } from "lucide-react"
+import { useBooking } from "@/contexts/booking-context"
+
+// Car models data (same as in route-selection.tsx)
+const carModels = {
+  Sedan: [
+    {
+      id: "toyota-camry",
+      name: "Toyota Camry",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "WiFi"],
+      image: "/camry2.png",
+      rating: 4.8,
+    },
+    {
+      id: "honda-accord",
+      name: "Honda Accord",
+      year: "2023",
+      features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
+      image: "/accord.png",
+      rating: 4.7,
+    },
+    {
+      id: "nissan-altima",
+      name: "Nissan Altima",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "Bluetooth", "GPS"],
+      image: "/nissanat.jpg",
+      rating: 4.6,
+    },
+  ],
+  SUV: [
+    {
+      id: "toyota-fortuner",
+      name: "Toyota Fortuner",
+      year: "2023",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "WiFi", "กระจกฟิล์ม"],
+      image: "/Fortuner.jpg",
+      rating: 4.9,
+    },
+    {
+      id: "ford-everest",
+      name: "Ford Everest",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "Android Auto"],
+      image: "/ford.png",
+      rating: 4.8,
+    },
+    {
+      id: "isuzu-mu-x",
+      name: "Isuzu MU-X",
+      year: "2023",
+      features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
+      image: "/mux.png",
+      rating: 4.7,
+    },
+  ],
+  Van: [
+    {
+      id: "toyota-hiace",
+      name: "Toyota Hiace",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะนั่งสบาย", "GPS", "WiFi", "ที่วางกระเป๋า"],
+      image: "/hiace.webp",
+      rating: 4.8,
+    },
+    {
+      id: "hyundai-h1",
+      name: "Hyundai H1",
+      year: "2023",
+      features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "Android Auto", "โต๊ะพับได้"],
+      image: "/Hyundai.jpg",
+      rating: 4.9,
+    },
+    {
+      id: "nissan-urvan",
+      name: "Nissan Urvan",
+      year: "2022",
+      features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"],
+      image: "/NissanUrvan.png",
+      rating: 4.6,
+    },
+  ],
+}
+
+const routes = [
+  {
+    id: "suvarnabhumi-pattaya",
+    name: "สุวรรณภูมิ ⇄ พัทยา",
+    price: 1200,
+    duration: "1.5 ชม.",
+  },
+  {
+    id: "donmueang-pattaya",
+    name: "ดอนเมือง ⇄ พัทยา",
+    price: 1400,
+    duration: "2 ชม.",
+  },
+  {
+    id: "bangkok-daily",
+    name: "เหมาวัน กรุงเทพฯ",
+    price: 2500,
+    duration: "8 ชม.",
+  },
+]
 
 export function BookingSummary() {
+  const { bookingData: contextData } = useBooking()
+  
+  // Get selected route data
+  const selectedRouteData = routes.find(route => route.id === contextData.selectedRoute)
+  
+  // Get selected car data
+  const selectedCarData = contextData.selectedVehicle && contextData.selectedCar 
+    ? carModels[contextData.selectedVehicle as keyof typeof carModels]?.find(car => car.id === contextData.selectedCar)
+    : null
+
   // Mock data - in real app this would come from state management
   const bookingData = {
-    route: "สุวรรณภูมิ ⇄ พัทยา",
-    vehicle: "SUV",
+    route: selectedRouteData?.name || "สุวรรณภูมิ ⇄ พัทยา",
+    vehicle: contextData.selectedVehicle || "SUV",
+    selectedCar: selectedCarData,
     date: "15 มีนาคม 2024",
     time: "14:30",
     passengers: 4,
-    basePrice: 1200,
+    basePrice: selectedRouteData?.price || 1200,
     vehicleUpgrade: 300,
     expressway: 150,
-    total: 1650,
+    total: (selectedRouteData?.price || 1200) + 300 + 150,
   }
 
   return (
@@ -53,6 +168,56 @@ export function BookingSummary() {
                       <p className="text-sm text-muted-foreground">ประเภทรถ</p>
                     </div>
                   </div>
+
+                  {/* Selected Car Details */}
+                  {bookingData.selectedCar && (
+                    <div className="border rounded-lg p-4 bg-muted/30">
+                      <div className="flex items-start gap-4">
+                        {/* Car Image */}
+                        <div className="w-20 h-16 bg-muted rounded-lg flex items-center justify-center overflow-hidden flex-shrink-0">
+                          {bookingData.selectedCar.image.startsWith('/') ? (
+                            <img 
+                              src={bookingData.selectedCar.image} 
+                              alt={bookingData.selectedCar.name}
+                              className="w-full h-full object-cover rounded-lg"
+                            />
+                          ) : (
+                            <div className="text-2xl">
+                              {bookingData.vehicle === "Sedan" && "🚗"}
+                              {bookingData.vehicle === "SUV" && "🚙"}
+                              {bookingData.vehicle === "Van" && "🚐"}
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Car Info */}
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between mb-1">
+                            <h4 className="font-semibold">{bookingData.selectedCar.name}</h4>
+                            <div className="flex items-center gap-1">
+                              <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                              <span className="text-xs font-medium">{bookingData.selectedCar.rating}</span>
+                            </div>
+                          </div>
+                          <p className="text-xs text-muted-foreground mb-2">ปี {bookingData.selectedCar.year}</p>
+                          
+                          {/* Features */}
+                          <div className="flex flex-wrap gap-1">
+                            {bookingData.selectedCar.features.slice(0, 3).map((feature, index) => (
+                              <Badge key={index} variant="secondary" className="text-xs px-2 py-0">
+                                {feature}
+                              </Badge>
+                            ))}
+                            {bookingData.selectedCar.features.length > 3 && (
+                              <Badge variant="outline" className="text-xs px-2 py-0">
+                                +{bookingData.selectedCar.features.length - 3}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="flex items-center gap-3">
                     <Calendar className="h-5 w-5 text-primary" />
