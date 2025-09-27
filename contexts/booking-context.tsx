@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState } from 'react'
+import React, { createContext, useContext, useState, useCallback } from 'react'
 
 interface BookingData {
   selectedRoute: string
@@ -25,9 +25,9 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     selectedCar: "",
   })
 
-  const updateBookingData = (data: Partial<BookingData>) => {
+  const updateBookingData = useCallback((data: Partial<BookingData>) => {
     setBookingData(prev => ({ ...prev, ...data }))
-  }
+  }, [])
 
   return (
     <BookingContext.Provider value={{ bookingData, updateBookingData }}>
