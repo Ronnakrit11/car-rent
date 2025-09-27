@@ -248,7 +248,7 @@ function generateBookingEmailHTML(bookingData: any) {
           </div>
           <div class="step">
             <span class="step-number">2</span>
-            <strong>ได้รับ SMS ยืนยัน</strong> - พร้อมรายละเอียดคนขับ
+            <strong>ได้รับ EMAIL ยืนยัน</strong> - พร้อมรายละเอียดคนขับ
           </div>
           <div class="step">
             <span class="step-number">3</span>

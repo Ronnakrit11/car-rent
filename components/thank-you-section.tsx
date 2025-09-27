@@ -429,7 +429,7 @@ export function ThankYouSection({
                     <div className="flex items-start gap-3">
                       <div className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">2</div>
                       <div>
-                        <p className="font-medium">ได้รับ SMS ยืนยัน</p>
+                        <p className="font-medium">ได้รับ EMAIL ยืนยัน</p>
                         <p className="text-sm text-muted-foreground">พร้อมรายละเอียดคนขับ</p>
                       </div>
                     </div>
