@@ -10,6 +10,8 @@ interface BookingData {
   selectedTime?: string
   flightNo?: string
   passengers?: number
+  customerName?: string
+  customerEmail?: string
   paymentCompleted?: boolean
   bookingId?: string
   paymentMethod?: string

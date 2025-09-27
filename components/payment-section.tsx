@@ -46,23 +46,106 @@ export function PaymentSection() {
 
   const handlePayment = async () => {
     setIsProcessing(true)
-    // Simulate payment processing
-    await new Promise((resolve) => setTimeout(resolve, 2000))
-    setIsProcessing(false)
     
-    // Generate booking details
-    const bookingId = "BK" + Date.now().toString().slice(-6)
-    const transactionId = "TXN" + Date.now().toString().slice(-8)
-    const paymentMethodName = paymentMethod === "promptpay" ? "PromptPay" : 
-                             paymentMethod === "credit" ? "บัตรเครดิต/เดบิต" : "TrueMoney Wallet"
-    
-    // Update booking data with payment info
-    updateBookingData({
-      paymentCompleted: true,
-      bookingId,
-      transactionId,
-      paymentMethod: paymentMethodName
-    })
+    try {
+      // Simulate payment processing
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+      
+      // Generate booking details
+      const bookingId = "BK" + Date.now().toString().slice(-6)
+      const transactionId = "TXN" + Date.now().toString().slice(-8)
+      const paymentMethodName = paymentMethod === "promptpay" ? "PromptPay" : 
+                               paymentMethod === "credit" ? "บัตรเครดิต/เดบิต" : "TrueMoney Wallet"
+      
+      // Get selected car data for email
+      const carModels = {
+        Sedan: [
+          { id: "toyota-camry", name: "Toyota Camry", year: "2022", features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "WiFi"] },
+          { id: "honda-accord", name: "Honda Accord", year: "2023", features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"] },
+          { id: "nissan-altima", name: "Nissan Altima", year: "2022", features: ["เครื่องปรับอากาศ", "เบาะหนัง", "Bluetooth", "GPS"] },
+        ],
+        SUV: [
+          { id: "toyota-fortuner", name: "Toyota Fortuner", year: "2023", features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "WiFi", "กระจกฟิล์ม"] },
+          { id: "ford-everest", name: "Ford Everest", year: "2022", features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "Android Auto"] },
+          { id: "isuzu-mu-x", name: "Isuzu MU-X", year: "2023", features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"] },
+        ],
+        Van: [
+          { id: "toyota-hiace", name: "Toyota Hiace", year: "2022", features: ["เครื่องปรับอากาศ", "เบาะนั่งสบาย", "GPS", "WiFi", "ที่วางกระเป๋า"] },
+          { id: "hyundai-h1", name: "Hyundai H1", year: "2023", features: ["เครื่องปรับอากาศ", "เบาะหนัง", "GPS", "Android Auto", "โต๊ะพับได้"] },
+          { id: "nissan-urvan", name: "Nissan Urvan", year: "2022", features: ["เครื่องปรับอากาศ", "เบาะผ้า", "GPS", "USB Charger"] },
+        ],
+      }
+
+      const selectedCarData = bookingData.selectedVehicle && bookingData.selectedCar 
+        ? carModels[bookingData.selectedVehicle as keyof typeof carModels]?.find(car => car.id === bookingData.selectedCar)
+        : null
+
+      // Format date for email
+      const formatDate = (date: Date | undefined) => {
+        if (!date) return "ไม่ระบุ"
+        return date.toLocaleDateString('th-TH', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          weekday: 'long'
+        })
+      }
+
+      // Send confirmation email if customer email is provided
+      if (bookingData.customerEmail) {
+        const emailData = {
+          bookingId,
+          customerEmail: bookingData.customerEmail,
+          customerName: bookingData.customerName || "ลูกค้า",
+          route: selectedRouteData?.name || "ไม่ระบุเส้นทาง",
+          vehicle: bookingData.selectedVehicle || "ไม่ระบุประเภทรถ",
+          selectedCar: selectedCarData,
+          date: formatDate(bookingData.selectedDate),
+          time: bookingData.selectedTime || "ไม่ระบุ",
+          flightNo: bookingData.flightNo,
+          passengers: bookingData.passengers || 4,
+          basePrice,
+          vehicleUpgrade,
+          expressway,
+          total: totalPrice,
+          paymentMethod: paymentMethodName,
+          transactionId
+        }
+
+        try {
+          const response = await fetch('/api/send-booking-email', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(emailData),
+          })
+
+          if (!response.ok) {
+            console.error('Failed to send email:', await response.text())
+          } else {
+            console.log('Confirmation email sent successfully')
+          }
+        } catch (emailError) {
+          console.error('Error sending email:', emailError)
+          // Don't fail the payment process if email fails
+        }
+      }
+      
+      // Update booking data with payment info
+      updateBookingData({
+        paymentCompleted: true,
+        bookingId,
+        transactionId,
+        paymentMethod: paymentMethodName
+      })
+      
+    } catch (error) {
+      console.error('Payment error:', error)
+      // Handle payment error here
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   // If payment is completed, show Thank You section

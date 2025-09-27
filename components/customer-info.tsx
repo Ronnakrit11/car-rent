@@ -4,8 +4,22 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { User, Phone, Mail, MessageCircle, Languages } from "lucide-react"
+import { useBooking } from "@/contexts/booking-context"
+import { useState } from "react"
 
 export function CustomerInfo() {
+  const { bookingData, updateBookingData } = useBooking()
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
+
+  const handleNameChange = (first: string, last: string) => {
+    const fullName = `${first} ${last}`.trim()
+    updateBookingData({ customerName: fullName })
+  }
+
+  const handleEmailChange = (email: string) => {
+    updateBookingData({ customerEmail: email })
+  }
   return (
     <section className="py-12 bg-muted/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -28,14 +42,32 @@ export function CustomerInfo() {
                   <Label htmlFor="first-name" className="text-sm font-medium">
                     ชื่อ *
                   </Label>
-                  <Input id="first-name" placeholder="ชื่อจริง" required />
+                  <Input 
+                    id="first-name" 
+                    placeholder="ชื่อจริง" 
+                    required 
+                    value={firstName}
+                    onChange={(e) => {
+                      setFirstName(e.target.value)
+                      handleNameChange(e.target.value, lastName)
+                    }}
+                  />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="last-name" className="text-sm font-medium">
                     นามสกุล *
                   </Label>
-                  <Input id="last-name" placeholder="นามสกุล" required />
+                  <Input 
+                    id="last-name" 
+                    placeholder="นามสกุล" 
+                    required 
+                    value={lastName}
+                    onChange={(e) => {
+                      setLastName(e.target.value)
+                      handleNameChange(firstName, e.target.value)
+                    }}
+                  />
                 </div>
 
                 <div className="space-y-2">
@@ -59,7 +91,14 @@ export function CustomerInfo() {
                     <Mail className="h-4 w-4" />
                     อีเมล *
                   </Label>
-                  <Input id="email" type="email" placeholder="example@email.com" required />
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="example@email.com" 
+                    required 
+                    value={bookingData.customerEmail || ""}
+                    onChange={(e) => handleEmailChange(e.target.value)}
+                  />
                 </div>
 
                 <div className="space-y-2">

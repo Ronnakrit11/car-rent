@@ -147,6 +147,8 @@ export function ThankYouSection({
       selectedTime: undefined,
       flightNo: undefined,
       passengers: undefined,
+      customerName: undefined,
+      customerEmail: undefined,
       paymentCompleted: false,
       bookingId: undefined,
       paymentMethod: undefined,
