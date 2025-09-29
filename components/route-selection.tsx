@@ -543,7 +543,7 @@ export function RouteSelection() {
                         <div className="text-lg sm:text-2xl font-bold text-blue-600">1,000 BTH</div>
                       </div>
                       <img 
-                        src="/api/placeholder/60/45" 
+                        src="/rcamry.png" 
                         alt="Sedan" 
                         className="w-12 h-9 sm:w-16 sm:h-12 object-contain"
                       />
