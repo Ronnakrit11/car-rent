@@ -7,53 +7,34 @@ import { Plane, MapPin, Users, Luggage, Star, Check } from "lucide-react"
 import { useBooking } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
 
-const routes = [
-  {
-    id: "suvarnabhumi-pattaya",
-    name: "สุวรรณภูมิ ⇄ พัทยา",
-    price: 1200,
-    duration: "1.5 ชม.",
-    popular: true,
-  },
-  {
-    id: "donmueang-pattaya",
-    name: "ดอนเมือง ⇄ พัทยา",
-    price: 1400,
-    duration: "2 ชม.",
-    popular: true,
-  },
-  {
-    id: "bangkok-daily",
-    name: "เหมาวัน กรุงเทพฯ",
-    price: 2500,
-    duration: "8 ชม.",
-    popular: false,
-  },
-]
+interface Route {
+  id: string
+  name: string
+  price: number
+  duration: string
+  popular: boolean
+  active: boolean
+}
 
-const vehicles = [
-  {
-    type: "Sedan",
-    passengers: 3,
-    luggage: 2,
-    price: 0,
-    image: "🚗",
-  },
-  {
-    type: "SUV",
-    passengers: 6,
-    luggage: 4,
-    price: 300,
-    image: "🚙",
-  },
-  {
-    type: "Van",
-    passengers: 9,
-    luggage: 6,
-    price: 500,
-    image: "🚐",
-  },
-]
+interface Vehicle {
+  id: string
+  type: string
+  passengers: number
+  luggage: number
+  pricePerDay: number
+  active: boolean
+  cars: Car[]
+}
+
+interface Car {
+  id: string
+  name: string
+  year: string
+  features: string[]
+  image: string | null
+  rating: number
+  active: boolean
+}
 
 const carModels = {
   Sedan: [
@@ -139,6 +120,37 @@ const carModels = {
 export function RouteSelection() {
   const { bookingData, updateBookingData } = useBooking()
   const { t } = useLanguage()
+  const [routes, setRoutes] = React.useState<Route[]>([])
+  const [vehicles, setVehicles] = React.useState<Vehicle[]>([])
+  const [loading, setLoading] = React.useState(true)
+  const [vehiclesLoading, setVehiclesLoading] = React.useState(true)
+
+  React.useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Fetch routes
+        const routesResponse = await fetch('/api/routes')
+        if (routesResponse.ok) {
+          const routesData = await routesResponse.json()
+          setRoutes(routesData)
+        }
+
+        // Fetch vehicles
+        const vehiclesResponse = await fetch('/api/vehicles')
+        if (vehiclesResponse.ok) {
+          const vehiclesData = await vehiclesResponse.json()
+          setVehicles(vehiclesData)
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error)
+      } finally {
+        setLoading(false)
+        setVehiclesLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [])
   const [selectedRoute, setSelectedRoute] = React.useState("")
   const [selectedVehicle, setSelectedVehicle] = React.useState("")
   const [selectedCar, setSelectedCar] = React.useState("")
@@ -170,8 +182,18 @@ export function RouteSelection() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {routes.map((route) => (
+              {loading ? (
+                <div className="text-center py-8">
+                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                  <p>กำลังโหลดเส้นทาง...</p>
+                </div>
+              ) : routes.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <p>ไม่พบเส้นทางที่ใช้งานได้</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {routes.map((route: Route) => (
                   <div
                     key={route.id}
                     className={`relative p-4 border-2 rounded-lg cursor-pointer transition-all ${
@@ -189,8 +211,9 @@ export function RouteSelection() {
                       <p className="text-lg font-bold text-primary">฿{route.price.toLocaleString()}</p>
                     </div>
                   </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -200,38 +223,52 @@ export function RouteSelection() {
               <CardTitle>{t('routes.vehicle.title')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {vehicles.map((vehicle) => (
-                  <div
-                    key={vehicle.type}
-                    className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                      selectedVehicle === vehicle.type
-                        ? "border-primary bg-primary/5"
-                        : "border-border hover:border-primary/50"
-                    }`}
-                    onClick={() => {
-                      setSelectedVehicle(vehicle.type)
-                      setSelectedCar("") // Reset car selection when vehicle type changes
-                    }}
-                  >
-                    <div className="text-center">
-                      <div className="text-4xl mb-2">{vehicle.image}</div>
-                      <h3 className="font-semibold mb-2">{vehicle.type}</h3>
-                      <div className="flex justify-center gap-4 mb-2 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                          <Users className="h-4 w-4" />
-                          {vehicle.passengers}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Luggage className="h-4 w-4" />
-                          {vehicle.luggage}
+              {vehiclesLoading ? (
+                <div className="text-center py-8">
+                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                  <p>กำลังโหลดรถ...</p>
+                </div>
+              ) : vehicles.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <p>ไม่พบรถที่ใช้งานได้</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {vehicles.map((vehicle: Vehicle) => {
+                    const vehicleIcon = vehicle.type === 'Sedan' ? '🚗' : vehicle.type === 'SUV' ? '🚙' : '🚐'
+                    return (
+                      <div
+                        key={vehicle.id}
+                        className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                          selectedVehicle === vehicle.type
+                            ? "border-primary bg-primary/5"
+                            : "border-border hover:border-primary/50"
+                        }`}
+                        onClick={() => {
+                          setSelectedVehicle(vehicle.type)
+                          setSelectedCar("") // Reset car selection when vehicle type changes
+                        }}
+                      >
+                        <div className="text-center">
+                          <div className="text-4xl mb-2">{vehicleIcon}</div>
+                          <h3 className="font-semibold mb-2">{vehicle.type}</h3>
+                          <div className="flex justify-center gap-4 mb-2 text-sm text-muted-foreground">
+                            <div className="flex items-center gap-1">
+                              <Users className="h-4 w-4" />
+                              {vehicle.passengers}
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Luggage className="h-4 w-4" />
+                              {vehicle.luggage}
+                            </div>
+                          </div>
+                          {vehicle.pricePerDay > 0 && <p className="text-sm font-medium text-primary">+฿{vehicle.pricePerDay}</p>}
                         </div>
                       </div>
-                      {vehicle.price > 0 && <p className="text-sm font-medium text-primary">+฿{vehicle.price}</p>}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    )
+                  })}
+                </div>
+              )}
             </CardContent>
           </Card>
 

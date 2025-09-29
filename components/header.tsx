@@ -52,12 +52,6 @@ export function Header() {
             </nav>
           </div>
           <div className="flex items-center space-x-4">
-            <a 
-              href="/login" 
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Admin
-            </a>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
