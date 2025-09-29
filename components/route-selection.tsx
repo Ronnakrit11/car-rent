@@ -506,131 +506,307 @@ export function RouteSelection() {
           </DialogHeader>
           
           <div className="space-y-4">
-            {/* Sedan Option */}
-            <div 
-              className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-              }`}
-              onClick={() => setSelectedCarType("sedan")}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <input 
-                    type="checkbox" 
-                    checked={selectedCarType === "sedan"}
-                    onChange={() => setSelectedCarType("sedan")}
-                    className="w-5 h-5"
-                  />
-                  <div>
-                    <h3 className="font-bold text-lg">SEDAN</h3>
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
-                      <div className="flex items-center gap-1">
-                        <Users className="h-4 w-4" />
-                        <span>3 คน</span>
+            {/* Show cars based on route selection */}
+            {selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya" ? (
+              <>
+                {/* Sedan Option */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("sedan")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "sedan"}
+                        onChange={() => setSelectedCarType("sedan")}
+                        className="w-5 h-5"
+                      />
+                      <div>
+                        <h3 className="font-bold text-lg">SEDAN</h3>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-4 w-4" />
+                            <span>3 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>2 ใบ</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <span>🧳</span>
-                        <span>2 ใบ</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-blue-600">1,000 BTH</div>
                       </div>
+                      <img 
+                        src="/api/placeholder/80/60" 
+                        alt="Sedan" 
+                        className="w-20 h-15 object-contain"
+                      />
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-blue-600">1,000 BTH</div>
-                  </div>
-                  <img 
-                    src="/api/placeholder/80/60" 
-                    alt="Sedan" 
-                    className="w-20 h-15 object-contain"
-                  />
-                </div>
-              </div>
-            </div>
 
-            {/* SUV Option */}
-            <div 
-              className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                selectedCarType === "suv" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-              }`}
-              onClick={() => setSelectedCarType("suv")}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <input 
-                    type="checkbox" 
-                    checked={selectedCarType === "suv"}
-                    onChange={() => setSelectedCarType("suv")}
-                    className="w-5 h-5"
-                  />
-                  <div>
-                    <h3 className="font-bold text-lg">SUV</h3>
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
-                      <div className="flex items-center gap-1">
-                        <Users className="h-4 w-4" />
-                        <span>5 คน</span>
+                {/* Innova Option */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "innova" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("innova")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "innova"}
+                        onChange={() => setSelectedCarType("innova")}
+                        className="w-5 h-5"
+                      />
+                      <div>
+                        <h3 className="font-bold text-lg">INNOVA</h3>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-4 w-4" />
+                            <span>7 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>4 ใบ</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <span>🧳</span>
-                        <span>4 ใบ</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-blue-600">1,200 BTH</div>
                       </div>
+                      <img 
+                        src="/api/placeholder/80/60" 
+                        alt="Innova" 
+                        className="w-20 h-15 object-contain"
+                      />
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-blue-600">1,600 BTH</div>
-                  </div>
-                  <img 
-                    src="/api/placeholder/80/60" 
-                    alt="SUV" 
-                    className="w-20 h-15 object-contain"
-                  />
-                </div>
-              </div>
-            </div>
 
-            {/* Van Option */}
-            <div 
-              className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-              }`}
-              onClick={() => setSelectedCarType("van")}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <input 
-                    type="checkbox" 
-                    checked={selectedCarType === "van"}
-                    onChange={() => setSelectedCarType("van")}
-                    className="w-5 h-5"
-                  />
-                  <div>
-                    <h3 className="font-bold text-lg">VAN</h3>
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
-                      <div className="flex items-center gap-1">
-                        <Users className="h-4 w-4" />
-                        <span>7 คน</span>
+                {/* Fortuner Option */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("fortuner")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "fortuner"}
+                        onChange={() => setSelectedCarType("fortuner")}
+                        className="w-5 h-5"
+                      />
+                      <div>
+                        <h3 className="font-bold text-lg">FORTUNER</h3>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-4 w-4" />
+                            <span>7 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>5 ใบ</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <span>🧳</span>
-                        <span>6 ใบ</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-blue-600">1,400 BTH</div>
                       </div>
+                      <img 
+                        src="/api/placeholder/80/60" 
+                        alt="Fortuner" 
+                        className="w-20 h-15 object-contain"
+                      />
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-blue-600">1,800 BTH</div>
+
+                {/* Van Option */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("van")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "van"}
+                        onChange={() => setSelectedCarType("van")}
+                        className="w-5 h-5"
+                      />
+                      <div>
+                        <h3 className="font-bold text-lg">VAN</h3>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-4 w-4" />
+                            <span>9 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>6 ใบ</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-blue-600">1,900 BTH</div>
+                      </div>
+                      <img 
+                        src="/api/placeholder/80/60" 
+                        alt="Van" 
+                        className="w-20 h-15 object-contain"
+                      />
+                    </div>
                   </div>
-                  <img 
-                    src="/api/placeholder/80/60" 
-                    alt="Van" 
-                    className="w-20 h-15 object-contain"
-                  />
                 </div>
-              </div>
-            </div>
+              </>
+            ) : (
+              // Default cars for other routes
+              <>
+                {/* Sedan Option */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("sedan")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "sedan"}
+                        onChange={() => setSelectedCarType("sedan")}
+                        className="w-5 h-5"
+                      />
+                      <div>
+                        <h3 className="font-bold text-lg">SEDAN</h3>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-4 w-4" />
+                            <span>3 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>2 ใบ</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-blue-600">1,000 BTH</div>
+                      </div>
+                      <img 
+                        src="/api/placeholder/80/60" 
+                        alt="Sedan" 
+                        className="w-20 h-15 object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* SUV Option */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "suv" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("suv")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "suv"}
+                        onChange={() => setSelectedCarType("suv")}
+                        className="w-5 h-5"
+                      />
+                      <div>
+                        <h3 className="font-bold text-lg">SUV</h3>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-4 w-4" />
+                            <span>5 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>4 ใบ</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-blue-600">1,600 BTH</div>
+                      </div>
+                      <img 
+                        src="/api/placeholder/80/60" 
+                        alt="SUV" 
+                        className="w-20 h-15 object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Van Option */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("van")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "van"}
+                        onChange={() => setSelectedCarType("van")}
+                        className="w-5 h-5"
+                      />
+                      <div>
+                        <h3 className="font-bold text-lg">VAN</h3>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-4 w-4" />
+                            <span>7 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>6 ใบ</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-blue-600">1,800 BTH</div>
+                      </div>
+                      <img 
+                        src="/api/placeholder/80/60" 
+                        alt="Van" 
+                        className="w-20 h-15 object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Customer Contact Section */}
             <div className="border-t pt-6 mt-6">
