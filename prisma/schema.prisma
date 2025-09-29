@@ -32,9 +32,28 @@ model Route {
   popular  Boolean @default(false)
   active   Boolean @default(true)
 
-  bookings Booking[]
+  bookings    Booking[]
+  routePrices RoutePrice[]
 
   @@map("routes")
+}
+
+model RoutePrice {
+  id          String @id @default(cuid())
+  origin      String
+  destination String
+  carType     String // sedan, innova, fortuner, van
+  price       Int
+  active      Boolean @default(true)
+  
+  routeId     String?
+  route       Route? @relation(fields: [routeId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([origin, destination, carType])
+  @@map("route_prices")
 }
 
 model Vehicle {

@@ -1,14 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-
-// In-memory storage for demo (in production, use database)
-let routePrices: Record<string, { sedan: number; innova: number; fortuner: number; van: number }> = {
-  'suvarnabhumi-pattaya': {
-    sedan: 1000,
-    innova: 1200,
-    fortuner: 1400,
-    van: 1900
-  }
-}
+import { prisma } from '@/lib/prisma'
 
 export async function GET(request: NextRequest) {
   try {
@@ -20,13 +11,30 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Origin and destination required' }, { status: 400 })
     }
     
-    const routeKey = `${origin}-${destination}`
-    const prices = routePrices[routeKey] || {
+    // Fetch prices from database
+    const routePrices = await prisma.routePrice.findMany({
+      where: {
+        origin,
+        destination,
+        active: true
+      }
+    })
+    
+    // Convert to expected format
+    const prices = {
       sedan: 1000,
       innova: 1200,
       fortuner: 1400,
       van: 1900
     }
+    
+    // Update with database values if they exist
+    routePrices.forEach(price => {
+      if (price.carType === 'sedan') prices.sedan = price.price
+      if (price.carType === 'innova') prices.innova = price.price
+      if (price.carType === 'fortuner') prices.fortuner = price.price
+      if (price.carType === 'van') prices.van = price.price
+    })
     
     return NextResponse.json({ prices })
   } catch (error) {
@@ -44,15 +52,38 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Origin, destination, and prices required' }, { status: 400 })
     }
     
-    const routeKey = `${origin}-${destination}`
-    routePrices[routeKey] = prices
+    // Update prices in database using upsert
+    const carTypes = ['sedan', 'innova', 'fortuner', 'van']
+    const updatePromises = carTypes.map(carType => 
+      prisma.routePrice.upsert({
+        where: {
+          origin_destination_carType: {
+            origin,
+            destination,
+            carType
+          }
+        },
+        update: {
+          price: prices[carType],
+          updatedAt: new Date()
+        },
+        create: {
+          origin,
+          destination,
+          carType,
+          price: prices[carType]
+        }
+      })
+    )
     
-    console.log('Updated prices for', routeKey, ':', prices)
+    await Promise.all(updatePromises)
+    
+    console.log('Updated prices for', `${origin}-${destination}`, ':', prices)
     
     return NextResponse.json({ 
       success: true, 
       message: 'Prices updated successfully',
-      prices: routePrices[routeKey]
+      prices
     })
   } catch (error) {
     console.error('Error updating prices:', error)
