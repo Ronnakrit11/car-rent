@@ -172,6 +172,27 @@ export function RouteSelection() {
   const [vehicles, setVehicles] = React.useState<Vehicle[]>([])
   const [loading, setLoading] = React.useState(true)
   const [vehiclesLoading, setVehiclesLoading] = React.useState(true)
+  const [dynamicPrices, setDynamicPrices] = React.useState({
+    sedan: 1000,
+    innova: 1200,
+    fortuner: 1400,
+    van: 1900
+  })
+  const [selectedRoute, setSelectedRoute] = React.useState("")
+  const [selectedVehicle, setSelectedVehicle] = React.useState("")
+  const [selectedCar, setSelectedCar] = React.useState("")
+  const [selectedDate, setSelectedDate] = React.useState<Date>()
+  const [selectedTime, setSelectedTime] = React.useState("")
+  const [selectedOrigin, setSelectedOrigin] = React.useState("")
+  const [selectedDestination, setSelectedDestination] = React.useState("")
+  const [showPriceModal, setShowPriceModal] = React.useState(false)
+  const [selectedCarType, setSelectedCarType] = React.useState("")
+  const [customerInfo, setCustomerInfo] = React.useState({
+    name: "",
+    surname: "",
+    tel: "",
+    email: ""
+  })
 
   React.useEffect(() => {
     const fetchData = async () => {
@@ -199,21 +220,25 @@ export function RouteSelection() {
 
     fetchData()
   }, [])
-  const [selectedRoute, setSelectedRoute] = React.useState("")
-  const [selectedVehicle, setSelectedVehicle] = React.useState("")
-  const [selectedCar, setSelectedCar] = React.useState("")
-  const [selectedDate, setSelectedDate] = React.useState<Date>()
-  const [selectedTime, setSelectedTime] = React.useState("")
-  const [selectedOrigin, setSelectedOrigin] = React.useState("")
-  const [selectedDestination, setSelectedDestination] = React.useState("")
-  const [showPriceModal, setShowPriceModal] = React.useState(false)
-  const [selectedCarType, setSelectedCarType] = React.useState("")
-  const [customerInfo, setCustomerInfo] = React.useState({
-    name: "",
-    surname: "",
-    tel: "",
-    email: ""
-  })
+
+  // Fetch dynamic prices when route changes
+  React.useEffect(() => {
+    if (selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya") {
+      fetchDynamicPrices()
+    }
+  }, [selectedOrigin, selectedDestination])
+
+  const fetchDynamicPrices = async () => {
+    try {
+      const response = await fetch(`/api/prices?origin=suvarnabhumi&destination=pattaya`)
+      if (response.ok) {
+        const data = await response.json()
+        setDynamicPrices(data.prices)
+      }
+    } catch (error) {
+      console.error('Error fetching dynamic prices:', error)
+    }
+  }
 
   // Update context when selections change
   React.useEffect(() => {
@@ -545,7 +570,7 @@ export function RouteSelection() {
                         className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                       />
                       <div className="text-right">
-                        <div className="text-base sm:text-lg font-bold text-blue-600">1,000 BTH</div>
+                        <div className="text-base sm:text-lg font-bold text-blue-600">{dynamicPrices.sedan.toLocaleString()} BTH</div>
                       </div>
                     </div>
                   </div>
@@ -587,7 +612,7 @@ export function RouteSelection() {
                         className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                       />
                       <div className="text-right">
-                        <div className="text-base sm:text-lg font-bold text-blue-600">1,200 BTH</div>
+                        <div className="text-base sm:text-lg font-bold text-blue-600">{dynamicPrices.innova.toLocaleString()} BTH</div>
                       </div>
                     </div>
                   </div>
@@ -629,7 +654,7 @@ export function RouteSelection() {
                         className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                       />
                       <div className="text-right">
-                        <div className="text-base sm:text-lg font-bold text-blue-600">1,400 BTH</div>
+                        <div className="text-base sm:text-lg font-bold text-blue-600">{dynamicPrices.fortuner.toLocaleString()} BTH</div>
                       </div>
                     </div>
                   </div>
@@ -671,7 +696,7 @@ export function RouteSelection() {
                         className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                       />
                       <div className="text-right">
-                        <div className="text-base sm:text-lg font-bold text-blue-600">1,900 BTH</div>
+                        <div className="text-base sm:text-lg font-bold text-blue-600">{dynamicPrices.van.toLocaleString()} BTH</div>
                       </div>
                     </div>
                   </div>

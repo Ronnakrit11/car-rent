@@ -118,6 +118,21 @@ export default function DashboardPage() {
   const [showCarModal, setShowCarModal] = useState(false)
   const [selectedCarType, setSelectedCarType] = useState("")
   
+  // Price editing states
+  const [isEditingPrices, setIsEditingPrices] = useState(false)
+  const [editablePrices, setEditablePrices] = useState({
+    sedan: 1000,
+    innova: 1200,
+    fortuner: 1400,
+    van: 1900
+  })
+  const [originalPrices, setOriginalPrices] = useState({
+    sedan: 1000,
+    innova: 1200,
+    fortuner: 1400,
+    van: 1900
+  })
+  
   const router = useRouter()
 
   useEffect(() => {
@@ -152,11 +167,25 @@ export default function DashboardPage() {
   useEffect(() => {
     if (selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya") {
       setShowCarModal(true)
+      fetchPrices()
     } else {
       setShowCarModal(false)
       setSelectedCarType("")
     }
   }, [selectedOrigin, selectedDestination])
+
+  const fetchPrices = async () => {
+    try {
+      const response = await fetch(`/api/prices?origin=suvarnabhumi&destination=pattaya`)
+      if (response.ok) {
+        const data = await response.json()
+        setEditablePrices(data.prices)
+        setOriginalPrices(data.prices)
+      }
+    } catch (error) {
+      console.error('Error fetching prices:', error)
+    }
+  }
 
   const fetchBookings = async () => {
     try {
@@ -269,6 +298,47 @@ export default function DashboardPage() {
   const handleLogout = () => {
     localStorage.removeItem('adminSession')
     router.push('/login')
+  }
+
+  const handleEditPrices = () => {
+    setIsEditingPrices(true)
+    setOriginalPrices({ ...editablePrices })
+  }
+
+  const handleSavePrices = async () => {
+    try {
+      const response = await fetch('/api/prices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          origin: 'suvarnabhumi',
+          destination: 'pattaya',
+          prices: editablePrices
+        })
+      })
+      
+      if (response.ok) {
+        console.log('Prices saved successfully:', editablePrices)
+        setIsEditingPrices(false)
+        setOriginalPrices({ ...editablePrices })
+      } else {
+        console.error('Failed to save prices')
+      }
+    } catch (error) {
+      console.error('Error saving prices:', error)
+    }
+  }
+
+  const handleCancelEdit = () => {
+    setEditablePrices({ ...originalPrices })
+    setIsEditingPrices(false)
+  }
+
+  const updatePrice = (carType: string, newPrice: number) => {
+    setEditablePrices(prev => ({
+      ...prev,
+      [carType]: newPrice
+    }))
   }
 
   const menuItems = [
@@ -746,6 +816,37 @@ export default function DashboardPage() {
             <DialogTitle className="text-center text-blue-600 font-bold text-base sm:text-lg">
               สุวรรณภูมิ {'>>'} พัทยา
             </DialogTitle>
+            <div className="flex justify-center gap-2 mt-2">
+              {!isEditingPrices ? (
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={handleEditPrices}
+                  className="flex items-center gap-1"
+                >
+                  <Edit className="h-3 w-3" />
+                  แก้ไขราคา
+                </Button>
+              ) : (
+                <div className="flex gap-2">
+                  <Button 
+                    size="sm" 
+                    onClick={handleSavePrices}
+                    className="flex items-center gap-1"
+                  >
+                    <Save className="h-3 w-3" />
+                    บันทึก
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={handleCancelEdit}
+                  >
+                    ยกเลิก
+                  </Button>
+                </div>
+              )}
+            </div>
           </DialogHeader>
           
           <div className="space-y-4">
@@ -785,7 +886,20 @@ export default function DashboardPage() {
                     className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                   />
                   <div className="text-right">
-                    <div className="text-base sm:text-lg font-bold text-blue-600">1,000 BTH</div>
+                    {isEditingPrices ? (
+                      <div className="flex items-center gap-1">
+                        <Input
+                          type="number"
+                          value={editablePrices.sedan}
+                          onChange={(e) => updatePrice('sedan', parseInt(e.target.value) || 0)}
+                          className="w-20 h-8 text-sm text-center"
+                          min="0"
+                        />
+                        <span className="text-sm text-blue-600 font-bold">BTH</span>
+                      </div>
+                    ) : (
+                      <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.sedan.toLocaleString()} BTH</div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -827,7 +941,20 @@ export default function DashboardPage() {
                     className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                   />
                   <div className="text-right">
-                    <div className="text-base sm:text-lg font-bold text-blue-600">1,200 BTH</div>
+                    {isEditingPrices ? (
+                      <div className="flex items-center gap-1">
+                        <Input
+                          type="number"
+                          value={editablePrices.innova}
+                          onChange={(e) => updatePrice('innova', parseInt(e.target.value) || 0)}
+                          className="w-20 h-8 text-sm text-center"
+                          min="0"
+                        />
+                        <span className="text-sm text-blue-600 font-bold">BTH</span>
+                      </div>
+                    ) : (
+                      <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.innova.toLocaleString()} BTH</div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -869,7 +996,20 @@ export default function DashboardPage() {
                     className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                   />
                   <div className="text-right">
-                    <div className="text-base sm:text-lg font-bold text-blue-600">1,400 BTH</div>
+                    {isEditingPrices ? (
+                      <div className="flex items-center gap-1">
+                        <Input
+                          type="number"
+                          value={editablePrices.fortuner}
+                          onChange={(e) => updatePrice('fortuner', parseInt(e.target.value) || 0)}
+                          className="w-20 h-8 text-sm text-center"
+                          min="0"
+                        />
+                        <span className="text-sm text-blue-600 font-bold">BTH</span>
+                      </div>
+                    ) : (
+                      <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.fortuner.toLocaleString()} BTH</div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -911,7 +1051,20 @@ export default function DashboardPage() {
                     className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                   />
                   <div className="text-right">
-                    <div className="text-base sm:text-lg font-bold text-blue-600">1,900 BTH</div>
+                    {isEditingPrices ? (
+                      <div className="flex items-center gap-1">
+                        <Input
+                          type="number"
+                          value={editablePrices.van}
+                          onChange={(e) => updatePrice('van', parseInt(e.target.value) || 0)}
+                          className="w-20 h-8 text-sm text-center"
+                          min="0"
+                        />
+                        <span className="text-sm text-blue-600 font-bold">BTH</span>
+                      </div>
+                    ) : (
+                      <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.van.toLocaleString()} BTH</div>
+                    )}
                   </div>
                 </div>
               </div>
