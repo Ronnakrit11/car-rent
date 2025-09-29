@@ -142,6 +142,29 @@ const carModels = {
   ],
 }
 
+// Helper functions to get display names
+const getOriginDisplayName = (origin: string) => {
+  switch (origin) {
+    case "suvarnabhumi": return "สุวรรณภูมิ"
+    case "donmueang": return "ดอนเมือง"
+    case "samutprakarn-thonglor-sukhumvit": return "สมุทรปราการ ทองหล่อ สุขุมวิท"
+    case "donmueang-jaengwattana-bangkhen-charoennakorn": return "ดอนเมือง แจ้งวัฒนะ บางเขน เจริญนคร"
+    case "suvarnabhumi-donmueang": return "สุวรรณภูมิ ดอนเมือง"
+    default: return "ต้นทาง"
+  }
+}
+
+const getDestinationDisplayName = (destination: string) => {
+  switch (destination) {
+    case "pattaya": return "พัทยา"
+    case "banphe-huahin": return "ท่าเรือบ้านเพ หัวหิน"
+    case "pattaya-jaengwattana-bangkhen-charoennakorn": return "พัทยา แจ้งวัฒนะ บางเขน เจริญนคร"
+    case "banphe-port": return "ท่าเรือบ้านเพ"
+    case "in-city": return "ในเมือง"
+    default: return "ปลายทาง"
+  }
+}
+
 export function RouteSelection() {
   const { bookingData, updateBookingData } = useBooking()
   const { t } = useLanguage()
@@ -478,9 +501,7 @@ export function RouteSelection() {
         <DialogContent className="max-w-md mx-auto">
           <DialogHeader>
             <DialogTitle className="text-center text-blue-600 font-bold text-lg">
-              {selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya" ? "BANGKOK >> PATTAYA" : 
-               selectedOrigin === "donmueang" && selectedDestination === "pattaya" ? "BANGKOK >> PATTAYA" :
-               "BANGKOK >> PATTAYA"}
+              {getOriginDisplayName(selectedOrigin)} {'>>'} {getDestinationDisplayName(selectedDestination)}
             </DialogTitle>
           </DialogHeader>
           
