@@ -539,14 +539,14 @@ export function RouteSelection() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3">
-                      <div className="text-right">
-                        <div className="text-lg sm:text-2xl font-bold text-blue-600">1,000 BTH</div>
-                      </div>
                       <img 
                         src="/rcamry.png" 
                         alt="Sedan" 
-                        className="w-12 h-9 sm:w-16 sm:h-12 object-contain"
+                        className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
                       />
+                      <div className="text-right">
+                        <div className="text-base sm:text-lg font-bold text-blue-600">1,000 BTH</div>
+                      </div>
                     </div>
                   </div>
                 </div>
