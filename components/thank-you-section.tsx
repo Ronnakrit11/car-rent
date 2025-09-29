@@ -18,6 +18,7 @@ import {
   Clock
 } from "lucide-react"
 import { useBooking } from "@/contexts/booking-context"
+import { useLanguage } from "@/contexts/language-context"
 
 // Car models data (same as in booking-summary.tsx)
 const carModels = {

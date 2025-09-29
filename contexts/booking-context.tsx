@@ -12,6 +12,12 @@ interface BookingData {
   passengers?: number
   customerName?: string
   customerEmail?: string
+  customerPhone?: string
+  pickupLocation?: string
+  dropoffLocation?: string
+  pickupNotes?: string
+  dropoffNotes?: string
+  specialRequests?: string
   paymentCompleted?: boolean
   bookingId?: string
   paymentMethod?: string

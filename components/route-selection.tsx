@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Plane, MapPin, Users, Luggage, Star, Check } from "lucide-react"
 import { useBooking } from "@/contexts/booking-context"
+import { useLanguage } from "@/contexts/language-context"
 
 const routes = [
   {
@@ -137,6 +138,7 @@ const carModels = {
 
 export function RouteSelection() {
   const { bookingData, updateBookingData } = useBooking()
+  const { t } = useLanguage()
   const [selectedRoute, setSelectedRoute] = React.useState("")
   const [selectedVehicle, setSelectedVehicle] = React.useState("")
   const [selectedCar, setSelectedCar] = React.useState("")
@@ -155,8 +157,8 @@ export function RouteSelection() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-foreground mb-2">1. เลือกเส้นทาง & ประเภทรถ</h2>
-            <p className="text-muted-foreground">เลือกเส้นทางและประเภทรถที่ต้องการ</p>
+            <h2 className="text-3xl font-bold text-foreground mb-2">{t('booking.step1')}</h2>
+            <p className="text-muted-foreground">{t('routes.subtitle')}</p>
           </div>
 
           {/* Route Selection */}
@@ -164,7 +166,7 @@ export function RouteSelection() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MapPin className="h-5 w-5" />
-                เลือกเส้นทาง
+                {t('routes.title')}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -179,7 +181,7 @@ export function RouteSelection() {
                     }`}
                     onClick={() => setSelectedRoute(route.id)}
                   >
-                    {route.popular && <Badge className="absolute -top-2 -right-2 bg-orange-500">ยอดนิยม</Badge>}
+                    {route.popular && <Badge className="absolute -top-2 -right-2 bg-orange-500">{t('common.popular')}</Badge>}
                     <div className="text-center">
                       <Plane className="h-8 w-8 mx-auto mb-2 text-primary" />
                       <h3 className="font-semibold mb-1">{route.name}</h3>
@@ -195,7 +197,7 @@ export function RouteSelection() {
           {/* Vehicle Selection */}
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle>เลือกประเภทรถ</CardTitle>
+              <CardTitle>{t('routes.vehicle.title')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

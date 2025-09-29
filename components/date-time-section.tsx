@@ -7,9 +7,11 @@ import { Label } from "@/components/ui/label"
 import { DatePicker } from "@/components/ui/date-picker"
 import { Calendar, Clock, Plane } from "lucide-react"
 import { useBooking } from "@/contexts/booking-context"
+import { useLanguage } from "@/contexts/language-context"
 
 export function DateTimeSection() {
   const { bookingData, updateBookingData } = useBooking()
+  const { t } = useLanguage()
   const [pickupDate, setPickupDate] = React.useState<Date>()
   const [pickupTime, setPickupTime] = React.useState("10:00")
   const [flightNo, setFlightNo] = React.useState("")
@@ -28,15 +30,15 @@ export function DateTimeSection() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-foreground mb-2">2. ระบุวัน-เวลา & เที่ยวบิน</h2>
-            <p className="text-muted-foreground">เลือกวันที่และเวลาที่ต้องการใช้บริการ</p>
+            <h2 className="text-3xl font-bold text-foreground mb-2">{t('booking.step2')}</h2>
+            <p className="text-muted-foreground">{t('datetime.subtitle')}</p>
           </div>
 
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="h-5 w-5" />
-                ข้อมูลการเดินทาง
+                {t('datetime.travel.info')}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -44,7 +46,7 @@ export function DateTimeSection() {
                 <div className="space-y-2">
                   <Label className="text-sm font-medium flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    วันที่รับ
+                    {t('datetime.pickup.date')}
                   </Label>
                   <DatePicker date={pickupDate} onDateChange={setPickupDate} placeholder="เลือกวันที่" />
                 </div>
@@ -52,7 +54,7 @@ export function DateTimeSection() {
                 <div className="space-y-2">
                   <Label htmlFor="pickup-time" className="text-sm font-medium flex items-center gap-2">
                     <Clock className="h-4 w-4" />
-                    เวลารับ
+                    {t('datetime.pickup.time')}
                   </Label>
                   <Input 
                     id="pickup-time" 
@@ -66,7 +68,7 @@ export function DateTimeSection() {
                 <div className="space-y-2">
                   <Label htmlFor="flight-no" className="text-sm font-medium flex items-center gap-2">
                     <Plane className="h-4 w-4" />
-                    เที่ยวบิน (ถ้ามี)
+                    {t('datetime.flight')}
                   </Label>
                   <Input
                     id="flight-no"

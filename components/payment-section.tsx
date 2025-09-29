@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { CreditCard, Smartphone, Wallet, Shield, CheckCircle } from "lucide-react"
 import { useBooking } from "@/contexts/booking-context"
+import { useLanguage } from "@/contexts/language-context"
 import { ThankYouSection } from "./thank-you-section"
 import { toast } from "sonner"
 
@@ -16,6 +17,7 @@ export function PaymentSection() {
   const [paymentMethod, setPaymentMethod] = React.useState("promptpay")
   const [isProcessing, setIsProcessing] = React.useState(false)
   const { bookingData, updateBookingData } = useBooking()
+  const { t } = useLanguage()
 
   // Calculate total price from booking data
   const routes = [
@@ -57,6 +59,64 @@ export function PaymentSection() {
       const transactionId = "TXN" + Date.now().toString().slice(-8)
       const paymentMethodName = paymentMethod === "promptpay" ? "PromptPay" : 
                                paymentMethod === "credit" ? "บัตรเครดิต/เดบิต" : "TrueMoney Wallet"
+
+      // Map route IDs to match database
+      const routeIdMap: Record<string, string> = {
+        'suvarnabhumi-pattaya': 'suvarnabhumi-pattaya',
+        'donmueang-pattaya': 'donmueang-pattaya', 
+        'bangkok-daily': 'bangkok-daily',
+        'bangkok-hourly': 'bangkok-hourly'
+      }
+
+      // Map vehicle types to match database
+      const vehicleIdMap: Record<string, string> = {
+        'Sedan': 'sedan',
+        'SUV': 'suv', 
+        'Van': 'van'
+      }
+
+      // Save booking to database
+      const bookingPayload = {
+        customerName: bookingData.customerName || 'Guest Customer',
+        customerEmail: bookingData.customerEmail || '',
+        customerPhone: bookingData.customerPhone || '',
+        routeId: routeIdMap[bookingData.selectedRoute] || 'suvarnabhumi-pattaya',
+        vehicleId: vehicleIdMap[bookingData.selectedVehicle] || 'sedan',
+        carId: bookingData.selectedCar || null,
+        pickupDate: bookingData.selectedDate ? bookingData.selectedDate.toISOString() : new Date().toISOString(),
+        pickupTime: bookingData.selectedTime || '10:00',
+        returnDate: null, // Add return date logic if needed
+        returnTime: null,
+        flightNumber: bookingData.flightNo || null,
+        passengers: bookingData.passengers || 1,
+        pickupLocation: bookingData.pickupLocation || '',
+        dropoffLocation: bookingData.dropoffLocation || '',
+        pickupNotes: bookingData.pickupNotes || '',
+        dropoffNotes: bookingData.dropoffNotes || '',
+        basePrice: selectedRouteData?.price || 1200,
+        vehicleUpgrade: 300,
+        expresswayFee: 150,
+        totalPrice: (selectedRouteData?.price || 1200) + 300 + 150,
+        paymentMethod: paymentMethod.toUpperCase(),
+        specialRequests: bookingData.specialRequests || '',
+        language: 'th', // You can get this from language context
+      }
+
+      // Save to database
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(bookingPayload),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to save booking to database')
+      }
+
+      const savedBooking = await response.json()
+      console.log('Booking saved to database:', savedBooking)
       
       // Get selected car data for email
       const carModels = {

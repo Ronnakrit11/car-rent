@@ -8,7 +8,7 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center space-x-2">
               <Car className="h-6 w-6 text-primary" />
-              <span className="text-lg font-bold text-foreground">DriveEasy</span>
+              <span className="text-lg font-bold text-foreground">Goodtriptaxi</span>
             </div>
             <p className="text-sm text-muted-foreground text-pretty">
               Your trusted partner for car rentals worldwide. Compare prices, book instantly, and drive with confidence.
@@ -91,7 +91,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t border-border mt-8 pt-8 text-center">
-          <p className="text-sm text-muted-foreground">© 2025 DriveEasy. All rights reserved.</p>
+          <p className="text-sm text-muted-foreground">© 2025 Goodtriptaxi. All rights reserved.</p>
         </div>
       </div>
     </footer>

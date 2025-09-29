@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Receipt, MapPin, Calendar, Car, User, Star } from "lucide-react"
 import { useBooking } from "@/contexts/booking-context"
+import { useLanguage } from "@/contexts/language-context"
 
 // Car models data (same as in route-selection.tsx)
 const carModels = {
@@ -110,6 +111,7 @@ const routes = [
 
 export function BookingSummary() {
   const { bookingData: contextData } = useBooking()
+  const { t } = useLanguage()
   
   // Get selected route data
   const selectedRouteData = routes.find(route => route.id === contextData.selectedRoute)
@@ -121,7 +123,7 @@ export function BookingSummary() {
 
   // Format date for display
   const formatDate = (date: Date | undefined) => {
-    if (!date) return "กรุณาเลือกวันที่"
+    if (!date) return t('summary.select.date')
     
     const options: Intl.DateTimeFormatOptions = {
       year: 'numeric',
@@ -134,14 +136,14 @@ export function BookingSummary() {
 
   // Format time for display
   const formatTime = (time: string | undefined) => {
-    if (!time) return "กรุณาเลือกเวลา"
+    if (!time) return t('summary.select.time')
     return time
   }
 
   // Booking data using real context data
   const bookingData = {
-    route: selectedRouteData?.name || "กรุณาเลือกเส้นทาง",
-    vehicle: contextData.selectedVehicle || "กรุณาเลือกประเภทรถ",
+    route: selectedRouteData?.name || t('summary.select.route'),
+    vehicle: contextData.selectedVehicle || t('summary.select.vehicle'),
     selectedCar: selectedCarData,
     date: formatDate(contextData.selectedDate),
     time: formatTime(contextData.selectedTime),
@@ -158,8 +160,8 @@ export function BookingSummary() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-foreground mb-2">5. สรุปการจอง</h2>
-            <p className="text-muted-foreground">ตรวจสอบรายละเอียดก่อนชำระเงิน</p>
+            <h2 className="text-3xl font-bold text-foreground mb-2">{t('booking.step5')}</h2>
+            <p className="text-muted-foreground">{t('summary.subtitle')}</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -169,7 +171,7 @@ export function BookingSummary() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Receipt className="h-5 w-5" />
-                    รายละเอียดการจอง
+                    {t('summary.details')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -177,7 +179,7 @@ export function BookingSummary() {
                     <MapPin className="h-5 w-5 text-primary" />
                     <div>
                       <p className="font-medium">{bookingData.route}</p>
-                      <p className="text-sm text-muted-foreground">เส้นทาง</p>
+                      <p className="text-sm text-muted-foreground">{t('summary.route')}</p>
                     </div>
                   </div>
 
@@ -185,7 +187,7 @@ export function BookingSummary() {
                     <Car className="h-5 w-5 text-primary" />
                     <div>
                       <p className="font-medium">{bookingData.vehicle}</p>
-                      <p className="text-sm text-muted-foreground">ประเภทรถ</p>
+                      <p className="text-sm text-muted-foreground">{t('summary.vehicle.type')}</p>
                     </div>
                   </div>
 
@@ -243,12 +245,12 @@ export function BookingSummary() {
                     <Calendar className="h-5 w-5 text-primary" />
                     <div>
                       <p className="font-medium">
-                        {bookingData.date} เวลา {bookingData.time}
+                        {bookingData.date} {bookingData.time}
                       </p>
-                      <p className="text-sm text-muted-foreground">วันที่และเวลา</p>
+                      <p className="text-sm text-muted-foreground">{t('summary.datetime')}</p>
                       {bookingData.flightNo && (
                         <p className="text-sm text-primary mt-1">
-                          เที่ยวบิน: {bookingData.flightNo}
+                          {t('datetime.flight')}: {bookingData.flightNo}
                         </p>
                       )}
                     </div>
@@ -257,8 +259,8 @@ export function BookingSummary() {
                   <div className="flex items-center gap-3">
                     <User className="h-5 w-5 text-primary" />
                     <div>
-                      <p className="font-medium">{bookingData.passengers} คน</p>
-                      <p className="text-sm text-muted-foreground">จำนวนผู้โดยสาร</p>
+                      <p className="font-medium">{bookingData.passengers}</p>
+                      <p className="text-sm text-muted-foreground">{t('summary.passengers')}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -269,37 +271,34 @@ export function BookingSummary() {
             <div>
               <Card>
                 <CardHeader>
-                  <CardTitle>สรุปราคา</CardTitle>
+                  <CardTitle>{t('summary.pricing')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex justify-between">
-                    <span>ค่าเดินทางพื้นฐาน</span>
+                    <span>{t('summary.base.price')}</span>
                     <span>฿{bookingData.basePrice.toLocaleString()}</span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span>อัพเกรด {bookingData.vehicle}</span>
+                    <span>{t('summary.vehicle.upgrade')} {bookingData.vehicle}</span>
                     <span>฿{bookingData.vehicleUpgrade.toLocaleString()}</span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span>ค่าทางด่วน</span>
+                    <span>{t('summary.expressway')}</span>
                     <span>฿{bookingData.expressway.toLocaleString()}</span>
                   </div>
 
                   <Separator />
 
                   <div className="flex justify-between text-lg font-bold">
-                    <span>รวมทั้งสิ้น</span>
+                    <span>{t('summary.total')}</span>
                     <span className="text-primary">฿{bookingData.total.toLocaleString()}</span>
                   </div>
 
                   <div className="mt-4 space-y-2">
                     <Badge variant="secondary" className="w-full justify-center">
-                      ราคารวม VAT แล้ว
-                    </Badge>
-                    <Badge variant="outline" className="w-full justify-center">
-                      ไม่มีค่าธรรมเนียมเพิ่มเติม
+                      {t('summary.vat.included')}
                     </Badge>
                   </div>
                 </CardContent>

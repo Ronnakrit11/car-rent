@@ -5,10 +5,12 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { User, Phone, Mail, MessageCircle, Languages } from "lucide-react"
 import { useBooking } from "@/contexts/booking-context"
+import { useLanguage } from "@/contexts/language-context"
 import { useState } from "react"
 
 export function CustomerInfo() {
   const { bookingData, updateBookingData } = useBooking()
+  const { t } = useLanguage()
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
 
@@ -20,31 +22,35 @@ export function CustomerInfo() {
   const handleEmailChange = (email: string) => {
     updateBookingData({ customerEmail: email })
   }
+
+  const handlePhoneChange = (phone: string) => {
+    updateBookingData({ customerPhone: phone })
+  }
   return (
     <section className="py-12 bg-muted/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-foreground mb-2">4. ข้อมูลลูกค้า</h2>
-            <p className="text-muted-foreground">กรอกข้อมูลสำหรับการติดต่อ</p>
+            <h2 className="text-3xl font-bold text-foreground mb-2">{t('booking.step4')}</h2>
+            <p className="text-muted-foreground">{t('customer.subtitle')}</p>
           </div>
 
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="h-5 w-5" />
-                ข้อมูลการติดต่อ
+                {t('customer.title')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="first-name" className="text-sm font-medium">
-                    ชื่อ *
+                    {t('customer.firstname')} *
                   </Label>
                   <Input 
                     id="first-name" 
-                    placeholder="ชื่อจริง" 
+                    placeholder={t('customer.firstname')} 
                     required 
                     value={firstName}
                     onChange={(e) => {
@@ -56,11 +62,11 @@ export function CustomerInfo() {
 
                 <div className="space-y-2">
                   <Label htmlFor="last-name" className="text-sm font-medium">
-                    นามสกุล *
+                    {t('customer.lastname')} *
                   </Label>
                   <Input 
                     id="last-name" 
-                    placeholder="นามสกุล" 
+                    placeholder={t('customer.lastname')} 
                     required 
                     value={lastName}
                     onChange={(e) => {
@@ -73,9 +79,15 @@ export function CustomerInfo() {
                 <div className="space-y-2">
                   <Label htmlFor="phone" className="text-sm font-medium flex items-center gap-2">
                     <Phone className="h-4 w-4" />
-                    เบอร์โทรศัพท์ *
+                    {t('customer.phone')} *
                   </Label>
-                  <Input id="phone" type="tel" placeholder="08X-XXX-XXXX" required />
+                  <Input 
+                    id="phone" 
+                    type="tel" 
+                    placeholder="08X-XXX-XXXX" 
+                    required 
+                    onChange={(e) => handlePhoneChange(e.target.value)}
+                  />
                 </div>
 
                 <div className="space-y-2">
@@ -89,7 +101,7 @@ export function CustomerInfo() {
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium flex items-center gap-2">
                     <Mail className="h-4 w-4" />
-                    อีเมล *
+                    {t('customer.email')} *
                   </Label>
                   <Input 
                     id="email" 
@@ -104,11 +116,11 @@ export function CustomerInfo() {
                 <div className="space-y-2">
                   <Label className="text-sm font-medium flex items-center gap-2">
                     <Languages className="h-4 w-4" />
-                    ภาษาที่สื่อสารได้
+                    {t('customer.language')}
                   </Label>
                   <Select>
                     <SelectTrigger>
-                      <SelectValue placeholder="เลือกภาษา" />
+                      <SelectValue placeholder={t('customer.language.select')} />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="thai">ไทย</SelectItem>
@@ -122,7 +134,7 @@ export function CustomerInfo() {
 
               <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
                 <p className="text-sm text-blue-800 dark:text-blue-200">
-                  <strong>หมายเหตุ:</strong> ข้อมูลของท่านจะถูกเก็บเป็นความลับ และใช้เพื่อการติดต่อเกี่ยวกับการจองเท่านั้น
+                  {t('customer.note')}
                 </p>
               </div>
             </CardContent>

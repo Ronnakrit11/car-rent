@@ -1,0 +1,145 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  firstName String
+  lastName  String
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@map("users")
+}
+
+model Route {
+  id       String @id @default(cuid())
+  name     String
+  price    Int
+  duration String
+  popular  Boolean @default(false)
+  active   Boolean @default(true)
+
+  bookings Booking[]
+
+  @@map("routes")
+}
+
+model Vehicle {
+  id          String @id @default(cuid())
+  type        String // Sedan, SUV, Van
+  passengers  Int
+  luggage     Int
+  pricePerDay Int
+  active      Boolean @default(true)
+
+  cars     Car[]
+  bookings Booking[]
+
+  @@map("vehicles")
+}
+
+model Car {
+  id       String @id @default(cuid())
+  name     String
+  year     String
+  features String[] // Array of features
+  image    String?
+  rating   Float    @default(4.5)
+  active   Boolean  @default(true)
+
+  vehicleId String
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id])
+
+  bookings Booking[]
+
+  @@map("cars")
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  bookingNumber String        @unique
+  status        BookingStatus @default(PENDING)
+  
+  // Customer information
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id])
+  customerName  String
+  customerEmail String
+  customerPhone String?
+  
+  // Route and vehicle selection
+  routeId       String
+  route         Route         @relation(fields: [routeId], references: [id])
+  vehicleId     String
+  vehicle       Vehicle       @relation(fields: [vehicleId], references: [id])
+  carId         String?
+  car           Car?          @relation(fields: [carId], references: [id])
+  
+  // Trip details
+  pickupDate    DateTime
+  pickupTime    String
+  returnDate    DateTime?
+  returnTime    String?
+  flightNumber  String?
+  passengers    Int           @default(1)
+  
+  // Location details
+  pickupLocation  String?
+  dropoffLocation String?
+  pickupNotes     String?
+  dropoffNotes    String?
+  
+  // Pricing
+  basePrice       Int
+  vehicleUpgrade  Int           @default(0)
+  expresswayFee   Int           @default(0)
+  totalPrice      Int
+  
+  // Payment
+  paymentMethod   PaymentMethod?
+  paymentStatus   PaymentStatus @default(PENDING)
+  paidAt          DateTime?
+  
+  // Special requests
+  specialRequests String?
+  language        String        @default("th")
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@map("bookings")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  PROMPTPAY
+  CREDIT_CARD
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
