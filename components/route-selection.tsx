@@ -436,141 +436,29 @@ export function RouteSelection() {
                   </Select>
                 </div>
               </div>
+
+              {/* Check Price Button */}
+              <div className="mt-6 text-center">
+                <Button 
+                  size="lg" 
+                  className="px-8 py-3 text-lg font-semibold"
+                  onClick={() => {
+                    // Handle price check logic
+                    console.log('Checking price for:', {
+                      origin: selectedOrigin,
+                      destination: selectedDestination,
+                      date: selectedDate,
+                      time: selectedTime
+                    })
+                  }}
+                  disabled={!selectedOrigin || !selectedDestination || !selectedDate || !selectedTime}
+                >
+                  เช็คราคา
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
-          {/* Vehicle Selection */}
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>{t('routes.vehicle.title')}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {vehiclesLoading ? (
-                <div className="text-center py-8">
-                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                  <p>กำลังโหลดรถ...</p>
-                </div>
-              ) : vehicles.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p>ไม่พบรถที่ใช้งานได้</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {vehicles.map((vehicle: Vehicle) => {
-                    const vehicleIcon = vehicle.type === 'Sedan' ? '🚗' : vehicle.type === 'SUV' ? '🚙' : '🚐'
-                    return (
-                      <div
-                        key={vehicle.id}
-                        className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                          selectedVehicle === vehicle.type
-                            ? "border-primary bg-primary/5"
-                            : "border-border hover:border-primary/50"
-                        }`}
-                        onClick={() => {
-                          setSelectedVehicle(vehicle.type)
-                          setSelectedCar("") // Reset car selection when vehicle type changes
-                        }}
-                      >
-                        <div className="text-center">
-                          <div className="text-4xl mb-2">{vehicleIcon}</div>
-                          <h3 className="font-semibold mb-2">{vehicle.type}</h3>
-                          <div className="flex justify-center gap-4 mb-2 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <Users className="h-4 w-4" />
-                              {vehicle.passengers}
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Luggage className="h-4 w-4" />
-                              {vehicle.luggage}
-                            </div>
-                          </div>
-                          {vehicle.pricePerDay > 0 && <p className="text-sm font-medium text-primary">+฿{vehicle.pricePerDay}</p>}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Car Model Selection - Show only when vehicle type is selected */}
-          {selectedVehicle && carModels[selectedVehicle as keyof typeof carModels] && (
-            <Card>
-              <CardHeader>
-                <CardTitle>เลือกรถยนต์ {selectedVehicle}</CardTitle>
-                <p className="text-sm text-muted-foreground">เลือกรถยนต์ที่ต้องการสำหรับการเดินทาง</p>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {carModels[selectedVehicle as keyof typeof carModels].map((car) => (
-                    <div
-                      key={car.id}
-                      className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                        selectedCar === car.id
-                          ? "border-primary bg-primary/5"
-                          : "border-border hover:border-primary/50"
-                      }`}
-                      onClick={() => setSelectedCar(car.id)}
-                    >
-                      <div className="space-y-3">
-                        {/* Car Image */}
-                        <div className="w-full h-32 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
-                          {car.image.startsWith('/') ? (
-                            <img 
-                              src={car.image} 
-                              alt={car.name}
-                              className="w-full h-full object-cover rounded-lg"
-                            />
-                          ) : (
-                            <div className="text-4xl">
-                              {selectedVehicle === "Sedan" && "🚗"}
-                              {selectedVehicle === "SUV" && "🚙"}
-                              {selectedVehicle === "Van" && "🚐"}
-                            </div>
-                          )}
-                        </div>
-                        
-                        {/* Car Info */}
-                        <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <h3 className="font-semibold text-lg">{car.name}</h3>
-                            {selectedCar === car.id && (
-                              <Check className="h-5 w-5 text-primary" />
-                            )}
-                          </div>
-                          <p className="text-sm text-muted-foreground mb-2">ปี {car.year}</p>
-                          
-                          {/* Rating */}
-                          <div className="flex items-center gap-1 mb-3">
-                            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                            <span className="text-sm font-medium">{car.rating}</span>
-                          </div>
-                          
-                          {/* Features */}
-                          <div className="space-y-1">
-                            <p className="text-sm font-medium text-foreground">สิ่งอำนวยความสะดวก:</p>
-                            <div className="flex flex-wrap gap-1">
-                              {car.features.slice(0, 3).map((feature, index) => (
-                                <Badge key={index} variant="secondary" className="text-xs">
-                                  {feature}
-                                </Badge>
-                              ))}
-                              {car.features.length > 3 && (
-                                <Badge variant="outline" className="text-xs">
-                                  +{car.features.length - 3} อื่นๆ
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </div>
       </div>
     </section>
