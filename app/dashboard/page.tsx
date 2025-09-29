@@ -20,7 +20,9 @@ import {
   Plus,
   Edit,
   Save,
-  AlertTriangle
+  AlertTriangle,
+  Plane,
+  MapPin
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -42,6 +44,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface Booking {
   id: string
@@ -101,6 +110,14 @@ export default function DashboardPage() {
     popular: false
   })
   
+  // Origin and Destination states
+  const [selectedOrigin, setSelectedOrigin] = useState("")
+  const [selectedDestination, setSelectedDestination] = useState("")
+  
+  // Car selection states
+  const [showCarModal, setShowCarModal] = useState(false)
+  const [selectedCarType, setSelectedCarType] = useState("")
+  
   const router = useRouter()
 
   useEffect(() => {
@@ -130,6 +147,16 @@ export default function DashboardPage() {
       router.push('/login')
     }
   }, [router])
+
+  // Show car modal when สุวรรณภูมิ and พัทยา are selected
+  useEffect(() => {
+    if (selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya") {
+      setShowCarModal(true)
+    } else {
+      setShowCarModal(false)
+      setSelectedCarType("")
+    }
+  }, [selectedOrigin, selectedDestination])
 
   const fetchBookings = async () => {
     try {
@@ -516,64 +543,182 @@ export default function DashboardPage() {
             <div>
               <Card>
                 <CardHeader>
-                  <div className="flex justify-between items-center">
-                    <CardTitle>จัดการเส้นทาง</CardTitle>
-                    <div className="flex gap-2">
-                      <Button 
-                        size="sm" 
-                        className="flex items-center gap-2"
-                        onClick={() => {
-                          // New method for adding routes
-                          console.log('Using new method for adding routes')
-                        }}
-                      >
-                        <Plus className="h-4 w-4" />
-                        เพิ่มเส้นทาง (วิธีใหม่)
-                      </Button>
-                      <Button 
-                        onClick={() => {
-                          // New method for refreshing
-                          console.log('Using new method for refreshing routes')
-                        }} 
-                        variant="outline" 
-                        size="sm" 
-                        className="flex items-center gap-2"
-                      >
-                        <RefreshCw className="h-4 w-4" />
-                        รีเฟรช (วิธีใหม่)
-                      </Button>
-                    </div>
-                  </div>
+                  <CardTitle className="flex items-center gap-2">
+                    <MapPin className="h-5 w-5" />
+                    จัดการเส้นทาง
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-center py-16">
-                    <Route className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
-                    <h3 className="text-xl font-semibold mb-4">การจัดการเส้นทางแบบใหม่</h3>
-                    <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                      เราได้อัปเดตระบบการจัดการเส้นทางแล้ว กรุณาใช้ปุ่ม "เพิ่มเส้นทาง (วิธีใหม่)" และ "รีเฟรช (วิธีใหม่)" 
-                      เพื่อจัดการเส้นทางด้วยวิธีการใหม่ที่ดีขึ้น
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                      <Button 
-                        className="flex items-center gap-2"
-                        onClick={() => {
-                          console.log('New method: Add route clicked')
-                        }}
-                      >
-                        <Plus className="h-4 w-4" />
-                        เริ่มต้นเพิ่มเส้นทาง
-                      </Button>
-                      <Button 
-                        variant="outline"
-                        onClick={() => {
-                          console.log('New method: Refresh clicked')
-                        }}
-                      >
-                        <RefreshCw className="h-4 w-4 mr-2" />
-                        โหลดข้อมูลใหม่
-                      </Button>
+                <CardContent className="space-y-6">
+                  {/* Origin Selection */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      <div className="w-3 h-3 rounded-full bg-blue-500 flex items-center justify-center">
+                        <div className="w-1.5 h-1.5 rounded-full bg-white"></div>
+                      </div>
+                      <span>ต้นทาง</span>
                     </div>
+                    <Select value={selectedOrigin} onValueChange={(value) => {
+                      setSelectedOrigin(value)
+                      setSelectedDestination("") // Clear destination when origin changes
+                    }}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="เลือกจุดต้นทาง" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="suvarnabhumi">
+                          <div className="flex items-center gap-2">
+                            <Plane className="h-4 w-4" />
+                            <span>สุวรรณภูมิ</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="donmueang">
+                          <div className="flex items-center gap-2">
+                            <Plane className="h-4 w-4" />
+                            <span>ดอนเมือง</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="samutprakarn-thonglor-sukhumvit">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>สมุทรปราการ ทองหล่อ สุขุมวิท ละแวกเดียวกัน</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="donmueang-jaengwattana-bangkhen-charoennakorn">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>ดอนเมือง แจ้งวัฒนะ บางเขน เจริญนคร</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="suvarnabhumi-donmueang">
+                          <div className="flex items-center gap-2">
+                            <Plane className="h-4 w-4" />
+                            <span>สุวรรณภูมิ ดอนเมือง</span>
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
+
+                  {/* Destination Selection */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      <div className="w-3 h-3 rounded-full bg-red-500 flex items-center justify-center">
+                        <MapPin className="w-2 h-2 text-white" />
+                      </div>
+                      <span>ปลายทาง</span>
+                    </div>
+                    <Select value={selectedDestination} onValueChange={setSelectedDestination}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="เลือกจุดปลายทาง" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {!selectedOrigin ? (
+                          <SelectItem value="no-origin" disabled>
+                            <span className="text-muted-foreground">กรุณาเลือกต้นทางก่อน</span>
+                          </SelectItem>
+                        ) : selectedOrigin === "suvarnabhumi" ? (
+                          <>
+                            <SelectItem value="pattaya">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>พัทยา</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="banphe-huahin">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>ท่าเรือบ้านเพ หัวหิน</span>
+                              </div>
+                            </SelectItem>
+                          </>
+                        ) : selectedOrigin === "donmueang" ? (
+                          <>
+                            <SelectItem value="pattaya-jaengwattana-bangkhen-charoennakorn">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>พัทยา แจ้งวัฒนะ บางเขน เจริญนคร</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="pattaya">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>พัทยา</span>
+                              </div>
+                            </SelectItem>
+                          </>
+                        ) : selectedOrigin === "samutprakarn-thonglor-sukhumvit" ? (
+                          <>
+                            <SelectItem value="pattaya">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>พัทยา</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="banphe-huahin">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>ท่าเรือบ้านเพ หัวหิน</span>
+                              </div>
+                            </SelectItem>
+                          </>
+                        ) : selectedOrigin === "donmueang-jaengwattana-bangkhen-charoennakorn" ? (
+                          <>
+                            <SelectItem value="pattaya">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>พัทยา</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="banphe-port">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>ท่าเรือบ้านเพ</span>
+                              </div>
+                            </SelectItem>
+                          </>
+                        ) : selectedOrigin === "suvarnabhumi-donmueang" ? (
+                          <>
+                            <SelectItem value="in-city">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4" />
+                                <span>ในเมือง</span>
+                              </div>
+                            </SelectItem>
+                          </>
+                        ) : (
+                          <SelectItem value="no-destinations" disabled>
+                            <span className="text-muted-foreground">ไม่มีปลายทางสำหรับต้นทางนี้</span>
+                          </SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Selected Route Display */}
+                  {selectedOrigin && selectedDestination && (
+                    <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <h3 className="font-semibold text-blue-900 mb-2">เส้นทางที่เลือก</h3>
+                      <div className="flex items-center gap-2 text-blue-800">
+                        <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                        <span className="text-sm">
+                          {selectedOrigin === "suvarnabhumi" && "สุวรรณภูมิ"}
+                          {selectedOrigin === "donmueang" && "ดอนเมือง"}
+                          {selectedOrigin === "samutprakarn-thonglor-sukhumvit" && "สมุทรปราการ ทองหล่อ สุขุมวิท"}
+                          {selectedOrigin === "donmueang-jaengwattana-bangkhen-charoennakorn" && "ดอนเมือง แจ้งวัฒนะ บางเขน เจริญนคร"}
+                          {selectedOrigin === "suvarnabhumi-donmueang" && "สุวรรณภูมิ ดอนเมือง"}
+                        </span>
+                        <span className="mx-2">→</span>
+                        <div className="w-2 h-2 rounded-full bg-red-500"></div>
+                        <span className="text-sm">
+                          {selectedDestination === "pattaya" && "พัทยา"}
+                          {selectedDestination === "banphe-huahin" && "ท่าเรือบ้านเพ หัวหิน"}
+                          {selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" && "พัทยา แจ้งวัฒนะ บางเขน เจริญนคร"}
+                          {selectedDestination === "banphe-port" && "ท่าเรือบ้านเพ"}
+                          {selectedDestination === "in-city" && "ในเมือง"}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -594,10 +739,199 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* New Method Placeholder - Old dialogs removed */}
-      <div className="hidden">
-        {/* All route management dialogs have been removed for the new method */}
-      </div>
+      {/* Car Selection Modal */}
+      <Dialog open={showCarModal} onOpenChange={setShowCarModal}>
+        <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-center text-blue-600 font-bold text-base sm:text-lg">
+              สุวรรณภูมิ {'>>'} พัทยา
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Sedan Option */}
+            <div 
+              className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+              }`}
+              onClick={() => setSelectedCarType("sedan")}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedCarType === "sedan"}
+                    onChange={() => setSelectedCarType("sedan")}
+                    className="w-4 h-4 sm:w-5 sm:h-5"
+                  />
+                  <div className="flex-1">
+                    <h3 className="font-bold text-base sm:text-lg">SEDAN</h3>
+                    <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>3 คน</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>🧳</span>
+                        <span>2 ใบ</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <img 
+                    src="/rcamry.png" 
+                    alt="Sedan" 
+                    className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                  />
+                  <div className="text-right">
+                    <div className="text-base sm:text-lg font-bold text-blue-600">1,000 BTH</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Innova Option */}
+            <div 
+              className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                selectedCarType === "innova" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+              }`}
+              onClick={() => setSelectedCarType("innova")}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedCarType === "innova"}
+                    onChange={() => setSelectedCarType("innova")}
+                    className="w-4 h-4 sm:w-5 sm:h-5"
+                  />
+                  <div className="flex-1">
+                    <h3 className="font-bold text-base sm:text-lg">INNOVA</h3>
+                    <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>7 คน</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>🧳</span>
+                        <span>4 ใบ</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <img 
+                    src="/innova.png" 
+                    alt="Innova" 
+                    className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                  />
+                  <div className="text-right">
+                    <div className="text-base sm:text-lg font-bold text-blue-600">1,200 BTH</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Fortuner Option */}
+            <div 
+              className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+              }`}
+              onClick={() => setSelectedCarType("fortuner")}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedCarType === "fortuner"}
+                    onChange={() => setSelectedCarType("fortuner")}
+                    className="w-4 h-4 sm:w-5 sm:h-5"
+                  />
+                  <div className="flex-1">
+                    <h3 className="font-bold text-base sm:text-lg">FORTUNER</h3>
+                    <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>7 คน</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>🧳</span>
+                        <span>5 ใบ</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <img 
+                    src="/fortune.png" 
+                    alt="Fortuner" 
+                    className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                  />
+                  <div className="text-right">
+                    <div className="text-base sm:text-lg font-bold text-blue-600">1,400 BTH</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Van Option */}
+            <div 
+              className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+              }`}
+              onClick={() => setSelectedCarType("van")}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedCarType === "van"}
+                    onChange={() => setSelectedCarType("van")}
+                    className="w-4 h-4 sm:w-5 sm:h-5"
+                  />
+                  <div className="flex-1">
+                    <h3 className="font-bold text-base sm:text-lg">VAN</h3>
+                    <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>9 คน</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>🧳</span>
+                        <span>6 ใบ</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <img 
+                    src="/van.png" 
+                    alt="Van" 
+                    className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                  />
+                  <div className="text-right">
+                    <div className="text-base sm:text-lg font-bold text-blue-600">1,900 BTH</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Close Button */}
+            <div className="pt-4 sm:pt-6">
+              <Button 
+                className="w-full py-2 sm:py-3 text-base sm:text-lg font-semibold"
+                onClick={() => {
+                  setShowCarModal(false)
+                  console.log('Selected car:', selectedCarType)
+                }}
+              >
+                ปิด
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
