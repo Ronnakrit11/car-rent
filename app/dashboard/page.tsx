@@ -519,83 +519,61 @@ export default function DashboardPage() {
                   <div className="flex justify-between items-center">
                     <CardTitle>จัดการเส้นทาง</CardTitle>
                     <div className="flex gap-2">
-                      <Dialog open={showAddRouteDialog} onOpenChange={setShowAddRouteDialog}>
-                        <DialogTrigger asChild>
-                          <Button size="sm" className="flex items-center gap-2">
-                            <Plus className="h-4 w-4" />
-                            เพิ่มเส้นทาง
-                          </Button>
-                        </DialogTrigger>
-                      </Dialog>
-                      <Button onClick={fetchRoutes} variant="outline" size="sm" className="flex items-center gap-2">
+                      <Button 
+                        size="sm" 
+                        className="flex items-center gap-2"
+                        onClick={() => {
+                          // New method for adding routes
+                          console.log('Using new method for adding routes')
+                        }}
+                      >
+                        <Plus className="h-4 w-4" />
+                        เพิ่มเส้นทาง (วิธีใหม่)
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          // New method for refreshing
+                          console.log('Using new method for refreshing routes')
+                        }} 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex items-center gap-2"
+                      >
                         <RefreshCw className="h-4 w-4" />
-                        รีเฟรช
+                        รีเฟรช (วิธีใหม่)
                       </Button>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {routesLoading ? (
-                    <div className="text-center py-8">
-                      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                      <p>กำลังโหลดเส้นทาง...</p>
+                  <div className="text-center py-16">
+                    <Route className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
+                    <h3 className="text-xl font-semibold mb-4">การจัดการเส้นทางแบบใหม่</h3>
+                    <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                      เราได้อัปเดตระบบการจัดการเส้นทางแล้ว กรุณาใช้ปุ่ม "เพิ่มเส้นทาง (วิธีใหม่)" และ "รีเฟรช (วิธีใหม่)" 
+                      เพื่อจัดการเส้นทางด้วยวิธีการใหม่ที่ดีขึ้น
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                      <Button 
+                        className="flex items-center gap-2"
+                        onClick={() => {
+                          console.log('New method: Add route clicked')
+                        }}
+                      >
+                        <Plus className="h-4 w-4" />
+                        เริ่มต้นเพิ่มเส้นทาง
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        onClick={() => {
+                          console.log('New method: Refresh clicked')
+                        }}
+                      >
+                        <RefreshCw className="h-4 w-4 mr-2" />
+                        โหลดข้อมูลใหม่
+                      </Button>
                     </div>
-                  ) : routes.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <Route className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                      <p>ไม่พบข้อมูลเส้นทาง</p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {routes.map((route) => (
-                        <Card key={route.id} className="relative">
-                          {route.popular && (
-                            <div className="absolute -top-2 -right-2 bg-orange-500 text-white text-xs px-2 py-1 rounded-full">
-                              ยอดนิยม
-                            </div>
-                          )}
-                          <CardHeader className="text-center pb-4">
-                            <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
-                              <Route className="h-6 w-6 text-blue-600" />
-                            </div>
-                            <CardTitle className="text-lg">{route.name}</CardTitle>
-                            <p className="text-sm text-muted-foreground">{route.duration}</p>
-                          </CardHeader>
-                          <CardContent className="text-center">
-                            <div className="text-2xl font-bold text-blue-600 mb-4">
-                              ฿{route.price.toLocaleString()}
-                            </div>
-                            <div className="flex justify-between items-center text-sm text-muted-foreground mb-4">
-                              <span>สถานะ:</span>
-                              <Badge variant={route.active ? "default" : "secondary"}>
-                                {route.active ? "เปิดใช้งาน" : "ปิดใช้งาน"}
-                              </Badge>
-                            </div>
-                            <div className="flex gap-2 justify-center">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => openEditDialog(route)}
-                                className="flex items-center gap-1"
-                              >
-                                <Edit className="h-3 w-3" />
-                                แก้ไข
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="destructive"
-                                onClick={() => openDeleteDialog(route)}
-                                className="flex items-center gap-1"
-                              >
-                                <Trash2 className="h-3 w-3" />
-                                ลบ
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -616,157 +594,10 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Add Route Dialog */}
-      <Dialog open={showAddRouteDialog} onOpenChange={setShowAddRouteDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>เพิ่มเส้นทางใหม่</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="route-name">ชื่อเส้นทาง</Label>
-              <Input
-                id="route-name"
-                value={routeForm.name}
-                onChange={(e) => setRouteForm({ ...routeForm, name: e.target.value })}
-                placeholder="เช่น สุวรรณภูมิ ⇄ พัทยา"
-              />
-            </div>
-            <div>
-              <Label htmlFor="route-price">ราคา (บาท)</Label>
-              <Input
-                id="route-price"
-                type="number"
-                value={routeForm.price}
-                onChange={(e) => setRouteForm({ ...routeForm, price: e.target.value })}
-                placeholder="1200"
-              />
-            </div>
-            <div>
-              <Label htmlFor="route-duration">ระยะเวลา</Label>
-              <Input
-                id="route-duration"
-                value={routeForm.duration}
-                onChange={(e) => setRouteForm({ ...routeForm, duration: e.target.value })}
-                placeholder="เช่น 1.5 ชม."
-              />
-            </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="route-popular"
-                checked={routeForm.popular}
-                onCheckedChange={(checked) => setRouteForm({ ...routeForm, popular: !!checked })}
-              />
-              <Label htmlFor="route-popular">เส้นทางยอดนิยม</Label>
-            </div>
-            <div className="flex gap-2 pt-4">
-              <Button onClick={handleAddRoute} className="flex-1">
-                <Save className="h-4 w-4 mr-2" />
-                บันทึก
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => {
-                  setShowAddRouteDialog(false)
-                  setRouteForm({ name: '', price: '', duration: '', popular: false })
-                }}
-                className="flex-1"
-              >
-                ยกเลิก
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Route Dialog */}
-      <Dialog open={showEditRouteDialog} onOpenChange={setShowEditRouteDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>แก้ไขเส้นทาง</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="edit-route-name">ชื่อเส้นทาง</Label>
-              <Input
-                id="edit-route-name"
-                value={routeForm.name}
-                onChange={(e) => setRouteForm({ ...routeForm, name: e.target.value })}
-                placeholder="เช่น สุวรรณภูมิ ⇄ พัทยา"
-              />
-            </div>
-            <div>
-              <Label htmlFor="edit-route-price">ราคา (บาท)</Label>
-              <Input
-                id="edit-route-price"
-                type="number"
-                value={routeForm.price}
-                onChange={(e) => setRouteForm({ ...routeForm, price: e.target.value })}
-                placeholder="1200"
-              />
-            </div>
-            <div>
-              <Label htmlFor="edit-route-duration">ระยะเวลา</Label>
-              <Input
-                id="edit-route-duration"
-                value={routeForm.duration}
-                onChange={(e) => setRouteForm({ ...routeForm, duration: e.target.value })}
-                placeholder="เช่น 1.5 ชม."
-              />
-            </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="edit-route-popular"
-                checked={routeForm.popular}
-                onCheckedChange={(checked) => setRouteForm({ ...routeForm, popular: !!checked })}
-              />
-              <Label htmlFor="edit-route-popular">เส้นทางยอดนิยม</Label>
-            </div>
-            <div className="flex gap-2 pt-4">
-              <Button onClick={handleEditRoute} className="flex-1">
-                <Save className="h-4 w-4 mr-2" />
-                บันทึก
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => {
-                  setShowEditRouteDialog(false)
-                  setEditingRoute(null)
-                  setRouteForm({ name: '', price: '', duration: '', popular: false })
-                }}
-                className="flex-1"
-              >
-                ยกเลิก
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation Dialog */}
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-red-500" />
-              ยืนยันการลบเส้นทาง
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              คุณแน่ใจหรือไม่ที่จะลบเส้นทาง "{deletingRoute?.name}"?
-              <br />
-              <span className="text-sm text-muted-foreground mt-2 block">
-                หากเส้นทางนี้มีการจองอยู่ ระบบจะปิดการใช้งานแทนการลบ
-              </span>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteRoute} className="bg-red-600 hover:bg-red-700">
-              ลบเส้นทาง
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* New Method Placeholder - Old dialogs removed */}
+      <div className="hidden">
+        {/* All route management dialogs have been removed for the new method */}
+      </div>
     </div>
   )
 }

@@ -2,8 +2,8 @@
 
 import { Header } from "@/components/header"
 import { RouteSelection } from "@/components/route-selection"
-import { DateTimeSection } from "@/components/date-time-section"
-import { LocationSection } from "@/components/location-section"
+
+
 import { CustomerInfo } from "@/components/customer-info"
 import { BookingSummary } from "@/components/booking-summary"
 import { PaymentSection } from "@/components/payment-section"
@@ -32,19 +32,16 @@ export default function HomePage() {
           {/* Step 1: Route/Package Selection */}
           <RouteSelection />
 
-          {/* Step 2: Date & Time */}
-          <DateTimeSection />
+          {/* Step 2: Pickup & Drop-off Locations */}
+        
 
-          {/* Step 3: Pickup & Drop-off Locations */}
-          <LocationSection />
-
-          {/* Step 4: Customer Information */}
+          {/* Step 3: Customer Information */}
           <CustomerInfo />
 
-          {/* Step 5: Booking Summary */}
+          {/* Step 4: Booking Summary */}
           <BookingSummary />
 
-          {/* Step 6: Payment */}
+          {/* Step 5: Payment */}
           <PaymentSection />
         </main>
         <Footer />

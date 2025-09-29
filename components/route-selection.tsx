@@ -4,6 +4,23 @@ import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Plane, MapPin, Users, Luggage, Star, Check } from "lucide-react"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { format } from "date-fns"
+import { CalendarIcon, Clock } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { useBooking } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
 
@@ -154,15 +171,21 @@ export function RouteSelection() {
   const [selectedRoute, setSelectedRoute] = React.useState("")
   const [selectedVehicle, setSelectedVehicle] = React.useState("")
   const [selectedCar, setSelectedCar] = React.useState("")
+  const [selectedDate, setSelectedDate] = React.useState<Date>()
+  const [selectedTime, setSelectedTime] = React.useState("")
+  const [selectedOrigin, setSelectedOrigin] = React.useState("")
+  const [selectedDestination, setSelectedDestination] = React.useState("")
 
   // Update context when selections change
   React.useEffect(() => {
     updateBookingData({
       selectedRoute,
       selectedVehicle,
-      selectedCar
+      selectedCar,
+      selectedDate,
+      selectedTime
     })
-  }, [selectedRoute, selectedVehicle, selectedCar, updateBookingData])
+  }, [selectedRoute, selectedVehicle, selectedCar, selectedDate, selectedTime, updateBookingData])
 
   return (
     <section className="py-12 bg-background">
@@ -181,39 +204,238 @@ export function RouteSelection() {
                 {t('routes.title')}
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              {loading ? (
-                <div className="text-center py-8">
-                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                  <p>กำลังโหลดเส้นทาง...</p>
-                </div>
-              ) : routes.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p>ไม่พบเส้นทางที่ใช้งานได้</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {routes.map((route: Route) => (
-                  <div
-                    key={route.id}
-                    className={`relative p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                      selectedRoute === route.id
-                        ? "border-primary bg-primary/5"
-                        : "border-border hover:border-primary/50"
-                    }`}
-                    onClick={() => setSelectedRoute(route.id)}
-                  >
-                    {route.popular && <Badge className="absolute -top-2 -right-2 bg-orange-500">{t('common.popular')}</Badge>}
-                    <div className="text-center">
-                      <Plane className="h-8 w-8 mx-auto mb-2 text-primary" />
-                      <h3 className="font-semibold mb-1">{route.name}</h3>
-                      <p className="text-sm text-muted-foreground mb-2">{route.duration}</p>
-                      <p className="text-lg font-bold text-primary">฿{route.price.toLocaleString()}</p>
-                    </div>
+            <CardContent className="space-y-6">
+              {/* Origin Selection */}
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <div className="w-3 h-3 rounded-full bg-blue-500 flex items-center justify-center">
+                    <div className="w-1.5 h-1.5 rounded-full bg-white"></div>
                   </div>
-                  ))}
+                  <span>ต้นทาง</span>
                 </div>
-              )}
+                <Select value={selectedOrigin} onValueChange={(value) => {
+                  setSelectedOrigin(value)
+                  setSelectedDestination("") // Clear destination when origin changes
+                }}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="เลือกจุดต้นทาง" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="suvarnabhumi">
+                      <div className="flex items-center gap-2">
+                        <Plane className="h-4 w-4" />
+                        <span>สุวรรณภูมิ</span>
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="donmueang">
+                      <div className="flex items-center gap-2">
+                        <Plane className="h-4 w-4" />
+                        <span>ดอนเมือง</span>
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="samutprakarn-thonglor-sukhumvit">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        <span>สมุทรปราการ ทองหล่อ สุขุมวิท ละแวกเดียวกัน</span>
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="donmueang-jaengwattana-bangkhen-charoennakorn">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        <span>ดอนเมือง แจ้งวัฒนะ บางเขน เจริญนคร</span>
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="suvarnabhumi-donmueang">
+                      <div className="flex items-center gap-2">
+                        <Plane className="h-4 w-4" />
+                        <span>สุวรรณภูมิ ดอนเมือง</span>
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                {/* Location Type Selection */}
+                <div className="flex gap-4 mt-3">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="origin-type" value="airport" className="w-4 h-4" defaultChecked />
+                    <Plane className="h-4 w-4" />
+                    <span>สนามบิน</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="origin-type" value="hotel" className="w-4 h-4" />
+                    <span>🏨</span>
+                    <span>โรงแรม</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="origin-type" value="other" className="w-4 h-4" />
+                    <span>อื่นๆ</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Destination Selection */}
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <div className="w-3 h-3 rounded-full bg-red-500 flex items-center justify-center">
+                    <MapPin className="w-2 h-2 text-white" />
+                  </div>
+                  <span>ปลายทาง</span>
+                </div>
+                <Select value={selectedDestination} onValueChange={setSelectedDestination}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="เลือกจุดปลายทาง" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {!selectedOrigin ? (
+                      <SelectItem value="no-origin" disabled>
+                        <span className="text-muted-foreground">กรุณาเลือกต้นทางก่อน</span>
+                      </SelectItem>
+                    ) : selectedOrigin === "suvarnabhumi" ? (
+                      <>
+                        <SelectItem value="pattaya">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>พัทยา</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="banphe-huahin">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>ท่าเรือบ้านเพ หัวหิน</span>
+                          </div>
+                        </SelectItem>
+                      </>
+                    ) : selectedOrigin === "donmueang" ? (
+                      <>
+                        <SelectItem value="pattaya-jaengwattana-bangkhen-charoennakorn">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>พัทยา แจ้งวัฒนะ บางเขน เจริญนคร</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="pattaya">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>พัทยา</span>
+                          </div>
+                        </SelectItem>
+                      </>
+                    ) : selectedOrigin === "samutprakarn-thonglor-sukhumvit" ? (
+                      <>
+                        <SelectItem value="pattaya">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>พัทยา</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="banphe-huahin">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>ท่าเรือบ้านเพ หัวหิน</span>
+                          </div>
+                        </SelectItem>
+                      </>
+                    ) : selectedOrigin === "donmueang-jaengwattana-bangkhen-charoennakorn" ? (
+                      <>
+                        <SelectItem value="pattaya">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>พัทยา</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="banphe-port">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>ท่าเรือบ้านเพ</span>
+                          </div>
+                        </SelectItem>
+                      </>
+                    ) : selectedOrigin === "suvarnabhumi-donmueang" ? (
+                      <>
+                        <SelectItem value="in-city">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>ในเมือง</span>
+                          </div>
+                        </SelectItem>
+                      </>
+                    ) : (
+                      <SelectItem value="no-destinations" disabled>
+                        <span className="text-muted-foreground">ไม่มีปลายทางสำหรับต้นทางนี้</span>
+                      </SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+                
+                {/* Location Type Selection */}
+                <div className="flex gap-4 mt-3">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="dest-type" value="airport" className="w-4 h-4" defaultChecked />
+                    <Plane className="h-4 w-4" />
+                    <span>สนามบิน</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="dest-type" value="hotel" className="w-4 h-4" />
+                    <span>🏨</span>
+                    <span>โรงแรม</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="dest-type" value="other" className="w-4 h-4" />
+                    <span>อื่นๆ</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Date and Time Selection */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !selectedDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "PPP") : <span>เลือกวันที่</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        initialFocus
+                        disabled={(date) =>
+                          date < new Date() || date < new Date("1900-01-01")
+                        }
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                <div className="space-y-2">
+                  <Select value={selectedTime} onValueChange={setSelectedTime}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="เลือกเวลา" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 24 }, (_, i) => {
+                        const hour = i.toString().padStart(2, '0')
+                        return (
+                          <SelectItem key={`${hour}:00`} value={`${hour}:00`}>
+                            <div className="flex items-center gap-2">
+                              <Clock className="h-4 w-4" />
+                              {hour}:00
+                            </div>
+                          </SelectItem>
+                        )
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
