@@ -498,9 +498,9 @@ export function RouteSelection() {
 
       {/* Price Check Modal */}
       <Dialog open={showPriceModal} onOpenChange={setShowPriceModal}>
-        <DialogContent className="max-w-md mx-auto">
+        <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-center text-blue-600 font-bold text-lg">
+            <DialogTitle className="text-center text-blue-600 font-bold text-base sm:text-lg">
               {getOriginDisplayName(selectedOrigin)} {'>>'} {getDestinationDisplayName(selectedDestination)}
             </DialogTitle>
           </DialogHeader>
@@ -511,24 +511,24 @@ export function RouteSelection() {
               <>
                 {/* Sedan Option */}
                 <div 
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
                     selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200"
                   }`}
                   onClick={() => setSelectedCarType("sedan")}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
                       <input 
                         type="checkbox" 
                         checked={selectedCarType === "sedan"}
                         onChange={() => setSelectedCarType("sedan")}
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-5 sm:h-5"
                       />
-                      <div>
-                        <h3 className="font-bold text-lg">SEDAN</h3>
-                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">SEDAN</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
                           <div className="flex items-center gap-1">
-                            <Users className="h-4 w-4" />
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
                             <span>3 คน</span>
                           </div>
                           <div className="flex items-center gap-1">
@@ -538,14 +538,14 @@ export function RouteSelection() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-blue-600">1,000 BTH</div>
+                        <div className="text-lg sm:text-2xl font-bold text-blue-600">1,000 BTH</div>
                       </div>
                       <img 
-                        src="/api/placeholder/80/60" 
+                        src="/api/placeholder/60/45" 
                         alt="Sedan" 
-                        className="w-20 h-15 object-contain"
+                        className="w-12 h-9 sm:w-16 sm:h-12 object-contain"
                       />
                     </div>
                   </div>
@@ -553,24 +553,24 @@ export function RouteSelection() {
 
                 {/* Innova Option */}
                 <div 
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
                     selectedCarType === "innova" ? "border-blue-500 bg-blue-50" : "border-gray-200"
                   }`}
                   onClick={() => setSelectedCarType("innova")}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
                       <input 
                         type="checkbox" 
                         checked={selectedCarType === "innova"}
                         onChange={() => setSelectedCarType("innova")}
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-5 sm:h-5"
                       />
-                      <div>
-                        <h3 className="font-bold text-lg">INNOVA</h3>
-                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">INNOVA</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
                           <div className="flex items-center gap-1">
-                            <Users className="h-4 w-4" />
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
                             <span>7 คน</span>
                           </div>
                           <div className="flex items-center gap-1">
@@ -580,14 +580,14 @@ export function RouteSelection() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-blue-600">1,200 BTH</div>
+                        <div className="text-lg sm:text-2xl font-bold text-blue-600">1,200 BTH</div>
                       </div>
                       <img 
-                        src="/api/placeholder/80/60" 
+                        src="/api/placeholder/60/45" 
                         alt="Innova" 
-                        className="w-20 h-15 object-contain"
+                        className="w-12 h-9 sm:w-16 sm:h-12 object-contain"
                       />
                     </div>
                   </div>
@@ -595,24 +595,24 @@ export function RouteSelection() {
 
                 {/* Fortuner Option */}
                 <div 
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
                     selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
                   }`}
                   onClick={() => setSelectedCarType("fortuner")}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
                       <input 
                         type="checkbox" 
                         checked={selectedCarType === "fortuner"}
                         onChange={() => setSelectedCarType("fortuner")}
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-5 sm:h-5"
                       />
-                      <div>
-                        <h3 className="font-bold text-lg">FORTUNER</h3>
-                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">FORTUNER</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
                           <div className="flex items-center gap-1">
-                            <Users className="h-4 w-4" />
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
                             <span>7 คน</span>
                           </div>
                           <div className="flex items-center gap-1">
@@ -622,14 +622,14 @@ export function RouteSelection() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-blue-600">1,400 BTH</div>
+                        <div className="text-lg sm:text-2xl font-bold text-blue-600">1,400 BTH</div>
                       </div>
                       <img 
-                        src="/api/placeholder/80/60" 
+                        src="/api/placeholder/60/45" 
                         alt="Fortuner" 
-                        className="w-20 h-15 object-contain"
+                        className="w-12 h-9 sm:w-16 sm:h-12 object-contain"
                       />
                     </div>
                   </div>
@@ -637,24 +637,24 @@ export function RouteSelection() {
 
                 {/* Van Option */}
                 <div 
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
                     selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
                   }`}
                   onClick={() => setSelectedCarType("van")}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
                       <input 
                         type="checkbox" 
                         checked={selectedCarType === "van"}
                         onChange={() => setSelectedCarType("van")}
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-5 sm:h-5"
                       />
-                      <div>
-                        <h3 className="font-bold text-lg">VAN</h3>
-                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">VAN</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
                           <div className="flex items-center gap-1">
-                            <Users className="h-4 w-4" />
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
                             <span>9 คน</span>
                           </div>
                           <div className="flex items-center gap-1">
@@ -664,14 +664,14 @@ export function RouteSelection() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-blue-600">1,900 BTH</div>
+                        <div className="text-lg sm:text-2xl font-bold text-blue-600">1,900 BTH</div>
                       </div>
                       <img 
-                        src="/api/placeholder/80/60" 
+                        src="/api/placeholder/60/45" 
                         alt="Van" 
-                        className="w-20 h-15 object-contain"
+                        className="w-12 h-9 sm:w-16 sm:h-12 object-contain"
                       />
                     </div>
                   </div>
@@ -809,61 +809,61 @@ export function RouteSelection() {
             )}
 
             {/* Customer Contact Section */}
-            <div className="border-t pt-6 mt-6">
-              <h3 className="text-lg font-bold mb-4 text-center">CUSTOMER CONTACT</h3>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
+            <div className="border-t pt-4 sm:pt-6 mt-4 sm:mt-6">
+              <h3 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-center">CUSTOMER CONTACT</h3>
+              <div className="space-y-3 sm:space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <Label htmlFor="customer-name" className="text-sm font-medium">Name</Label>
+                    <Label htmlFor="customer-name" className="text-xs sm:text-sm font-medium">Name</Label>
                     <Input
                       id="customer-name"
                       placeholder="ชื่อ"
                       value={customerInfo.name}
                       onChange={(e) => setCustomerInfo({...customerInfo, name: e.target.value})}
-                      className="mt-1"
+                      className="mt-1 text-sm"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="customer-surname" className="text-sm font-medium">Surname</Label>
+                    <Label htmlFor="customer-surname" className="text-xs sm:text-sm font-medium">Surname</Label>
                     <Input
                       id="customer-surname"
                       placeholder="นามสกุล"
                       value={customerInfo.surname}
                       onChange={(e) => setCustomerInfo({...customerInfo, surname: e.target.value})}
-                      className="mt-1"
+                      className="mt-1 text-sm"
                     />
                   </div>
                 </div>
                 
                 <div>
-                  <Label htmlFor="customer-tel" className="text-sm font-medium">Tel</Label>
+                  <Label htmlFor="customer-tel" className="text-xs sm:text-sm font-medium">Tel</Label>
                   <Input
                     id="customer-tel"
                     placeholder="เบอร์โทรศัพท์"
                     value={customerInfo.tel}
                     onChange={(e) => setCustomerInfo({...customerInfo, tel: e.target.value})}
-                    className="mt-1"
+                    className="mt-1 text-sm"
                   />
                 </div>
                 
                 <div>
-                  <Label htmlFor="customer-email" className="text-sm font-medium">Email</Label>
+                  <Label htmlFor="customer-email" className="text-xs sm:text-sm font-medium">Email</Label>
                   <Input
                     id="customer-email"
                     type="email"
                     placeholder="อีเมล"
                     value={customerInfo.email}
                     onChange={(e) => setCustomerInfo({...customerInfo, email: e.target.value})}
-                    className="mt-1"
+                    className="mt-1 text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Continue Button */}
-            <div className="pt-6">
+            <div className="pt-4 sm:pt-6">
               <Button 
-                className="w-full py-3 text-lg font-semibold"
+                className="w-full py-2 sm:py-3 text-base sm:text-lg font-semibold"
                 disabled={!selectedCarType || !customerInfo.name || !customerInfo.surname || !customerInfo.tel || !customerInfo.email}
                 onClick={() => {
                   setShowPriceModal(false)
