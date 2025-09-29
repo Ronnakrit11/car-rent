@@ -13,7 +13,10 @@ import {
   LogOut,
   Eye,
   Trash2,
-  RefreshCw
+  RefreshCw,
+  Route,
+  Menu,
+  X
 } from "lucide-react"
 
 interface Booking {
@@ -47,6 +50,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [activeTab, setActiveTab] = useState('การจอง')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -98,6 +103,12 @@ export default function DashboardPage() {
     router.push('/login')
   }
 
+  const menuItems = [
+    { name: 'เส้นทาง', icon: Route },
+    { name: 'รถ', icon: Car },
+    { name: 'การจอง', icon: Calendar }
+  ]
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('th-TH', {
       style: 'currency',
@@ -133,24 +144,92 @@ export default function DashboardPage() {
   const pendingBookings = bookings.filter(b => b.status === 'PENDING').length
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-              <p className="text-gray-600">Car Rental Management System</p>
-            </div>
-            <Button onClick={handleLogout} variant="outline" className="flex items-center gap-2">
-              <LogOut className="h-4 w-4" />
-              Logout
-            </Button>
-          </div>
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Sidebar */}
+      <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0`}>
+        <div className="flex items-center justify-between h-16 px-6 border-b">
+          <h2 className="text-lg font-semibold text-gray-900">Admin Panel</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        
+        <nav className="mt-6">
+          {menuItems.map((item) => {
+            const Icon = item.icon
+            return (
+              <button
+                key={item.name}
+                onClick={() => {
+                  setActiveTab(item.name)
+                  setSidebarOpen(false)
+                }}
+                className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-50 transition-colors ${
+                  activeTab === item.name 
+                    ? 'bg-blue-50 text-blue-600 border-r-2 border-blue-600' 
+                    : 'text-gray-700'
+                }`}
+              >
+                <Icon className="h-5 w-5 mr-3" />
+                {item.name}
+              </button>
+            )
+          })}
+        </nav>
+
+        <div className="absolute bottom-0 w-full p-6 border-t">
+          <Button 
+            onClick={handleLogout} 
+            variant="outline" 
+            className="w-full flex items-center justify-center gap-2"
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </Button>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8">
+      {/* Overlay for mobile */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Main Content */}
+      <div className="flex-1 lg:ml-0">
+        {/* Header */}
+        <div className="bg-white shadow-sm border-b">
+          <div className="px-4 py-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSidebarOpen(true)}
+                  className="lg:hidden mr-4"
+                >
+                  <Menu className="h-4 w-4" />
+                </Button>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">{activeTab}</h1>
+                  <p className="text-gray-600">Car Rental Management System</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Content Area */}
+        <div className="p-6">
+          {activeTab === 'การจอง' && (
+            <div>
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <Card>
@@ -286,6 +365,35 @@ export default function DashboardPage() {
             )}
           </CardContent>
         </Card>
+            </div>
+          )}
+
+          {activeTab === 'เส้นทาง' && (
+            <div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>จัดการเส้นทาง</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground">ฟีเจอร์จัดการเส้นทางจะพัฒนาในอนาคต</p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'รถ' && (
+            <div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>จัดการรถ</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground">ฟีเจอร์จัดการรถจะพัฒนาในอนาคต</p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )
