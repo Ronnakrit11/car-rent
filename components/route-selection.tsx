@@ -18,9 +18,17 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { format } from "date-fns"
 import { CalendarIcon, Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { useBooking } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
 
@@ -175,6 +183,14 @@ export function RouteSelection() {
   const [selectedTime, setSelectedTime] = React.useState("")
   const [selectedOrigin, setSelectedOrigin] = React.useState("")
   const [selectedDestination, setSelectedDestination] = React.useState("")
+  const [showPriceModal, setShowPriceModal] = React.useState(false)
+  const [selectedCarType, setSelectedCarType] = React.useState("")
+  const [customerInfo, setCustomerInfo] = React.useState({
+    name: "",
+    surname: "",
+    tel: "",
+    email: ""
+  })
 
   // Update context when selections change
   React.useEffect(() => {
@@ -443,13 +459,8 @@ export function RouteSelection() {
                   size="lg" 
                   className="px-8 py-3 text-lg font-semibold"
                   onClick={() => {
-                    // Handle price check logic
-                    console.log('Checking price for:', {
-                      origin: selectedOrigin,
-                      destination: selectedDestination,
-                      date: selectedDate,
-                      time: selectedTime
-                    })
+                    // Show price modal with car options
+                    setShowPriceModal(true)
                   }}
                   disabled={!selectedOrigin || !selectedDestination || !selectedDate || !selectedTime}
                 >
@@ -461,6 +472,219 @@ export function RouteSelection() {
 
         </div>
       </div>
+
+      {/* Price Check Modal */}
+      <Dialog open={showPriceModal} onOpenChange={setShowPriceModal}>
+        <DialogContent className="max-w-md mx-auto">
+          <DialogHeader>
+            <DialogTitle className="text-center text-blue-600 font-bold text-lg">
+              {selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya" ? "BANGKOK >> PATTAYA" : 
+               selectedOrigin === "donmueang" && selectedDestination === "pattaya" ? "BANGKOK >> PATTAYA" :
+               "BANGKOK >> PATTAYA"}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Sedan Option */}
+            <div 
+              className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+              }`}
+              onClick={() => setSelectedCarType("sedan")}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedCarType === "sedan"}
+                    onChange={() => setSelectedCarType("sedan")}
+                    className="w-5 h-5"
+                  />
+                  <div>
+                    <h3 className="font-bold text-lg">SEDAN</h3>
+                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-4 w-4" />
+                        <span>3 คน</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>🧳</span>
+                        <span>2 ใบ</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-blue-600">1,000 BTH</div>
+                  </div>
+                  <img 
+                    src="/api/placeholder/80/60" 
+                    alt="Sedan" 
+                    className="w-20 h-15 object-contain"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* SUV Option */}
+            <div 
+              className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                selectedCarType === "suv" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+              }`}
+              onClick={() => setSelectedCarType("suv")}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedCarType === "suv"}
+                    onChange={() => setSelectedCarType("suv")}
+                    className="w-5 h-5"
+                  />
+                  <div>
+                    <h3 className="font-bold text-lg">SUV</h3>
+                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-4 w-4" />
+                        <span>5 คน</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>🧳</span>
+                        <span>4 ใบ</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-blue-600">1,600 BTH</div>
+                  </div>
+                  <img 
+                    src="/api/placeholder/80/60" 
+                    alt="SUV" 
+                    className="w-20 h-15 object-contain"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Van Option */}
+            <div 
+              className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+              }`}
+              onClick={() => setSelectedCarType("van")}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedCarType === "van"}
+                    onChange={() => setSelectedCarType("van")}
+                    className="w-5 h-5"
+                  />
+                  <div>
+                    <h3 className="font-bold text-lg">VAN</h3>
+                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-4 w-4" />
+                        <span>7 คน</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>🧳</span>
+                        <span>6 ใบ</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-blue-600">1,800 BTH</div>
+                  </div>
+                  <img 
+                    src="/api/placeholder/80/60" 
+                    alt="Van" 
+                    className="w-20 h-15 object-contain"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Customer Contact Section */}
+            <div className="border-t pt-6 mt-6">
+              <h3 className="text-lg font-bold mb-4 text-center">CUSTOMER CONTACT</h3>
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="customer-name" className="text-sm font-medium">Name</Label>
+                    <Input
+                      id="customer-name"
+                      placeholder="ชื่อ"
+                      value={customerInfo.name}
+                      onChange={(e) => setCustomerInfo({...customerInfo, name: e.target.value})}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="customer-surname" className="text-sm font-medium">Surname</Label>
+                    <Input
+                      id="customer-surname"
+                      placeholder="นามสกุล"
+                      value={customerInfo.surname}
+                      onChange={(e) => setCustomerInfo({...customerInfo, surname: e.target.value})}
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <Label htmlFor="customer-tel" className="text-sm font-medium">Tel</Label>
+                  <Input
+                    id="customer-tel"
+                    placeholder="เบอร์โทรศัพท์"
+                    value={customerInfo.tel}
+                    onChange={(e) => setCustomerInfo({...customerInfo, tel: e.target.value})}
+                    className="mt-1"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="customer-email" className="text-sm font-medium">Email</Label>
+                  <Input
+                    id="customer-email"
+                    type="email"
+                    placeholder="อีเมล"
+                    value={customerInfo.email}
+                    onChange={(e) => setCustomerInfo({...customerInfo, email: e.target.value})}
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Continue Button */}
+            <div className="pt-6">
+              <Button 
+                className="w-full py-3 text-lg font-semibold"
+                disabled={!selectedCarType || !customerInfo.name || !customerInfo.surname || !customerInfo.tel || !customerInfo.email}
+                onClick={() => {
+                  setShowPriceModal(false)
+                  // Handle continue with selected car type and customer info
+                  console.log('Booking details:', {
+                    carType: selectedCarType,
+                    customer: customerInfo,
+                    route: { origin: selectedOrigin, destination: selectedDestination },
+                    datetime: { date: selectedDate, time: selectedTime }
+                  })
+                }}
+              >
+                ดำเนินการต่อ
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }
