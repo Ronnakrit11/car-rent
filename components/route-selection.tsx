@@ -223,14 +223,15 @@ export function RouteSelection() {
 
   // Fetch dynamic prices when route changes
   React.useEffect(() => {
-    if (selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya") {
+    if ((selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
+        (selectedOrigin === "donmueang" && selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn")) {
       fetchDynamicPrices()
     }
   }, [selectedOrigin, selectedDestination])
 
   const fetchDynamicPrices = async () => {
     try {
-      const response = await fetch(`/api/prices?origin=suvarnabhumi&destination=pattaya`)
+      const response = await fetch(`/api/prices?origin=${selectedOrigin}&destination=${selectedDestination}`)
       if (response.ok) {
         const data = await response.json()
         setDynamicPrices(data.prices)
@@ -532,7 +533,8 @@ export function RouteSelection() {
           
           <div className="space-y-4">
             {/* Show cars based on route selection */}
-            {selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya" ? (
+            {(selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
+             (selectedOrigin === "donmueang" && selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn") ? (
               <>
                 {/* Sedan Option */}
                 <div 
@@ -618,89 +620,94 @@ export function RouteSelection() {
                   </div>
                 </div>
 
-                {/* Fortuner Option */}
-                <div 
-                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-                  }`}
-                  onClick={() => setSelectedCarType("fortuner")}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
-                      <input 
-                        type="checkbox" 
-                        checked={selectedCarType === "fortuner"}
-                        onChange={() => setSelectedCarType("fortuner")}
-                        className="w-4 h-4 sm:w-5 sm:h-5"
-                      />
-                      <div className="flex-1">
-                        <h3 className="font-bold text-base sm:text-lg">FORTUNER</h3>
-                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
-                          <div className="flex items-center gap-1">
-                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
-                            <span>7 คน</span>
+                {/* Show Fortuner and Van only for suvarnabhumi routes */}
+                {selectedOrigin === "suvarnabhumi" && (
+                  <>
+                    {/* Fortuner Option */}
+                    <div 
+                      className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                        selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                      }`}
+                      onClick={() => setSelectedCarType("fortuner")}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                          <input 
+                            type="checkbox" 
+                            checked={selectedCarType === "fortuner"}
+                            onChange={() => setSelectedCarType("fortuner")}
+                            className="w-4 h-4 sm:w-5 sm:h-5"
+                          />
+                          <div className="flex-1">
+                            <h3 className="font-bold text-base sm:text-lg">FORTUNER</h3>
+                            <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                              <div className="flex items-center gap-1">
+                                <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                                <span>7 คน</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span>🧳</span>
+                                <span>5 ใบ</span>
+                              </div>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1">
-                            <span>🧳</span>
-                            <span>5 ใบ</span>
+                        </div>
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <img 
+                            src="/fortune.png" 
+                            alt="Fortuner" 
+                            className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                          />
+                          <div className="text-right">
+                            <div className="text-base sm:text-lg font-bold text-blue-600">{dynamicPrices.fortuner.toLocaleString()} BTH</div>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <img 
-                        src="/fortune.png" 
-                        alt="Fortuner" 
-                        className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
-                      />
-                      <div className="text-right">
-                        <div className="text-base sm:text-lg font-bold text-blue-600">{dynamicPrices.fortuner.toLocaleString()} BTH</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Van Option */}
-                <div 
-                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-                  }`}
-                  onClick={() => setSelectedCarType("van")}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
-                      <input 
-                        type="checkbox" 
-                        checked={selectedCarType === "van"}
-                        onChange={() => setSelectedCarType("van")}
-                        className="w-4 h-4 sm:w-5 sm:h-5"
-                      />
-                      <div className="flex-1">
-                        <h3 className="font-bold text-base sm:text-lg">VAN</h3>
-                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
-                          <div className="flex items-center gap-1">
-                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
-                            <span>9 คน</span>
+                    {/* Van Option */}
+                    <div 
+                      className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                        selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                      }`}
+                      onClick={() => setSelectedCarType("van")}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                          <input 
+                            type="checkbox" 
+                            checked={selectedCarType === "van"}
+                            onChange={() => setSelectedCarType("van")}
+                            className="w-4 h-4 sm:w-5 sm:h-5"
+                          />
+                          <div className="flex-1">
+                            <h3 className="font-bold text-base sm:text-lg">VAN</h3>
+                            <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                              <div className="flex items-center gap-1">
+                                <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                                <span>9 คน</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span>🧳</span>
+                                <span>6 ใบ</span>
+                              </div>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1">
-                            <span>🧳</span>
-                            <span>6 ใบ</span>
+                        </div>
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <img 
+                            src="/van.png" 
+                            alt="Van" 
+                            className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                          />
+                          <div className="text-right">
+                            <div className="text-base sm:text-lg font-bold text-blue-600">{dynamicPrices.van.toLocaleString()} BTH</div>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <img 
-                        src="/van.png" 
-                        alt="Van" 
-                        className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
-                      />
-                      <div className="text-right">
-                        <div className="text-base sm:text-lg font-bold text-blue-600">{dynamicPrices.van.toLocaleString()} BTH</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                  </>
+                )}
               </>
             ) : (
               // Default cars for other routes

@@ -163,9 +163,10 @@ export default function DashboardPage() {
     }
   }, [router])
 
-  // Show car modal when สุวรรณภูมิ and พัทยา are selected
+  // Show car modal when supported route combinations are selected
   useEffect(() => {
-    if (selectedOrigin === "suvarnabhumi" && selectedDestination === "pattaya") {
+    if ((selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
+        (selectedOrigin === "donmueang" && selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn")) {
       setShowCarModal(true)
       fetchPrices()
     } else {
@@ -176,7 +177,7 @@ export default function DashboardPage() {
 
   const fetchPrices = async () => {
     try {
-      const response = await fetch(`/api/prices?origin=suvarnabhumi&destination=pattaya`)
+      const response = await fetch(`/api/prices?origin=${selectedOrigin}&destination=${selectedDestination}`)
       if (response.ok) {
         const data = await response.json()
         setEditablePrices(data.prices)
@@ -311,8 +312,8 @@ export default function DashboardPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          origin: 'suvarnabhumi',
-          destination: 'pattaya',
+          origin: selectedOrigin,
+          destination: selectedDestination,
           prices: editablePrices
         })
       })
@@ -814,7 +815,11 @@ export default function DashboardPage() {
         <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-center text-blue-600 font-bold text-base sm:text-lg">
-              สุวรรณภูมิ {'>>'} พัทยา
+              {selectedOrigin === "suvarnabhumi" && "สุวรรณภูมิ"}
+              {selectedOrigin === "donmueang" && "ดอนเมือง"} {'>>'} 
+              {selectedDestination === "pattaya" && "พัทยา"}
+              {selectedDestination === "banphe-huahin" && "ท่าเรือบ้านเพ หัวหิน"}
+              {selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" && "พัทยา แจ้งวัฒนะ บางเขน เจริญนคร"}
             </DialogTitle>
             <div className="flex justify-center gap-2 mt-2">
               {!isEditingPrices ? (
@@ -960,115 +965,120 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Fortuner Option */}
-            <div 
-              className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-              }`}
-              onClick={() => setSelectedCarType("fortuner")}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 sm:gap-3 flex-1">
-                  <input 
-                    type="checkbox" 
-                    checked={selectedCarType === "fortuner"}
-                    onChange={() => setSelectedCarType("fortuner")}
-                    className="w-4 h-4 sm:w-5 sm:h-5"
-                  />
-                  <div className="flex-1">
-                    <h3 className="font-bold text-base sm:text-lg">FORTUNER</h3>
-                    <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
-                      <div className="flex items-center gap-1">
-                        <Users className="h-3 w-3 sm:h-4 sm:w-4" />
-                        <span>7 คน</span>
+            {/* Show Fortuner and Van only for suvarnabhumi routes */}
+            {selectedOrigin === "suvarnabhumi" && (
+              <>
+                {/* Fortuner Option */}
+                <div 
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("fortuner")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "fortuner"}
+                        onChange={() => setSelectedCarType("fortuner")}
+                        className="w-4 h-4 sm:w-5 sm:h-5"
+                      />
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">FORTUNER</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                            <span>7 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>5 ใบ</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <span>🧳</span>
-                        <span>5 ใบ</span>
+                    </div>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <img 
+                        src="/fortune.png" 
+                        alt="Fortuner" 
+                        className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                      />
+                      <div className="text-right">
+                        {isEditingPrices ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              type="number"
+                              value={editablePrices.fortuner}
+                              onChange={(e) => updatePrice('fortuner', parseInt(e.target.value) || 0)}
+                              className="w-20 h-8 text-sm text-center"
+                              min="0"
+                            />
+                            <span className="text-sm text-blue-600 font-bold">BTH</span>
+                          </div>
+                        ) : (
+                          <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.fortuner.toLocaleString()} BTH</div>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <img 
-                    src="/fortune.png" 
-                    alt="Fortuner" 
-                    className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
-                  />
-                  <div className="text-right">
-                    {isEditingPrices ? (
-                      <div className="flex items-center gap-1">
-                        <Input
-                          type="number"
-                          value={editablePrices.fortuner}
-                          onChange={(e) => updatePrice('fortuner', parseInt(e.target.value) || 0)}
-                          className="w-20 h-8 text-sm text-center"
-                          min="0"
-                        />
-                        <span className="text-sm text-blue-600 font-bold">BTH</span>
-                      </div>
-                    ) : (
-                      <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.fortuner.toLocaleString()} BTH</div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            {/* Van Option */}
-            <div 
-              className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
-              }`}
-              onClick={() => setSelectedCarType("van")}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 sm:gap-3 flex-1">
-                  <input 
-                    type="checkbox" 
-                    checked={selectedCarType === "van"}
-                    onChange={() => setSelectedCarType("van")}
-                    className="w-4 h-4 sm:w-5 sm:h-5"
-                  />
-                  <div className="flex-1">
-                    <h3 className="font-bold text-base sm:text-lg">VAN</h3>
-                    <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
-                      <div className="flex items-center gap-1">
-                        <Users className="h-3 w-3 sm:h-4 sm:w-4" />
-                        <span>9 คน</span>
+                {/* Van Option */}
+                <div 
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("van")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "van"}
+                        onChange={() => setSelectedCarType("van")}
+                        className="w-4 h-4 sm:w-5 sm:h-5"
+                      />
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">VAN</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                            <span>9 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>6 ใบ</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <span>🧳</span>
-                        <span>6 ใบ</span>
+                    </div>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <img 
+                        src="/van.png" 
+                        alt="Van" 
+                        className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                      />
+                      <div className="text-right">
+                        {isEditingPrices ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              type="number"
+                              value={editablePrices.van}
+                              onChange={(e) => updatePrice('van', parseInt(e.target.value) || 0)}
+                              className="w-20 h-8 text-sm text-center"
+                              min="0"
+                            />
+                            <span className="text-sm text-blue-600 font-bold">BTH</span>
+                          </div>
+                        ) : (
+                          <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.van.toLocaleString()} BTH</div>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <img 
-                    src="/van.png" 
-                    alt="Van" 
-                    className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
-                  />
-                  <div className="text-right">
-                    {isEditingPrices ? (
-                      <div className="flex items-center gap-1">
-                        <Input
-                          type="number"
-                          value={editablePrices.van}
-                          onChange={(e) => updatePrice('van', parseInt(e.target.value) || 0)}
-                          className="w-20 h-8 text-sm text-center"
-                          min="0"
-                        />
-                        <span className="text-sm text-blue-600 font-bold">BTH</span>
-                      </div>
-                    ) : (
-                      <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.van.toLocaleString()} BTH</div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+              </>
+            )}
 
             {/* Close Button */}
             <div className="pt-4 sm:pt-6">

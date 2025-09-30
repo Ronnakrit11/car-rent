@@ -20,12 +20,32 @@ export async function GET(request: NextRequest) {
       }
     })
     
-    // Convert to expected format
-    const prices = {
+    // Convert to expected format with default prices based on route
+    let prices = {
       sedan: 1000,
       innova: 1200,
       fortuner: 1400,
       van: 1900
+    }
+
+    // Set specific default prices for suvarnabhumi-banphe-huahin route
+    if (origin === 'suvarnabhumi' && destination === 'banphe-huahin') {
+      prices = {
+        sedan: 1800,
+        innova: 2000,
+        fortuner: 2200,
+        van: 2700
+      }
+    }
+
+    // Set specific default prices for donmueang-pattaya-jaengwattana-bangkhen-charoennakorn route
+    if (origin === 'donmueang' && destination === 'pattaya-jaengwattana-bangkhen-charoennakorn') {
+      prices = {
+        sedan: 1400,
+        innova: 1600,
+        fortuner: 1600, // Default for fortuner (not specified but needed for consistency)
+        van: 1600 // Default for van (not specified but needed for consistency)
+      }
     }
     
     // Update with database values if they exist
