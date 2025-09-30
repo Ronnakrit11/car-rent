@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Plane, MapPin, Users, Luggage, Star, Check } from "lucide-react"
+import { Plane, MapPin, Users, Luggage, Star, Check, Building2 } from "lucide-react"
 import {
   Select,
   SelectContent,
@@ -18,6 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   Dialog,
   DialogContent,
@@ -187,6 +188,8 @@ export function RouteSelection() {
   const [selectedDestination, setSelectedDestination] = React.useState("")
   const [showPriceModal, setShowPriceModal] = React.useState(false)
   const [selectedCarType, setSelectedCarType] = React.useState("")
+  const [originType, setOriginType] = React.useState("airport")
+  const [destType, setDestType] = React.useState("airport")
   const [customerInfo, setCustomerInfo] = React.useState({
     name: "",
     surname: "",
@@ -262,10 +265,12 @@ export function RouteSelection() {
           </div>
 
           {/* Route Selection */}
-          <Card className="mb-8">
+          <Card className="mb-8 rounded-xl shadow-sm">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapPin className="h-5 w-5" />
+              <CardTitle className="flex items-center gap-3">
+                <span className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                  <MapPin className="h-4 w-4" />
+                </span>
                 {t('routes.title')}
               </CardTitle>
             </CardHeader>
@@ -318,23 +323,21 @@ export function RouteSelection() {
                     </SelectItem>
                   </SelectContent>
                 </Select>
-                
-                {/* Location Type Selection */}
-                <div className="flex gap-4 mt-3">
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="radio" name="origin-type" value="airport" className="w-4 h-4" defaultChecked />
-                    <Plane className="h-4 w-4" />
-                    <span>สนามบิน</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="radio" name="origin-type" value="hotel" className="w-4 h-4" />
-                    <span>🏨</span>
-                    <span>โรงแรม</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="radio" name="origin-type" value="other" className="w-4 h-4" />
-                    <span>อื่นๆ</span>
-                  </label>
+                {/* Location Type Selection (modern segmented control) */}
+                <div className="mt-3">
+                  <ToggleGroup type="single" value={originType} onValueChange={(v) => v && setOriginType(v)} className="w-full" variant="outline">
+                    <ToggleGroupItem value="airport" className="flex items-center gap-2 flex-1">
+                      <Plane className="h-4 w-4" />
+                      <span className="text-sm">สนามบิน</span>
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="hotel" className="flex items-center gap-2 flex-1">
+                      <Building2 className="h-4 w-4" />
+                      <span className="text-sm">โรงแรม</span>
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="other" className="flex items-center gap-2 flex-1">
+                      <span className="text-sm">อื่นๆ</span>
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
               </div>
 
@@ -431,24 +434,32 @@ export function RouteSelection() {
                     )}
                   </SelectContent>
                 </Select>
-                
-                {/* Location Type Selection */}
-                <div className="flex gap-4 mt-3">
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="radio" name="dest-type" value="airport" className="w-4 h-4" defaultChecked />
-                    <Plane className="h-4 w-4" />
-                    <span>สนามบิน</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="radio" name="dest-type" value="hotel" className="w-4 h-4" />
-                    <span>🏨</span>
-                    <span>โรงแรม</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="radio" name="dest-type" value="other" className="w-4 h-4" />
-                    <span>อื่นๆ</span>
-                  </label>
+                {/* Location Type Selection (modern segmented control) */}
+                <div className="mt-3">
+                  <ToggleGroup type="single" value={destType} onValueChange={(v) => v && setDestType(v)} className="w-full" variant="outline">
+                    <ToggleGroupItem value="airport" className="flex items-center gap-2 flex-1">
+                      <Plane className="h-4 w-4" />
+                      <span className="text-sm">สนามบิน</span>
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="hotel" className="flex items-center gap-2 flex-1">
+                      <Building2 className="h-4 w-4" />
+                      <span className="text-sm">โรงแรม</span>
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="other" className="flex items-center gap-2 flex-1">
+                      <span className="text-sm">อื่นๆ</span>
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
+
+                {/* Selected Route Preview */}
+                {selectedOrigin && selectedDestination && (
+                  <div className="mt-4 rounded-lg bg-muted/50 p-3 text-sm flex items-center gap-2">
+                    <span className="text-muted-foreground">เส้นทาง:</span>
+                    <span className="font-medium">
+                      {getOriginDisplayName(selectedOrigin)} → {getDestinationDisplayName(selectedDestination)}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Date and Time Selection */}
@@ -524,7 +535,7 @@ export function RouteSelection() {
 
       {/* Price Check Modal */}
       <Dialog open={showPriceModal} onOpenChange={setShowPriceModal}>
-        <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto rounded-2xl border shadow-xl">
           <DialogHeader>
             <DialogTitle className="text-center text-blue-600 font-bold text-base sm:text-lg">
               {getOriginDisplayName(selectedOrigin)} {'>>'} {getDestinationDisplayName(selectedDestination)}
