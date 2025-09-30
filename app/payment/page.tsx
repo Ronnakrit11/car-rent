@@ -86,6 +86,16 @@ export default function PaymentPage() {
     }
   }
 
+  const getCarImage = (carType: string) => {
+    switch (carType) {
+      case 'sedan': return '/rcamry.png'
+      case 'innova': return '/innova.png'
+      case 'fortuner': return '/fortune.png'
+      case 'van': return '/van.png'
+      default: return '/rcamry.png'
+    }
+  }
+
   const handlePayment = async () => {
     if (!paymentMethod || !bookingData) {
       alert('กรุณาเลือกวิธีการชำระเงิน')
@@ -156,93 +166,110 @@ export default function PaymentPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4 max-w-4xl">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/30 py-8">
+      <div className="container mx-auto px-4 max-w-5xl">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4 mb-6">
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={handleBack}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 hover:bg-white/80"
           >
             <ArrowLeft className="h-4 w-4" />
             ย้อนกลับ
           </Button>
-          <h1 className="text-2xl font-bold text-gray-800">ชำระเงิน</h1>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">ชำระเงิน</h1>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Booking Summary */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-xl text-blue-600">สรุปการจอง</CardTitle>
+          <Card className="rounded-2xl border-0 shadow-lg bg-white/95 backdrop-blur-sm">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-xl font-bold text-gray-900">สรุปการจอง</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-5">
               {/* Route Information */}
               <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <MapPin className="h-5 w-5 text-blue-600" />
-                  <div>
-                    <p className="font-semibold text-gray-800">เส้นทาง</p>
-                    <p className="text-gray-600">
+                <div className="flex items-start gap-3">
+                  <div className="h-9 w-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                    <MapPin className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-500">เส้นทาง</p>
+                    <p className="font-semibold text-gray-900">
                       {getOriginDisplayName(bookingData.origin)} → {getDestinationDisplayName(bookingData.destination)}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Calendar className="h-5 w-5 text-blue-600" />
-                  <div>
-                    <p className="font-semibold text-gray-800">วันที่</p>
-                    <p className="text-gray-600">{bookingData.date}</p>
+                <div className="flex items-start gap-3">
+                  <div className="h-9 w-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                    <Calendar className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-500">วันที่</p>
+                    <p className="font-semibold text-gray-900">{bookingData.date}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Clock className="h-5 w-5 text-blue-600" />
-                  <div>
-                    <p className="font-semibold text-gray-800">เวลา</p>
-                    <p className="text-gray-600">{bookingData.time}</p>
+                <div className="flex items-start gap-3">
+                  <div className="h-9 w-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                    <Clock className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-500">เวลา</p>
+                    <p className="font-semibold text-gray-900">{bookingData.time}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Car className="h-5 w-5 text-blue-600" />
-                  <div>
-                    <p className="font-semibold text-gray-800">รถ</p>
-                    <p className="text-gray-600">{getCarTypeDisplayName(bookingData.carType)}</p>
+                <div className="flex items-start gap-3">
+                  <div className="h-9 w-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                    <Car className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-500">รถ</p>
+                    <p className="font-semibold text-gray-900">{getCarTypeDisplayName(bookingData.carType)}</p>
                   </div>
                 </div>
+              </div>
+
+              {/* Car Image */}
+              <div className="rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 p-4 flex items-center justify-center">
+                <img 
+                  src={getCarImage(bookingData.carType)} 
+                  alt={getCarTypeDisplayName(bookingData.carType)}
+                  className="w-48 h-auto object-contain"
+                />
               </div>
 
               <Separator />
 
               {/* Customer Information */}
-              <div className="space-y-3">
-                <h3 className="font-semibold text-gray-800">ข้อมูลลูกค้า</h3>
+              <div className="space-y-3 bg-gray-50 rounded-xl p-4">
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">ข้อมูลลูกค้า</h3>
                 
-                <div className="flex items-center gap-3">
-                  <User className="h-5 w-5 text-blue-600" />
-                  <div>
-                    <p className="font-semibold text-gray-800">ชื่อ-นามสกุล</p>
-                    <p className="text-gray-600">{bookingData.customerName} {bookingData.customerSurname}</p>
+                <div className="flex items-start gap-3">
+                  <User className="h-4 w-4 text-gray-500 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-xs text-gray-500">ชื่อ-นามสกุล</p>
+                    <p className="font-medium text-gray-900">{bookingData.customerName} {bookingData.customerSurname}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Phone className="h-5 w-5 text-blue-600" />
-                  <div>
-                    <p className="font-semibold text-gray-800">เบอร์โทร</p>
-                    <p className="text-gray-600">{bookingData.customerPhone}</p>
+                <div className="flex items-start gap-3">
+                  <Phone className="h-4 w-4 text-gray-500 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-xs text-gray-500">เบอร์โทร</p>
+                    <p className="font-medium text-gray-900">{bookingData.customerPhone}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Mail className="h-5 w-5 text-blue-600" />
-                  <div>
-                    <p className="font-semibold text-gray-800">อีเมล</p>
-                    <p className="text-gray-600">{bookingData.customerEmail}</p>
+                <div className="flex items-start gap-3">
+                  <Mail className="h-4 w-4 text-gray-500 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-xs text-gray-500">อีเมล</p>
+                    <p className="font-medium text-gray-900 break-all">{bookingData.customerEmail}</p>
                   </div>
                 </div>
               </div>
@@ -250,40 +277,52 @@ export default function PaymentPage() {
               <Separator />
 
               {/* Price */}
-              <div className="flex justify-between items-center">
-                <p className="text-lg font-semibold text-gray-800">ราคารวม</p>
-                <p className="text-2xl font-bold text-blue-600">{bookingData.price.toLocaleString()} BTH</p>
+              <div className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-4 flex justify-between items-center">
+                <p className="text-white font-medium">ราคารวม</p>
+                <p className="text-3xl font-bold text-white">{bookingData.price.toLocaleString()} <span className="text-lg">BTH</span></p>
               </div>
             </CardContent>
           </Card>
 
           {/* Payment Methods */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-xl text-blue-600">วิธีการชำระเงิน</CardTitle>
+          <Card className="rounded-2xl border-0 shadow-lg bg-white/95 backdrop-blur-sm">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-xl font-bold text-gray-900">วิธีการชำระเงิน</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-5">
               <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
                 {/* PromptPay */}
-                <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                <div className={`flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  paymentMethod === 'promptpay' 
+                    ? 'border-green-500 bg-green-50' 
+                    : 'border-gray-200 hover:border-green-300 hover:bg-gray-50'
+                }`}>
                   <RadioGroupItem value="promptpay" id="promptpay" />
                   <Label htmlFor="promptpay" className="flex items-center gap-3 cursor-pointer flex-1">
-                    <Smartphone className="h-6 w-6 text-green-600" />
+                    <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
+                      <Smartphone className="h-6 w-6 text-green-600" />
+                    </div>
                     <div>
-                      <p className="font-semibold text-gray-800">พร้อมเพย์</p>
-                      <p className="text-sm text-gray-600">ชำระผ่าน QR Code พร้อมเพย์</p>
+                      <p className="font-semibold text-gray-900">พร้อมเพย์</p>
+                      <p className="text-sm text-gray-500">ชำระผ่าน QR Code พร้อมเพย์</p>
                     </div>
                   </Label>
                 </div>
 
                 {/* Credit/Debit Card */}
-                <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                <div className={`flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  paymentMethod === 'card' 
+                    ? 'border-blue-500 bg-blue-50' 
+                    : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
+                }`}>
                   <RadioGroupItem value="card" id="card" />
                   <Label htmlFor="card" className="flex items-center gap-3 cursor-pointer flex-1">
-                    <CreditCard className="h-6 w-6 text-blue-600" />
+                    <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
+                      <CreditCard className="h-6 w-6 text-blue-600" />
+                    </div>
                     <div>
-                      <p className="font-semibold text-gray-800">บัตรเครดิต/เดบิต</p>
-                      <p className="text-sm text-gray-600">ชำระด้วยบัตรเครดิตหรือเดบิต</p>
+                      <p className="font-semibold text-gray-900">บัตรเครดิต/เดบิต</p>
+                      <p className="text-sm text-gray-500">ชำระด้วยบัตรเครดิตหรือเดบิต</p>
                     </div>
                   </Label>
                 </div>
@@ -295,12 +334,12 @@ export default function PaymentPage() {
               <Button
                 onClick={handlePayment}
                 disabled={!paymentMethod}
-                className="w-full py-3 text-lg font-semibold bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300"
+                className="w-full py-6 text-lg font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-300 disabled:to-gray-400 shadow-lg hover:shadow-xl transition-all"
               >
                 ชำระเงิน {bookingData.price.toLocaleString()} BTH
               </Button>
 
-              <p className="text-xs text-gray-500 text-center">
+              <p className="text-xs text-gray-500 text-center leading-relaxed">
                 การกดชำระเงินแสดงว่าคุณยอมรับเงื่อนไขการใช้งาน
               </p>
             </CardContent>
