@@ -377,6 +377,24 @@ export default function DashboardPage() {
     }).format(amount)
   }
 
+  // Helper function to convert UTC date to Thai timezone (GMT+7) and format as YYYY-MM-DD
+  const convertToThaiDateString = (dateInput: string | Date) => {
+    try {
+      const date = new Date(dateInput)
+      // Add 7 hours to convert from UTC to Thai time
+      const thaiDate = new Date(date.getTime() + (7 * 60 * 60 * 1000))
+      
+      const year = thaiDate.getUTCFullYear()
+      const month = String(thaiDate.getUTCMonth() + 1).padStart(2, '0')
+      const day = String(thaiDate.getUTCDate()).padStart(2, '0')
+      
+      return `${year}-${month}-${day}`
+    } catch (e) {
+      console.error('Error converting date to Thai timezone:', dateInput, e)
+      return null
+    }
+  }
+
   const getOriginDisplayName = (origin: string) => {
     switch (origin) {
       case 'suvarnabhumi': return 'สุวรรณภูมิ'
@@ -490,20 +508,28 @@ export default function DashboardPage() {
       
       // Check booking.pickupDate field if date doesn't match
       if (!matchesDate && booking.pickupDate) {
-        try {
-          const pickupDateStr = new Date(booking.pickupDate).toISOString().split('T')[0]
-          console.log('Pickup date:', booking.pickupDate, '-> converted:', pickupDateStr)
+        const pickupDateStr = convertToThaiDateString(booking.pickupDate)
+        if (pickupDateStr) {
+          console.log('Pickup date:', booking.pickupDate, '-> Thai time:', pickupDateStr, 'Filter:', filterDateStr)
           matchesDate = pickupDateStr === filterDateStr
-        } catch (e) {
-          console.error('Error parsing booking.pickupDate:', booking.pickupDate, e)
         }
       }
       
       // Check booking.createdAt field if still no match
       if (!matchesDate && booking.createdAt) {
         try {
-          const createdDateStr = new Date(booking.createdAt).toISOString().split('T')[0]
-          console.log('Created date:', booking.createdAt, '-> converted:', createdDateStr)
+          // Convert to Thai timezone (GMT+7) before comparing
+          const createdDate = new Date(booking.createdAt)
+          
+          // Add 7 hours to convert from UTC to Thai time
+          const thaiDate = new Date(createdDate.getTime() + (7 * 60 * 60 * 1000))
+          
+          const year = thaiDate.getUTCFullYear()
+          const month = String(thaiDate.getUTCMonth() + 1).padStart(2, '0')
+          const day = String(thaiDate.getUTCDate()).padStart(2, '0')
+          const createdDateStr = `${year}-${month}-${day}`
+          
+          console.log('Created date:', booking.createdAt, '-> Thai time:', createdDateStr, 'Filter:', filterDateStr)
           matchesDate = createdDateStr === filterDateStr
         } catch (e) {
           console.error('Error parsing booking.createdAt:', booking.createdAt, e)
