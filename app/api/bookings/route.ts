@@ -31,6 +31,8 @@ export async function POST(request: NextRequest) {
     
     // Send confirmation email
     try {
+      console.log('Attempting to send confirmation email to:', booking.customerEmail)
+      
       const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/send-booking-email`, {
         method: 'POST',
         headers: {
@@ -52,7 +54,11 @@ export async function POST(request: NextRequest) {
       })
       
       if (!emailResponse.ok) {
-        console.error('Failed to send confirmation email')
+        const errorData = await emailResponse.text()
+        console.error('Failed to send confirmation email:', emailResponse.status, errorData)
+      } else {
+        const successData = await emailResponse.json()
+        console.log('Email sent successfully:', successData)
       }
     } catch (emailError) {
       console.error('Error sending confirmation email:', emailError)

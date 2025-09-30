@@ -4,6 +4,42 @@ import nodemailer from 'nodemailer'
 // Ensure this route runs on Node.js runtime (required for Nodemailer)
 export const runtime = 'nodejs'
 
+// Helper functions for display names
+const getOriginDisplayName = (origin: string) => {
+  switch (origin) {
+    case 'suvarnabhumi': return 'สุวรรณภูมิ'
+    case 'donmueang': return 'ดอนเมือง'
+    default: return origin
+  }
+}
+
+const getDestinationDisplayName = (destination: string) => {
+  switch (destination) {
+    case 'pattaya': return 'พัทยา'
+    case 'banphe-huahin': return 'ท่าเรือบ้านเพ หัวหิน'
+    case 'pattaya-jaengwattana-bangkhen-charoennakorn': return 'พัทยา แจ้งวัฒนะ บางเขน เจริญนคร'
+    default: return destination
+  }
+}
+
+const getCarTypeDisplayName = (carType: string) => {
+  switch (carType) {
+    case 'sedan': return 'SEDAN'
+    case 'innova': return 'INNOVA'
+    case 'fortuner': return 'FORTUNER'
+    case 'van': return 'VAN'
+    default: return carType.toUpperCase()
+  }
+}
+
+const getPaymentMethodDisplayName = (method: string) => {
+  switch (method) {
+    case 'promptpay': return 'พร้อมเพย์'
+    case 'card': return 'บัตรเครดิต/เดบิต'
+    default: return method
+  }
+}
+
 // Email template function
 function generateBookingEmailHTML(bookingData: any) {
   const {
@@ -19,42 +55,6 @@ function generateBookingEmailHTML(bookingData: any) {
     price,
     paymentMethod
   } = bookingData
-
-  // Helper functions for display names
-  const getOriginDisplayName = (origin: string) => {
-    switch (origin) {
-      case 'suvarnabhumi': return 'สุวรรณภูมิ'
-      case 'donmueang': return 'ดอนเมือง'
-      default: return origin
-    }
-  }
-
-  const getDestinationDisplayName = (destination: string) => {
-    switch (destination) {
-      case 'pattaya': return 'พัทยา'
-      case 'banphe-huahin': return 'ท่าเรือบ้านเพ หัวหิน'
-      case 'pattaya-jaengwattana-bangkhen-charoennakorn': return 'พัทยา แจ้งวัฒนะ บางเขน เจริญนคร'
-      default: return destination
-    }
-  }
-
-  const getCarTypeDisplayName = (carType: string) => {
-    switch (carType) {
-      case 'sedan': return 'SEDAN'
-      case 'innova': return 'INNOVA'
-      case 'fortuner': return 'FORTUNER'
-      case 'van': return 'VAN'
-      default: return carType.toUpperCase()
-    }
-  }
-
-  const getPaymentMethodDisplayName = (method: string) => {
-    switch (method) {
-      case 'promptpay': return 'พร้อมเพย์'
-      case 'card': return 'บัตรเครดิต/เดบิต'
-      default: return method
-    }
-  }
 
   return `
     <!DOCTYPE html>
@@ -346,14 +346,12 @@ export async function POST(request: NextRequest) {
         ยืนยันการจองสำเร็จ!
         
         รหัสการจอง: ${bookingData.bookingId}
-        เส้นทาง: ${bookingData.route}
+        เส้นทาง: ${getOriginDisplayName(bookingData.origin)} → ${getDestinationDisplayName(bookingData.destination)}
         วันที่: ${bookingData.date}
         เวลา: ${bookingData.time}
-        ประเภทรถ: ${bookingData.vehicle}
-        จำนวนผู้โดยสาร: ${bookingData.passengers} คน
-        ยอดรวม: ฿${bookingData.total.toLocaleString()}
-        วิธีชำระเงิน: ${bookingData.paymentMethod}
-        รหัสธุรกรรม: ${bookingData.transactionId}
+        ประเภทรถ: ${getCarTypeDisplayName(bookingData.carType)}
+        ยอดรวม: ฿${bookingData.price.toLocaleString()}
+        วิธีชำระเงิน: ${getPaymentMethodDisplayName(bookingData.paymentMethod)}
         
         ขอบคุณสำหรับการจองกับเรา!
         ติดต่อ: 02-123-4567
