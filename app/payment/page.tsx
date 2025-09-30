@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { ArrowLeft, CreditCard, Smartphone, MapPin, Calendar, Clock, Car, User, Phone, Mail } from 'lucide-react'
+import { useLanguage } from '@/contexts/language-context'
 
 interface BookingData {
   origin: string
@@ -25,10 +26,54 @@ interface BookingData {
 export default function PaymentPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const { t, language } = useLanguage()
   const [paymentMethod, setPaymentMethod] = useState('')
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [loading, setLoading] = useState(true)
   const [isProcessing, setIsProcessing] = useState(false)
+
+  // Debug: Log current language
+  React.useEffect(() => {
+    console.log('Payment page current language:', language)
+    console.log('Sample translation test:', t('payment.title'))
+  }, [language, t])
+
+  // Helper functions for display names with translation
+  const getOriginDisplayName = (origin: string) => {
+    switch (origin) {
+      case 'suvarnabhumi': return t('location.suvarnabhumi')
+      case 'donmueang': return t('location.donmueang')
+      case 'samutprakarn-thonglor-sukhumvit': return t('location.samutprakarn')
+      default: return origin
+    }
+  }
+
+  const getDestinationDisplayName = (destination: string) => {
+    switch (destination) {
+      case 'pattaya': return t('location.pattaya')
+      case 'banphe-huahin': return t('location.banphe-huahin')
+      case 'pattaya-jaengwattana-bangkhen-charoennakorn': return t('location.pattaya-jaengwattana')
+      default: return destination
+    }
+  }
+
+  const getCarTypeDisplayName = (carType: string) => {
+    switch (carType) {
+      case 'sedan': return 'SEDAN'
+      case 'innova': return 'INNOVA'
+      case 'fortuner': return 'FORTUNER'
+      case 'van': return 'VAN'
+      default: return carType.toUpperCase()
+    }
+  }
+
+  const getPaymentMethodDisplayName = (method: string) => {
+    switch (method) {
+      case 'promptpay': return t('payment.method.promptpay')
+      case 'card': return t('payment.method.credit')
+      default: return method
+    }
+  }
 
   useEffect(() => {
     // Get booking data from URL parameters
@@ -60,32 +105,6 @@ export default function PaymentPage() {
     setLoading(false)
   }, [searchParams])
 
-  const getOriginDisplayName = (origin: string) => {
-    switch (origin) {
-      case 'suvarnabhumi': return 'สุวรรณภูมิ'
-      case 'donmueang': return 'ดอนเมือง'
-      default: return origin
-    }
-  }
-
-  const getDestinationDisplayName = (destination: string) => {
-    switch (destination) {
-      case 'pattaya': return 'พัทยา'
-      case 'banphe-huahin': return 'ท่าเรือบ้านเพ หัวหิน'
-      case 'pattaya-jaengwattana-bangkhen-charoennakorn': return 'พัทยา แจ้งวัฒนะ บางเขน เจริญนคร'
-      default: return destination
-    }
-  }
-
-  const getCarTypeDisplayName = (carType: string) => {
-    switch (carType) {
-      case 'sedan': return 'SEDAN'
-      case 'innova': return 'INNOVA'
-      case 'fortuner': return 'FORTUNER'
-      case 'van': return 'VAN'
-      default: return carType.toUpperCase()
-    }
-  }
 
   const getCarImage = (carType: string) => {
     switch (carType) {
@@ -99,7 +118,7 @@ export default function PaymentPage() {
 
   const handlePayment = async () => {
     if (!paymentMethod || !bookingData) {
-      alert('กรุณาเลือกวิธีการชำระเงิน')
+      alert('Please select a payment method')
       return
     }
 
@@ -146,25 +165,12 @@ export default function PaymentPage() {
     router.back()
   }
 
-  if (loading) {
+  if (loading || !bookingData) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">กำลังโหลด...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!bookingData) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-800 mb-4">ไม่พบข้อมูลการจอง</h1>
-          <Button onClick={() => router.push('/')} className="bg-blue-600 hover:bg-blue-700">
-            กลับหน้าหลัก
-          </Button>
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p>{t('common.loading')}</p>
         </div>
       </div>
     )
@@ -182,16 +188,16 @@ export default function PaymentPage() {
             className="flex items-center gap-2 hover:bg-white/80"
           >
             <ArrowLeft className="h-4 w-4" />
-            ย้อนกลับ
+            {t('payment.back')}
           </Button>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">ชำระเงิน</h1>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">{t('payment.title')}</h1>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Booking Summary */}
           <Card className="rounded-2xl border-0 shadow-lg bg-white/95 backdrop-blur-sm">
             <CardHeader className="pb-4">
-              <CardTitle className="text-xl font-bold text-gray-900">สรุปการจอง</CardTitle>
+              <CardTitle className="text-xl font-bold text-gray-900">{t('payment.booking.summary')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               {/* Route Information */}
@@ -201,7 +207,7 @@ export default function PaymentPage() {
                     <MapPin className="h-5 w-5 text-blue-600" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm text-gray-500">เส้นทาง</p>
+                    <p className="text-sm text-gray-500">{t('payment.route')}</p>
                     <p className="font-semibold text-gray-900">
                       {getOriginDisplayName(bookingData.origin)} → {getDestinationDisplayName(bookingData.destination)}
                     </p>
@@ -213,7 +219,7 @@ export default function PaymentPage() {
                     <Calendar className="h-5 w-5 text-blue-600" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm text-gray-500">วันที่</p>
+                    <p className="text-sm text-gray-500">{t('payment.date')}</p>
                     <p className="font-semibold text-gray-900">{bookingData.date}</p>
                   </div>
                 </div>
@@ -223,7 +229,7 @@ export default function PaymentPage() {
                     <Clock className="h-5 w-5 text-blue-600" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm text-gray-500">เวลา</p>
+                    <p className="text-sm text-gray-500">{t('payment.time')}</p>
                     <p className="font-semibold text-gray-900">{bookingData.time}</p>
                   </div>
                 </div>
@@ -233,7 +239,7 @@ export default function PaymentPage() {
                     <Car className="h-5 w-5 text-blue-600" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm text-gray-500">รถ</p>
+                    <p className="text-sm text-gray-500">{t('payment.vehicle')}</p>
                     <p className="font-semibold text-gray-900">{getCarTypeDisplayName(bookingData.carType)}</p>
                   </div>
                 </div>
@@ -252,12 +258,12 @@ export default function PaymentPage() {
 
               {/* Customer Information */}
               <div className="space-y-3 bg-gray-50 rounded-xl p-4">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">ข้อมูลลูกค้า</h3>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">{t('payment.customer.info')}</h3>
                 
                 <div className="flex items-start gap-3">
                   <User className="h-4 w-4 text-gray-500 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs text-gray-500">ชื่อ-นามสกุล</p>
+                    <p className="text-xs text-gray-500">{t('payment.name')}</p>
                     <p className="font-medium text-gray-900">{bookingData.customerName} {bookingData.customerSurname}</p>
                   </div>
                 </div>
@@ -265,7 +271,7 @@ export default function PaymentPage() {
                 <div className="flex items-start gap-3">
                   <Phone className="h-4 w-4 text-gray-500 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs text-gray-500">เบอร์โทร</p>
+                    <p className="text-xs text-gray-500">{t('payment.phone')}</p>
                     <p className="font-medium text-gray-900">{bookingData.customerPhone}</p>
                   </div>
                 </div>
@@ -273,7 +279,7 @@ export default function PaymentPage() {
                 <div className="flex items-start gap-3">
                   <Mail className="h-4 w-4 text-gray-500 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs text-gray-500">อีเมล</p>
+                    <p className="text-xs text-gray-500">{t('payment.email')}</p>
                     <p className="font-medium text-gray-900 break-all">{bookingData.customerEmail}</p>
                   </div>
                 </div>
@@ -283,7 +289,7 @@ export default function PaymentPage() {
 
               {/* Price */}
               <div className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-4 flex justify-between items-center">
-                <p className="text-white font-medium">ราคารวม</p>
+                <p className="text-white font-medium">{t('payment.total')}</p>
                 <p className="text-3xl font-bold text-white">{bookingData.price.toLocaleString()} <span className="text-lg">BTH</span></p>
               </div>
             </CardContent>
@@ -292,7 +298,7 @@ export default function PaymentPage() {
           {/* Payment Methods */}
           <Card className="rounded-2xl border-0 shadow-lg bg-white/95 backdrop-blur-sm">
             <CardHeader className="pb-4">
-              <CardTitle className="text-xl font-bold text-gray-900">วิธีการชำระเงิน</CardTitle>
+              <CardTitle className="text-xl font-bold text-gray-900">{t('payment.payment.method')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
@@ -308,8 +314,8 @@ export default function PaymentPage() {
                       <Smartphone className="h-6 w-6 text-green-600" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">พร้อมเพย์</p>
-                      <p className="text-sm text-gray-500">ชำระผ่าน QR Code พร้อมเพย์</p>
+                      <p className="font-semibold text-gray-900">{t('payment.method.promptpay')}</p>
+                      <p className="text-sm text-gray-500">Pay via QR Code PromptPay</p>
                     </div>
                   </Label>
                 </div>
@@ -326,8 +332,8 @@ export default function PaymentPage() {
                       <CreditCard className="h-6 w-6 text-blue-600" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">บัตรเครดิต/เดบิต</p>
-                      <p className="text-sm text-gray-500">ชำระด้วยบัตรเครดิตหรือเดบิต</p>
+                      <p className="font-semibold text-gray-900">{t('payment.method.credit')}</p>
+                      <p className="text-sm text-gray-500">Pay with credit or debit card</p>
                     </div>
                   </Label>
                 </div>
@@ -344,15 +350,15 @@ export default function PaymentPage() {
                 {isProcessing ? (
                   <div className="flex items-center justify-center gap-2">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                    <span>กำลังดำเนินการ...</span>
+                    <span>{t('payment.processing')}</span>
                   </div>
                 ) : (
-                  `ชำระเงิน ${bookingData.price.toLocaleString()} BTH`
+                  `${t('payment.process')} ${bookingData.price.toLocaleString()} BTH`
                 )}
               </Button>
 
               <p className="text-xs text-gray-500 text-center leading-relaxed">
-                การกดชำระเงินแสดงว่าคุณยอมรับเงื่อนไขการใช้งาน
+                {t('payment.terms')}
               </p>
             </CardContent>
           </Card>

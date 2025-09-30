@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useBooking } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
+import { useRouter } from 'next/navigation'
 
 interface Route {
   id: string
@@ -143,32 +144,12 @@ const carModels = {
   ],
 }
 
-// Helper functions to get display names
-const getOriginDisplayName = (origin: string) => {
-  switch (origin) {
-    case "suvarnabhumi": return "สุวรรณภูมิ"
-    case "donmueang": return "ดอนเมือง"
-    case "samutprakarn-thonglor-sukhumvit": return "สมุทรปราการ ทองหล่อ สุขุมวิท"
-    case "donmueang-jaengwattana-bangkhen-charoennakorn": return "ดอนเมือง แจ้งวัฒนะ บางเขน เจริญนคร"
-    case "suvarnabhumi-donmueang": return "สุวรรณภูมิ ดอนเมือง"
-    default: return "ต้นทาง"
-  }
-}
-
-const getDestinationDisplayName = (destination: string) => {
-  switch (destination) {
-    case "pattaya": return "พัทยา"
-    case "banphe-huahin": return "ท่าเรือบ้านเพ หัวหิน"
-    case "pattaya-jaengwattana-bangkhen-charoennakorn": return "พัทยา แจ้งวัฒนะ บางเขน เจริญนคร"
-    case "banphe-port": return "ท่าเรือบ้านเพ"
-    case "in-city": return "ในเมือง"
-    default: return "ปลายทาง"
-  }
-}
+// Helper functions to get display names (moved inside component to access t function)
 
 export function RouteSelection() {
   const { bookingData, updateBookingData } = useBooking()
   const { t } = useLanguage()
+  const router = useRouter()
   const [routes, setRoutes] = React.useState<Route[]>([])
   const [vehicles, setVehicles] = React.useState<Vehicle[]>([])
   const [loading, setLoading] = React.useState(true)
@@ -190,6 +171,29 @@ export function RouteSelection() {
   const [selectedCarType, setSelectedCarType] = React.useState("")
   const [originType, setOriginType] = React.useState("airport")
   const [destType, setDestType] = React.useState("airport")
+
+  // Helper functions to get display names with translation
+  const getOriginDisplayName = (origin: string) => {
+    switch (origin) {
+      case "suvarnabhumi": return t('location.suvarnabhumi')
+      case "donmueang": return t('location.donmueang')
+      case "samutprakarn-thonglor-sukhumvit": return t('location.samutprakarn')
+      case "donmueang-jaengwattana-bangkhen-charoennakorn": return t('location.donmueang-jaengwattana')
+      case "suvarnabhumi-donmueang": return t('location.suvarnabhumi-donmueang')
+      default: return t('routes.origin')
+    }
+  }
+
+  const getDestinationDisplayName = (destination: string) => {
+    switch (destination) {
+      case "pattaya": return t('location.pattaya')
+      case "banphe-huahin": return t('location.banphe-huahin')
+      case "pattaya-jaengwattana-bangkhen-charoennakorn": return t('location.pattaya-jaengwattana')
+      case "banphe-port": return t('location.banphe-port')
+      case "in-city": return t('location.in-city')
+      default: return t('routes.destination')
+    }
+  }
   const [customerInfo, setCustomerInfo] = React.useState({
     name: "",
     surname: "",
@@ -277,44 +281,44 @@ export function RouteSelection() {
                   <div className="w-3 h-3 rounded-full bg-blue-500 flex items-center justify-center">
                     <div className="w-1.5 h-1.5 rounded-full bg-white"></div>
                   </div>
-                  <span>ต้นทาง</span>
+                  <span>{t('routes.origin')}</span>
                 </div>
                 <Select value={selectedOrigin} onValueChange={(value) => {
                   setSelectedOrigin(value)
                   setSelectedDestination("") // Clear destination when origin changes
                 }}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="เลือกจุดต้นทาง" />
+                    <SelectValue placeholder={t('routes.select.origin')} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="suvarnabhumi">
                       <div className="flex items-center gap-2">
                         <Plane className="h-4 w-4" />
-                        <span>สุวรรณภูมิ</span>
+                        <span>{t('location.suvarnabhumi')}</span>
                       </div>
                     </SelectItem>
                     <SelectItem value="donmueang">
                       <div className="flex items-center gap-2">
                         <Plane className="h-4 w-4" />
-                        <span>ดอนเมือง</span>
+                        <span>{t('location.donmueang')}</span>
                       </div>
                     </SelectItem>
                     <SelectItem value="samutprakarn-thonglor-sukhumvit">
                       <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4" />
-                        <span>สมุทรปราการ ทองหล่อ สุขุมวิท ละแวกเดียวกัน</span>
+                        <span>{t('location.samutprakarn')}</span>
                       </div>
                     </SelectItem>
                     <SelectItem value="donmueang-jaengwattana-bangkhen-charoennakorn">
                       <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4" />
-                        <span>ดอนเมือง แจ้งวัฒนะ บางเขน เจริญนคร</span>
+                        <span>{t('location.donmueang-jaengwattana')}</span>
                       </div>
                     </SelectItem>
                     <SelectItem value="suvarnabhumi-donmueang">
                       <div className="flex items-center gap-2">
                         <Plane className="h-4 w-4" />
-                        <span>สุวรรณภูมิ ดอนเมือง</span>
+                        <span>{t('location.suvarnabhumi-donmueang')}</span>
                       </div>
                     </SelectItem>
                   </SelectContent>
@@ -324,14 +328,14 @@ export function RouteSelection() {
                   <ToggleGroup type="single" value={originType} onValueChange={(v) => v && setOriginType(v)} className="w-full" variant="outline">
                     <ToggleGroupItem value="airport" className="flex items-center gap-2 flex-1">
                       <Plane className="h-4 w-4" />
-                      <span className="text-sm">สนามบิน</span>
+                      <span className="text-sm">{t('routes.location.airport')}</span>
                     </ToggleGroupItem>
                     <ToggleGroupItem value="hotel" className="flex items-center gap-2 flex-1">
                       <Building2 className="h-4 w-4" />
-                      <span className="text-sm">โรงแรม</span>
+                      <span className="text-sm">{t('routes.location.hotel')}</span>
                     </ToggleGroupItem>
                     <ToggleGroupItem value="other" className="flex items-center gap-2 flex-1">
-                      <span className="text-sm">อื่นๆ</span>
+                      <span className="text-sm">{t('routes.location.other')}</span>
                     </ToggleGroupItem>
                   </ToggleGroup>
                 </div>
@@ -343,29 +347,29 @@ export function RouteSelection() {
                   <div className="w-3 h-3 rounded-full bg-red-500 flex items-center justify-center">
                     <MapPin className="w-2 h-2 text-white" />
                   </div>
-                  <span>ปลายทาง</span>
+                  <span>{t('routes.destination')}</span>
                 </div>
                 <Select value={selectedDestination} onValueChange={setSelectedDestination}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="เลือกจุดปลายทาง" />
+                    <SelectValue placeholder={t('routes.select.destination')} />
                   </SelectTrigger>
                   <SelectContent>
                     {!selectedOrigin ? (
                       <SelectItem value="no-origin" disabled>
-                        <span className="text-muted-foreground">กรุณาเลือกต้นทางก่อน</span>
+                        <span className="text-muted-foreground">{t('routes.select.origin.first')}</span>
                       </SelectItem>
                     ) : selectedOrigin === "suvarnabhumi" ? (
                       <>
                         <SelectItem value="pattaya">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>พัทยา</span>
+                            <span>{t('location.pattaya')}</span>
                           </div>
                         </SelectItem>
                         <SelectItem value="banphe-huahin">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>ท่าเรือบ้านเพ หัวหิน</span>
+                            <span>{t('location.banphe-huahin')}</span>
                           </div>
                         </SelectItem>
                       </>
@@ -374,13 +378,13 @@ export function RouteSelection() {
                         <SelectItem value="pattaya-jaengwattana-bangkhen-charoennakorn">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>พัทยา แจ้งวัฒนะ บางเขน เจริญนคร</span>
+                            <span>{t('location.pattaya-jaengwattana')}</span>
                           </div>
                         </SelectItem>
                         <SelectItem value="pattaya">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>พัทยา</span>
+                            <span>{t('location.pattaya')}</span>
                           </div>
                         </SelectItem>
                       </>
@@ -389,13 +393,13 @@ export function RouteSelection() {
                         <SelectItem value="pattaya">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>พัทยา</span>
+                            <span>{t('location.pattaya')}</span>
                           </div>
                         </SelectItem>
                         <SelectItem value="banphe-huahin">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>ท่าเรือบ้านเพ หัวหิน</span>
+                            <span>{t('location.banphe-huahin')}</span>
                           </div>
                         </SelectItem>
                       </>
@@ -404,13 +408,13 @@ export function RouteSelection() {
                         <SelectItem value="pattaya">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>พัทยา</span>
+                            <span>{t('location.pattaya')}</span>
                           </div>
                         </SelectItem>
                         <SelectItem value="banphe-port">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>ท่าเรือบ้านเพ</span>
+                            <span>{t('location.banphe-port')}</span>
                           </div>
                         </SelectItem>
                       </>
@@ -419,13 +423,13 @@ export function RouteSelection() {
                         <SelectItem value="in-city">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            <span>ในเมือง</span>
+                            <span>{t('location.in-city')}</span>
                           </div>
                         </SelectItem>
                       </>
                     ) : (
                       <SelectItem value="no-destinations" disabled>
-                        <span className="text-muted-foreground">ไม่มีปลายทางสำหรับต้นทางนี้</span>
+                        <span className="text-muted-foreground">{t('routes.no.destinations')}</span>
                       </SelectItem>
                     )}
                   </SelectContent>
@@ -435,14 +439,14 @@ export function RouteSelection() {
                   <ToggleGroup type="single" value={destType} onValueChange={(v) => v && setDestType(v)} className="w-full" variant="outline">
                     <ToggleGroupItem value="airport" className="flex items-center gap-2 flex-1">
                       <Plane className="h-4 w-4" />
-                      <span className="text-sm">สนามบิน</span>
+                      <span className="text-sm">{t('routes.location.airport')}</span>
                     </ToggleGroupItem>
                     <ToggleGroupItem value="hotel" className="flex items-center gap-2 flex-1">
                       <Building2 className="h-4 w-4" />
-                      <span className="text-sm">โรงแรม</span>
+                      <span className="text-sm">{t('routes.location.hotel')}</span>
                     </ToggleGroupItem>
                     <ToggleGroupItem value="other" className="flex items-center gap-2 flex-1">
-                      <span className="text-sm">อื่นๆ</span>
+                      <span className="text-sm">{t('routes.location.other')}</span>
                     </ToggleGroupItem>
                   </ToggleGroup>
                 </div>
@@ -471,7 +475,7 @@ export function RouteSelection() {
                         )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {selectedDate ? format(selectedDate, "PPP") : <span>เลือกวันที่</span>}
+                        {selectedDate ? format(selectedDate, "PPP") : <span>{t('routes.select.date')}</span>}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0">
@@ -490,7 +494,7 @@ export function RouteSelection() {
                 <div className="space-y-2">
                   <Select value={selectedTime} onValueChange={setSelectedTime}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="เลือกเวลา" />
+                      <SelectValue placeholder={t('routes.select.time')} />
                     </SelectTrigger>
                     <SelectContent>
                       {Array.from({ length: 24 }, (_, i) => {
@@ -520,7 +524,7 @@ export function RouteSelection() {
                   }}
                   disabled={!selectedOrigin || !selectedDestination || !selectedDate || !selectedTime}
                 >
-                  เช็คราคา
+                  {t('routes.check.price')}
                 </Button>
               </div>
             </CardContent>
@@ -1060,10 +1064,10 @@ export function RouteSelection() {
                     customerEmail: customerInfo.email
                   })
                   
-                  window.location.href = `/payment?${paymentParams.toString()}`
+                  router.push(`/payment?${paymentParams.toString()}`)
                 }}
               >
-                ดำเนินการต่อ
+                {t('routes.proceed')}
               </Button>
             </div>
           </div>

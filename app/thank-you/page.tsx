@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { CheckCircle, MapPin, Calendar, Clock, Car, User, Phone, Mail, CreditCard } from 'lucide-react'
+import { useLanguage } from '@/contexts/language-context'
 
 interface BookingData {
   bookingId: string
@@ -27,6 +28,7 @@ interface BookingData {
 export default function ThankYouPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const { t } = useLanguage()
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -57,17 +59,18 @@ export default function ThankYouPage() {
 
   const getOriginDisplayName = (origin: string) => {
     switch (origin) {
-      case 'suvarnabhumi': return 'สุวรรณภูมิ'
-      case 'donmueang': return 'ดอนเมือง'
+      case 'suvarnabhumi': return t('location.suvarnabhumi')
+      case 'donmueang': return t('location.donmueang')
+      case 'samutprakarn-thonglor-sukhumvit': return t('location.samutprakarn')
       default: return origin
     }
   }
 
   const getDestinationDisplayName = (destination: string) => {
     switch (destination) {
-      case 'pattaya': return 'พัทยา'
-      case 'banphe-huahin': return 'ท่าเรือบ้านเพ หัวหิน'
-      case 'pattaya-jaengwattana-bangkhen-charoennakorn': return 'พัทยา แจ้งวัฒนะ บางเขน เจริญนคร'
+      case 'pattaya': return t('location.pattaya')
+      case 'banphe-huahin': return t('location.banphe-huahin')
+      case 'pattaya-jaengwattana-bangkhen-charoennakorn': return t('location.pattaya-jaengwattana')
       default: return destination
     }
   }
@@ -84,8 +87,8 @@ export default function ThankYouPage() {
 
   const getPaymentMethodDisplayName = (method: string) => {
     switch (method) {
-      case 'promptpay': return 'พร้อมเพย์'
-      case 'card': return 'บัตรเครดิต/เดบิต'
+      case 'promptpay': return t('payment.method.promptpay')
+      case 'card': return t('payment.method.credit')
       default: return method
     }
   }
@@ -105,7 +108,7 @@ export default function ThankYouPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">กำลังโหลดข้อมูลการจอง...</p>
+          <p className="mt-4 text-gray-600">{t('common.loading')}</p>
         </div>
       </div>
     )
@@ -115,9 +118,9 @@ export default function ThankYouPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-800 mb-4">ไม่พบข้อมูลการจอง</h1>
+          <h1 className="text-2xl font-bold text-gray-800 mb-4">Booking not found</h1>
           <Button onClick={() => router.push('/')} className="bg-blue-600 hover:bg-blue-700">
-            กลับหน้าหลัก
+            {t('thankyou.new.booking')}
           </Button>
         </div>
       </div>
@@ -132,15 +135,15 @@ export default function ThankYouPage() {
           <div className="flex justify-center mb-4">
             <CheckCircle className="h-16 w-16 text-green-500" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">ขอบคุณสำหรับการจอง!</h1>
-          <p className="text-gray-600">การจองของคุณได้รับการยืนยันแล้ว</p>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">{t('thankyou.title')}</h1>
+          <p className="text-gray-600">{t('thankyou.subtitle')}</p>
         </div>
 
         {/* Booking Details Card */}
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="text-xl text-blue-600 flex items-center gap-2">
-              <span>รายละเอียดการจอง</span>
+              <span>{t('summary.details')}</span>
               <span className="text-sm font-normal text-gray-500">#{bookingData.bookingId}</span>
             </CardTitle>
           </CardHeader>
@@ -150,7 +153,7 @@ export default function ThankYouPage() {
               <div className="flex items-center gap-3">
                 <MapPin className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-semibold text-gray-800">เส้นทาง</p>
+                  <p className="font-semibold text-gray-800">{t('payment.route')}</p>
                   <p className="text-gray-600">
                     {getOriginDisplayName(bookingData.origin)} → {getDestinationDisplayName(bookingData.destination)}
                   </p>
@@ -160,7 +163,7 @@ export default function ThankYouPage() {
               <div className="flex items-center gap-3">
                 <Calendar className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-semibold text-gray-800">วันที่</p>
+                  <p className="font-semibold text-gray-800">{t('payment.date')}</p>
                   <p className="text-gray-600">{bookingData.date}</p>
                 </div>
               </div>
@@ -168,7 +171,7 @@ export default function ThankYouPage() {
               <div className="flex items-center gap-3">
                 <Clock className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-semibold text-gray-800">เวลา</p>
+                  <p className="font-semibold text-gray-800">{t('payment.time')}</p>
                   <p className="text-gray-600">{bookingData.time}</p>
                 </div>
               </div>
@@ -176,7 +179,7 @@ export default function ThankYouPage() {
               <div className="flex items-center gap-3">
                 <Car className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-semibold text-gray-800">รถ</p>
+                  <p className="font-semibold text-gray-800">{t('payment.vehicle')}</p>
                   <p className="text-gray-600">{getCarTypeDisplayName(bookingData.carType)}</p>
                 </div>
               </div>
@@ -195,12 +198,12 @@ export default function ThankYouPage() {
 
             {/* Customer Information */}
             <div className="space-y-4">
-              <h3 className="font-semibold text-gray-800">ข้อมูลลูกค้า</h3>
+              <h3 className="font-semibold text-gray-800">{t('payment.customer.info')}</h3>
               
               <div className="flex items-center gap-3">
                 <User className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-semibold text-gray-800">ชื่อ-นามสกุล</p>
+                  <p className="font-semibold text-gray-800">{t('payment.name')}</p>
                   <p className="text-gray-600">{bookingData.customerName} {bookingData.customerSurname}</p>
                 </div>
               </div>
@@ -208,7 +211,7 @@ export default function ThankYouPage() {
               <div className="flex items-center gap-3">
                 <Phone className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-semibold text-gray-800">เบอร์โทร</p>
+                  <p className="font-semibold text-gray-800">{t('payment.phone')}</p>
                   <p className="text-gray-600">{bookingData.customerPhone}</p>
                 </div>
               </div>
@@ -216,7 +219,7 @@ export default function ThankYouPage() {
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-semibold text-gray-800">อีเมล</p>
+                  <p className="font-semibold text-gray-800">{t('payment.email')}</p>
                   <p className="text-gray-600">{bookingData.customerEmail}</p>
                 </div>
               </div>
@@ -226,24 +229,24 @@ export default function ThankYouPage() {
 
             {/* Payment Information */}
             <div className="space-y-4">
-              <h3 className="font-semibold text-gray-800">ข้อมูลการชำระเงิน</h3>
+              <h3 className="font-semibold text-gray-800">Payment Information</h3>
               
               <div className="flex items-center gap-3">
                 <CreditCard className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-semibold text-gray-800">วิธีการชำระเงิน</p>
+                  <p className="font-semibold text-gray-800">{t('payment.payment.method')}</p>
                   <p className="text-gray-600">{getPaymentMethodDisplayName(bookingData.paymentMethod)}</p>
                 </div>
               </div>
 
               <div className="flex justify-between items-center pt-2">
-                <p className="text-lg font-semibold text-gray-800">ราคารวม</p>
+                <p className="text-lg font-semibold text-gray-800">{t('payment.total')}</p>
                 <p className="text-2xl font-bold text-green-600">{bookingData.price.toLocaleString()} BTH</p>
               </div>
 
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                <p className="text-green-800 font-semibold">สถานะ: ชำระเงินเรียบร้อยแล้ว</p>
-                <p className="text-green-600 text-sm">เราได้ส่งอีเมลยืนยันการจองไปยัง {bookingData.customerEmail} แล้ว</p>
+                <p className="text-green-800 font-semibold">Status: Payment Completed</p>
+                <p className="text-green-600 text-sm">{t('thankyou.confirmation')} {bookingData.customerEmail}</p>
               </div>
             </div>
           </CardContent>
@@ -255,21 +258,21 @@ export default function ThankYouPage() {
             onClick={() => router.push('/')}
             className="flex-1 bg-blue-600 hover:bg-blue-700"
           >
-            กลับหน้าหลัก
+            {t('thankyou.new.booking')}
           </Button>
           <Button
             variant="outline"
             onClick={() => window.print()}
             className="flex-1"
           >
-            พิมพ์ใบจอง
+            Print Booking
           </Button>
         </div>
 
         {/* Additional Information */}
         <div className="mt-8 text-center text-sm text-gray-500">
-          <p>หากมีคำถามเพิ่มเติม กรุณาติดต่อเราที่ 02-123-4567</p>
-          <p className="mt-1">หรือส่งอีเมลมาที่ support@carrental.com</p>
+          <p>{t('thankyou.contact')} 02-123-4567</p>
+          <p className="mt-1">or email us at support@carrental.com</p>
         </div>
       </div>
     </div>
