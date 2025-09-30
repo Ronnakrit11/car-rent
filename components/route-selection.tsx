@@ -999,7 +999,7 @@ export function RouteSelection() {
                       placeholder="ชื่อ"
                       value={customerInfo.name}
                       onChange={(e) => setCustomerInfo({...customerInfo, name: e.target.value})}
-                      className="mt-1 text-sm"
+                      className="mt-1"
                     />
                   </div>
                   <div>
@@ -1009,7 +1009,7 @@ export function RouteSelection() {
                       placeholder="นามสกุล"
                       value={customerInfo.surname}
                       onChange={(e) => setCustomerInfo({...customerInfo, surname: e.target.value})}
-                      className="mt-1 text-sm"
+                      className="mt-1"
                     />
                   </div>
                 </div>
@@ -1021,7 +1021,7 @@ export function RouteSelection() {
                     placeholder="เบอร์โทรศัพท์"
                     value={customerInfo.tel}
                     onChange={(e) => setCustomerInfo({...customerInfo, tel: e.target.value})}
-                    className="mt-1 text-sm"
+                    className="mt-1"
                   />
                 </div>
                 
@@ -1033,7 +1033,7 @@ export function RouteSelection() {
                     placeholder="อีเมล"
                     value={customerInfo.email}
                     onChange={(e) => setCustomerInfo({...customerInfo, email: e.target.value})}
-                    className="mt-1 text-sm"
+                    className="mt-1"
                   />
                 </div>
               </div>
