@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -22,8 +22,14 @@ import {
   Save,
   AlertTriangle,
   Plane,
-  MapPin
+  MapPin,
+  Search,
+  CalendarIcon
 } from "lucide-react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar as CalendarComponent } from "@/components/ui/calendar"
+import { format } from "date-fns"
+import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -56,14 +62,17 @@ interface Booking {
   id: string
   bookingNumber: string
   customerName: string
+  customerSurname?: string
   customerEmail: string
   customerPhone: string
   status: string
   paymentStatus: string
   totalPrice: number
+  price?: number
   createdAt: string
   pickupDate: string
   pickupTime: string
+  date?: string
   flightNumber: string | null
   passengers: number
   route: {
@@ -96,6 +105,10 @@ export default function DashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [activeTab, setActiveTab] = useState('การจอง')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  
+  // Filter and search states
+  const [searchQuery, setSearchQuery] = useState('')
+  const [dateFilter, setDateFilter] = useState<Date | undefined>(undefined)
   
   // Route management states
   const [showAddRouteDialog, setShowAddRouteDialog] = useState(false)
@@ -175,6 +188,13 @@ export default function DashboardPage() {
       setSelectedCarType("")
     }
   }, [selectedOrigin, selectedDestination])
+
+  // Debug: Log booking structure to understand date fields
+  useEffect(() => {
+    if (bookings.length > 0) {
+      console.log('Sample booking structure:', bookings[0])
+    }
+  }, [bookings])
 
   const fetchPrices = async () => {
     try {
@@ -413,11 +433,93 @@ export default function DashboardPage() {
     )
   }
 
+  // Filter bookings based on search and date
+  const filteredBookings = bookings.filter((booking: any) => {
+    // Search filter
+    const searchLower = searchQuery.toLowerCase()
+    const matchesSearch = !searchQuery || 
+      booking.bookingId?.toLowerCase().includes(searchLower) ||
+      booking.bookingNumber?.toLowerCase().includes(searchLower) ||
+      booking.customerName?.toLowerCase().includes(searchLower) ||
+      booking.customerSurname?.toLowerCase().includes(searchLower) ||
+      booking.customerEmail?.toLowerCase().includes(searchLower) ||
+      `${booking.customerName} ${booking.customerSurname || ''}`.toLowerCase().includes(searchLower)
+    
+    // Date filter - check multiple date fields
+    let matchesDate = !dateFilter
+    if (dateFilter && !matchesDate) {
+      // Get filter date in local timezone (YYYY-MM-DD format)
+      const filterYear = dateFilter.getFullYear()
+      const filterMonth = String(dateFilter.getMonth() + 1).padStart(2, '0')
+      const filterDay = String(dateFilter.getDate()).padStart(2, '0')
+      const filterDateStr = `${filterYear}-${filterMonth}-${filterDay}`
+      
+      console.log('Filter date:', filterDateStr, 'Selected date:', dateFilter)
+      
+      // Check booking.date field (Thai date format like "30/9/2568")
+      if (booking.date) {
+        try {
+          // Handle Thai date format or other formats
+          let bookingDate
+          if (booking.date.includes('/')) {
+            // Thai format: "30/9/2568" or "30/09/2025"
+            const parts = booking.date.split('/')
+            if (parts.length === 3) {
+              const day = parts[0].padStart(2, '0')
+              const month = parts[1].padStart(2, '0')
+              let year = parts[2]
+              // Convert Buddhist year to Christian year if needed
+              if (parseInt(year) > 2500) {
+                year = String(parseInt(year) - 543)
+              }
+              const bookingDateStr = `${year}-${month}-${day}`
+              console.log('Booking date (Thai format):', booking.date, '-> converted:', bookingDateStr)
+              matchesDate = bookingDateStr === filterDateStr
+            }
+          } else {
+            // ISO format
+            const bookingDateStr = new Date(booking.date).toISOString().split('T')[0]
+            console.log('Booking date (ISO format):', booking.date, '-> converted:', bookingDateStr)
+            matchesDate = bookingDateStr === filterDateStr
+          }
+        } catch (e) {
+          console.error('Error parsing booking.date:', booking.date, e)
+        }
+      }
+      
+      // Check booking.pickupDate field if date doesn't match
+      if (!matchesDate && booking.pickupDate) {
+        try {
+          const pickupDateStr = new Date(booking.pickupDate).toISOString().split('T')[0]
+          console.log('Pickup date:', booking.pickupDate, '-> converted:', pickupDateStr)
+          matchesDate = pickupDateStr === filterDateStr
+        } catch (e) {
+          console.error('Error parsing booking.pickupDate:', booking.pickupDate, e)
+        }
+      }
+      
+      // Check booking.createdAt field if still no match
+      if (!matchesDate && booking.createdAt) {
+        try {
+          const createdDateStr = new Date(booking.createdAt).toISOString().split('T')[0]
+          console.log('Created date:', booking.createdAt, '-> converted:', createdDateStr)
+          matchesDate = createdDateStr === filterDateStr
+        } catch (e) {
+          console.error('Error parsing booking.createdAt:', booking.createdAt, e)
+        }
+      }
+      
+      console.log('Date match result:', matchesDate, 'for booking:', booking.bookingId)
+    }
+    
+    return matchesSearch && matchesDate
+  })
+
   // Calculate statistics
-  const totalBookings = bookings.length
-  const totalRevenue = bookings.reduce((sum, booking: any) => sum + (booking.price || 0), 0)
-  const confirmedBookings = bookings.filter((b: any) => b.status === 'confirmed').length
-  const pendingBookings = bookings.filter((b: any) => b.status === 'pending').length
+  const totalBookings = filteredBookings.length
+  const totalRevenue = filteredBookings.reduce((sum, booking: any) => sum + (booking.price || 0), 0)
+  const confirmedBookings = filteredBookings.filter((b: any) => b.status === 'confirmed').length
+  const pendingBookings = filteredBookings.filter((b: any) => b.status === 'pending').length
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -556,14 +658,76 @@ export default function DashboardPage() {
           </Card>
         </div>
 
+        {/* Search and Filter */}
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex flex-col sm:flex-row gap-4">
+              {/* Search Input */}
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="ค้นหาด้วย ชื่อ, นามสกุล, อีเมล หรือ Booking ID..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              
+              {/* Date Filter */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full sm:w-[240px] justify-start text-left font-normal",
+                      !dateFilter && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateFilter ? format(dateFilter, "dd/MM/yyyy") : "เลือกวันที่"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                  <CalendarComponent
+                    mode="single"
+                    selected={dateFilter}
+                    onSelect={setDateFilter}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+              
+              {/* Clear Filters */}
+              {(searchQuery || dateFilter) && (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setSearchQuery('')
+                    setDateFilter(undefined)
+                  }}
+                  className="w-full sm:w-auto"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  ล้างตัวกรอง
+                </Button>
+              )}
+            </div>
+            
+            {/* Results count */}
+            <div className="mt-4 text-sm text-muted-foreground">
+              แสดง {filteredBookings.length} จาก {bookings.length} การจอง
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Bookings Table */}
         <Card>
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle>Recent Bookings</CardTitle>
+              <CardTitle>รายการจอง</CardTitle>
               <Button onClick={fetchBookings} variant="outline" size="sm" className="flex items-center gap-2">
                 <RefreshCw className="h-4 w-4" />
-                Refresh
+                รีเฟรช
               </Button>
             </div>
           </CardHeader>
@@ -578,14 +742,14 @@ export default function DashboardPage() {
                 <p>Error: {error}</p>
                 <Button onClick={fetchBookings} className="mt-4">Try Again</Button>
               </div>
-            ) : bookings.length === 0 ? (
+            ) : filteredBookings.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <Car className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No bookings found</p>
+                <p>{bookings.length === 0 ? 'ไม่พบการจอง' : 'ไม่พบผลลัพธ์ที่ตรงกับการค้นหา'}</p>
               </div>
             ) : (
               <div className="space-y-4">
-                {bookings.map((booking: any) => (
+                {filteredBookings.map((booking: any) => (
                   <div key={booking.bookingId} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
                     <div className="flex justify-between items-start mb-3">
                       <div>
