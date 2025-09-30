@@ -166,7 +166,8 @@ export default function DashboardPage() {
   // Show car modal when supported route combinations are selected
   useEffect(() => {
     if ((selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
-        (selectedOrigin === "donmueang" && (selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" || selectedDestination === "pattaya"))) {
+        (selectedOrigin === "donmueang" && (selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" || selectedDestination === "pattaya")) ||
+        (selectedOrigin === "samutprakarn-thonglor-sukhumvit" && selectedDestination === "pattaya")) {
       setShowCarModal(true)
       fetchPrices()
     } else {
@@ -359,6 +360,7 @@ export default function DashboardPage() {
     switch (origin) {
       case 'suvarnabhumi': return 'สุวรรณภูมิ'
       case 'donmueang': return 'ดอนเมือง'
+      case 'samutprakarn-thonglor-sukhumvit': return 'สมุทรปราการ ทองหล่อ สุขุมวิท'
       default: return origin
     }
   }
@@ -846,7 +848,8 @@ export default function DashboardPage() {
           <DialogHeader>
             <DialogTitle className="text-center text-blue-600 font-bold text-base sm:text-lg">
               {selectedOrigin === "suvarnabhumi" && "สุวรรณภูมิ"}
-              {selectedOrigin === "donmueang" && "ดอนเมือง"} {'>>'} 
+              {selectedOrigin === "donmueang" && "ดอนเมือง"}
+              {selectedOrigin === "samutprakarn-thonglor-sukhumvit" && "สมุทรปราการ ทองหล่อ สุขุมวิท"} {'>>'} 
               {selectedDestination === "pattaya" && "พัทยา"}
               {selectedDestination === "banphe-huahin" && "ท่าเรือบ้านเพ หัวหิน"}
               {selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" && "พัทยา แจ้งวัฒนะ บางเขน เจริญนคร"}
@@ -1055,7 +1058,7 @@ export default function DashboardPage() {
                 </div>
               </>
             ) : (
-              // All 4 cars for suvarnabhumi routes
+              // Sedan and Innova for suvarnabhumi and samutprakarn-thonglor-sukhumvit routes (Fortuner and Van shown below)
               <>
                 {/* Sedan Option */}
                 <div 
@@ -1169,8 +1172,8 @@ export default function DashboardPage() {
               </>
             )}
 
-            {/* Show Fortuner and Van only for suvarnabhumi routes */}
-            {selectedOrigin === "suvarnabhumi" && (
+            {/* Show Fortuner and Van for suvarnabhumi and samutprakarn-thonglor-sukhumvit routes */}
+            {(selectedOrigin === "suvarnabhumi" || selectedOrigin === "samutprakarn-thonglor-sukhumvit") && (
               <>
                 {/* Fortuner Option */}
                 <div 

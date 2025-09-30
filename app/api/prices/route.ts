@@ -57,6 +57,16 @@ export async function GET(request: NextRequest) {
         van: 2200
       }
     }
+
+    // Set specific default prices for samutprakarn-thonglor-sukhumvit-pattaya route
+    if (origin === 'samutprakarn-thonglor-sukhumvit' && destination === 'pattaya') {
+      prices = {
+        sedan: 1200,
+        innova: 1400,
+        fortuner: 1500,
+        van: 2000
+      }
+    }
     
     // Update with database values if they exist
     routePrices.forEach(price => {

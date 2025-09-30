@@ -9,6 +9,7 @@ const getOriginDisplayName = (origin: string) => {
   switch (origin) {
     case 'suvarnabhumi': return 'สุวรรณภูมิ'
     case 'donmueang': return 'ดอนเมือง'
+    case 'samutprakarn-thonglor-sukhumvit': return 'สมุทรปราการ ทองหล่อ สุขุมวิท'
     default: return origin
   }
 }

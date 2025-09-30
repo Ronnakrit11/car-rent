@@ -224,7 +224,8 @@ export function RouteSelection() {
   // Fetch dynamic prices when route changes
   React.useEffect(() => {
     if ((selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
-        (selectedOrigin === "donmueang" && (selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" || selectedDestination === "pattaya"))) {
+        (selectedOrigin === "donmueang" && (selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" || selectedDestination === "pattaya")) ||
+        (selectedOrigin === "samutprakarn-thonglor-sukhumvit" && selectedDestination === "pattaya")) {
       fetchDynamicPrices()
     }
   }, [selectedOrigin, selectedDestination])
@@ -534,7 +535,8 @@ export function RouteSelection() {
           <div className="space-y-4">
             {/* Show cars based on route selection */}
             {(selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
-             (selectedOrigin === "donmueang" && (selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" || selectedDestination === "pattaya")) ? (
+             (selectedOrigin === "donmueang" && (selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" || selectedDestination === "pattaya")) ||
+             (selectedOrigin === "samutprakarn-thonglor-sukhumvit" && selectedDestination === "pattaya") ? (
               <>
                 {/* Show different cars based on specific route */}
                 {selectedOrigin === "donmueang" && selectedDestination === "pattaya" ? (
@@ -667,7 +669,7 @@ export function RouteSelection() {
                     </div>
                   </>
                 ) : (
-                  // All 4 cars for suvarnabhumi routes
+                  // All 4 cars for suvarnabhumi routes and samutprakarn-thonglor-sukhumvit routes
                   <>
                     {/* Sedan Option */}
                     <div 
@@ -755,8 +757,8 @@ export function RouteSelection() {
                   </>
                 )}
 
-                {/* Show Fortuner and Van only for suvarnabhumi routes */}
-                {selectedOrigin === "suvarnabhumi" && (
+                {/* Show Fortuner and Van only for suvarnabhumi and samutprakarn-thonglor-sukhumvit routes */}
+                {(selectedOrigin === "suvarnabhumi" || selectedOrigin === "samutprakarn-thonglor-sukhumvit") && (
                   <>
                     {/* Fortuner Option */}
                     <div 
