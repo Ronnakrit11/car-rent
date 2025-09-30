@@ -180,7 +180,9 @@ export default function DashboardPage() {
   useEffect(() => {
     if ((selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
         (selectedOrigin === "donmueang" && (selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" || selectedDestination === "pattaya")) ||
-        (selectedOrigin === "samutprakarn-thonglor-sukhumvit" && selectedDestination === "pattaya")) {
+        (selectedOrigin === "samutprakarn-thonglor-sukhumvit" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
+        (selectedOrigin === "donmueang-jaengwattana-bangkhen-charoennakorn" && (selectedDestination === "pattaya" || selectedDestination === "banphe-port")) ||
+        (selectedOrigin === "suvarnabhumi-donmueang" && selectedDestination === "in-city")) {
       setShowCarModal(true)
       fetchPrices()
     } else {
@@ -1052,7 +1054,230 @@ export default function DashboardPage() {
           
           <div className="space-y-4">
             {/* Show different cars based on specific route */}
-            {selectedOrigin === "donmueang" && selectedDestination === "pattaya" ? (
+            {selectedOrigin === "donmueang-jaengwattana-bangkhen-charoennakorn" && selectedDestination === "pattaya" ? (
+              // Only Fortuner for donmueang-jaengwattana-bangkhen-charoennakorn-pattaya
+              <div 
+                className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                  selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                }`}
+                onClick={() => setSelectedCarType("fortuner")}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                    <input 
+                      type="checkbox" 
+                      checked={selectedCarType === "fortuner"}
+                      onChange={() => setSelectedCarType("fortuner")}
+                      className="w-4 h-4 sm:w-5 sm:h-5"
+                    />
+                    <div className="flex-1">
+                      <h3 className="font-bold text-base sm:text-lg">FORTUNER</h3>
+                      <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                        <div className="flex items-center gap-1">
+                          <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                          <span>7 คน</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span>🧳</span>
+                          <span>5 ใบ</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <img 
+                      src="/fortune.png" 
+                      alt="Fortuner" 
+                      className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                    />
+                    <div className="text-right">
+                      {isEditingPrices ? (
+                        <div className="flex items-center gap-1">
+                          <Input
+                            type="number"
+                            value={editablePrices.fortuner}
+                            onChange={(e) => updatePrice('fortuner', parseInt(e.target.value) || 0)}
+                            className="w-20 h-8 text-sm text-center"
+                            min="0"
+                          />
+                          <span className="text-sm text-blue-600 font-bold">BTH</span>
+                        </div>
+                      ) : (
+                        <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.fortuner.toLocaleString()} BTH</div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : selectedOrigin === "donmueang-jaengwattana-bangkhen-charoennakorn" && selectedDestination === "banphe-port" ? (
+              // Sedan, Fortuner, and Van for donmueang-jaengwattana-bangkhen-charoennakorn-banphe-port
+              <>
+                {/* Sedan Option */}
+                <div 
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("sedan")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "sedan"}
+                        onChange={() => setSelectedCarType("sedan")}
+                        className="w-4 h-4 sm:w-5 sm:h-5"
+                      />
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">SEDAN</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                            <span>3 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>2 ใบ</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <img 
+                        src="/rcamry.png" 
+                        alt="Sedan" 
+                        className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                      />
+                      <div className="text-right">
+                        {isEditingPrices ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              type="number"
+                              value={editablePrices.sedan}
+                              onChange={(e) => updatePrice('sedan', parseInt(e.target.value) || 0)}
+                              className="w-20 h-8 text-sm text-center"
+                              min="0"
+                            />
+                            <span className="text-sm text-blue-600 font-bold">BTH</span>
+                          </div>
+                        ) : (
+                          <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.sedan.toLocaleString()} BTH</div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Fortuner Option */}
+                <div 
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("fortuner")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "fortuner"}
+                        onChange={() => setSelectedCarType("fortuner")}
+                        className="w-4 h-4 sm:w-5 sm:h-5"
+                      />
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">FORTUNER</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                            <span>7 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>5 ใบ</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <img 
+                        src="/fortune.png" 
+                        alt="Fortuner" 
+                        className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                      />
+                      <div className="text-right">
+                        {isEditingPrices ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              type="number"
+                              value={editablePrices.fortuner}
+                              onChange={(e) => updatePrice('fortuner', parseInt(e.target.value) || 0)}
+                              className="w-20 h-8 text-sm text-center"
+                              min="0"
+                            />
+                            <span className="text-sm text-blue-600 font-bold">BTH</span>
+                          </div>
+                        ) : (
+                          <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.fortuner.toLocaleString()} BTH</div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Van Option */}
+                <div 
+                  className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                  }`}
+                  onClick={() => setSelectedCarType("van")}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedCarType === "van"}
+                        onChange={() => setSelectedCarType("van")}
+                        className="w-4 h-4 sm:w-5 sm:h-5"
+                      />
+                      <div className="flex-1">
+                        <h3 className="font-bold text-base sm:text-lg">VAN</h3>
+                        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                            <span>9 คน</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>🧳</span>
+                            <span>6 ใบ</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <img 
+                        src="/van.png" 
+                        alt="Van" 
+                        className="w-20 h-15 sm:w-24 sm:h-18 object-contain"
+                      />
+                      <div className="text-right">
+                        {isEditingPrices ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              type="number"
+                              value={editablePrices.van}
+                              onChange={(e) => updatePrice('van', parseInt(e.target.value) || 0)}
+                              className="w-20 h-8 text-sm text-center"
+                              min="0"
+                            />
+                            <span className="text-sm text-blue-600 font-bold">BTH</span>
+                          </div>
+                        ) : (
+                          <div className="text-base sm:text-lg font-bold text-blue-600">{editablePrices.van.toLocaleString()} BTH</div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : selectedOrigin === "donmueang" && selectedDestination === "pattaya" ? (
               // Only Van for donmueang-pattaya
               <div 
                 className={`p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-all ${
@@ -1335,8 +1560,8 @@ export default function DashboardPage() {
               </>
             )}
 
-            {/* Show Fortuner and Van for suvarnabhumi and samutprakarn-thonglor-sukhumvit routes */}
-            {(selectedOrigin === "suvarnabhumi" || selectedOrigin === "samutprakarn-thonglor-sukhumvit") && (
+            {/* Show Fortuner and Van for suvarnabhumi, samutprakarn-thonglor-sukhumvit, and suvarnabhumi-donmueang routes */}
+            {(selectedOrigin === "suvarnabhumi" || selectedOrigin === "samutprakarn-thonglor-sukhumvit" || selectedOrigin === "suvarnabhumi-donmueang") && (
               <>
                 {/* Fortuner Option */}
                 <div 

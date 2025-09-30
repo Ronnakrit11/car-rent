@@ -67,6 +67,46 @@ export async function GET(request: NextRequest) {
         van: 2000
       }
     }
+
+    // Set specific default prices for samutprakarn-thonglor-sukhumvit-banphe-huahin route
+    if (origin === 'samutprakarn-thonglor-sukhumvit' && destination === 'banphe-huahin') {
+      prices = {
+        sedan: 2000,
+        innova: 2200,
+        fortuner: 2400,
+        van: 2700
+      }
+    }
+
+    // Set specific default prices for donmueang-jaengwattana-bangkhen-charoennakorn-pattaya route
+    if (origin === 'donmueang-jaengwattana-bangkhen-charoennakorn' && destination === 'pattaya') {
+      prices = {
+        sedan: 1600, // Default for sedan (not specified but needed for consistency)
+        innova: 1600, // Default for innova (not specified but needed for consistency)
+        fortuner: 1600,
+        van: 1600 // Default for van (not specified but needed for consistency)
+      }
+    }
+
+    // Set specific default prices for donmueang-jaengwattana-bangkhen-charoennakorn-banphe-port route
+    if (origin === 'donmueang-jaengwattana-bangkhen-charoennakorn' && destination === 'banphe-port') {
+      prices = {
+        sedan: 2000,
+        innova: 2200, // Default for innova (not specified but needed for consistency)
+        fortuner: 2200,
+        van: 2700
+      }
+    }
+
+    // Set specific default prices for suvarnabhumi-donmueang-in-city route
+    if (origin === 'suvarnabhumi-donmueang' && destination === 'in-city') {
+      prices = {
+        sedan: 800,
+        innova: 900,
+        fortuner: 1000,
+        van: 1200
+      }
+    }
     
     // Update with database values if they exist
     routePrices.forEach(price => {
