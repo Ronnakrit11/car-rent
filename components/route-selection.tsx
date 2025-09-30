@@ -257,15 +257,11 @@ export function RouteSelection() {
   }, [selectedRoute, selectedVehicle, selectedCar, selectedDate, selectedTime, updateBookingData])
 
   return (
-    <section className="py-12 bg-background">
+    <section className="-mt-16 pb-12 relative z-10">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-8">
-            <p className="text-muted-foreground">{t('routes.subtitle')}</p>
-          </div>
-
           {/* Route Selection */}
-          <Card className="mb-8 rounded-xl shadow-sm">
+          <Card className="mb-8 rounded-2xl shadow-lg border-0 bg-white/95 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
                 <span className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
@@ -453,9 +449,9 @@ export function RouteSelection() {
 
                 {/* Selected Route Preview */}
                 {selectedOrigin && selectedDestination && (
-                  <div className="mt-4 rounded-lg bg-muted/50 p-3 text-sm flex items-center gap-2">
-                    <span className="text-muted-foreground">เส้นทาง:</span>
-                    <span className="font-medium">
+                  <div className="mt-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 p-3 text-sm flex items-center justify-center gap-2">
+                    <MapPin className="h-4 w-4 text-blue-600" />
+                    <span className="font-semibold text-blue-900">
                       {getOriginDisplayName(selectedOrigin)} → {getDestinationDisplayName(selectedDestination)}
                     </span>
                   </div>
@@ -517,7 +513,7 @@ export function RouteSelection() {
               <div className="mt-6 text-center">
                 <Button 
                   size="lg" 
-                  className="px-8 py-3 text-lg font-semibold"
+                  className="px-12 py-6 text-lg font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all"
                   onClick={() => {
                     // Show price modal with car options
                     setShowPriceModal(true)
