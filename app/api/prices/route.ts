@@ -47,6 +47,16 @@ export async function GET(request: NextRequest) {
         van: 1600 // Default for van (not specified but needed for consistency)
       }
     }
+
+    // Set specific default prices for donmueang-pattaya route
+    if (origin === 'donmueang' && destination === 'pattaya') {
+      prices = {
+        sedan: 2200, // Default for sedan (not specified but needed for consistency)
+        innova: 2200, // Default for innova (not specified but needed for consistency)
+        fortuner: 2200, // Default for fortuner (not specified but needed for consistency)
+        van: 2200
+      }
+    }
     
     // Update with database values if they exist
     routePrices.forEach(price => {
