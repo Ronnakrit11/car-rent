@@ -64,6 +64,42 @@ export async function POST(request: NextRequest) {
       console.error('Error sending confirmation email:', emailError)
     }
     
+    // Send Telegram notification
+    try {
+      console.log('Attempting to send Telegram notification for booking:', booking.bookingId)
+      
+      const telegramResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/telegram`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          bookingId: booking.bookingId,
+          customerName: booking.customerName,
+          customerSurname: booking.customerSurname,
+          customerEmail: booking.customerEmail,
+          customerPhone: booking.customerPhone,
+          origin: booking.origin,
+          destination: booking.destination,
+          date: booking.date,
+          time: booking.time,
+          carType: booking.carType,
+          price: booking.price,
+          paymentMethod: booking.paymentMethod
+        })
+      })
+      
+      if (!telegramResponse.ok) {
+        const errorData = await telegramResponse.text()
+        console.error('Failed to send Telegram notification:', telegramResponse.status, errorData)
+      } else {
+        const successData = await telegramResponse.json()
+        console.log('Telegram notification sent successfully:', successData)
+      }
+    } catch (telegramError) {
+      console.error('Error sending Telegram notification:', telegramError)
+    }
+    
     return NextResponse.json({ 
       success: true, 
       bookingId: booking.bookingId,
