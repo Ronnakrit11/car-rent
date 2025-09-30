@@ -4,9 +4,7 @@ import { Header } from "@/components/header"
 import { RouteSelection } from "@/components/route-selection"
 
 
-import { CustomerInfo } from "@/components/customer-info"
-import { BookingSummary } from "@/components/booking-summary"
-import { PaymentSection } from "@/components/payment-section"
+
 import { Footer } from "@/components/footer"
 import { BookingProvider } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
@@ -32,17 +30,11 @@ export default function HomePage() {
           {/* Step 1: Route/Package Selection */}
           <RouteSelection />
 
-          {/* Step 2: Pickup & Drop-off Locations */}
+        
         
 
-          {/* Step 3: Customer Information */}
-          <CustomerInfo />
+      
 
-          {/* Step 4: Booking Summary */}
-          <BookingSummary />
-
-          {/* Step 5: Payment */}
-          <PaymentSection />
         </main>
         <Footer />
       </div>

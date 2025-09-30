@@ -39,12 +39,7 @@ const translations = {
     'common.hours': 'ชั่วโมง',
     
     // Booking steps
-    'booking.step1': '1. เลือกเส้นทาง',
-    'booking.step2': '2. วันที่และเวลา',
-    'booking.step3': '3. สถานที่รับส่ง',
-    'booking.step4': '4. ข้อมูลลูกค้า',
-    'booking.step5': '5. สรุปการจอง',
-    'booking.step6': '6. ชำระเงิน',
+
     
     // Route Selection
     'routes.title': 'เลือกเส้นทางของคุณ',
@@ -179,15 +174,7 @@ const translations = {
     'common.baht': 'Baht',
     'common.hour': 'hr.',
     'common.hours': 'hours',
-    
-    // Booking steps
-    'booking.step1': '1. Route Selection',
-    'booking.step2': '2. Date & Time',
-    'booking.step3': '3. Pickup & Drop-off',
-    'booking.step4': '4. Customer Information',
-    'booking.step5': '5. Booking Summary',
-    'booking.step6': '6. Payment',
-    
+
     // Route Selection
     'routes.title': 'Choose Your Route',
     'routes.subtitle': 'Select the package that suits your travel needs',
