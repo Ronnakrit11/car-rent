@@ -1,107 +1,111 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { BookingStatus, PaymentStatus } from '@prisma/client'
 
-// GET /api/bookings - Get all bookings
-export async function GET() {
+export async function POST(request: NextRequest) {
   try {
-    const bookings = await prisma.booking.findMany({
-      include: {
-        route: true,
-        vehicle: true,
-        car: true,
-        user: true,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
+    const bookingData = await request.json()
+    
+    // Generate booking ID
+    const bookingId = `BK${Date.now()}`
+    
+    // Create booking in database
+    const booking = await prisma.booking.create({
+      data: {
+        bookingId,
+        customerName: bookingData.customerName,
+        customerSurname: bookingData.customerSurname,
+        customerEmail: bookingData.customerEmail,
+        customerPhone: bookingData.customerPhone,
+        origin: bookingData.origin,
+        destination: bookingData.destination,
+        date: bookingData.date,
+        time: bookingData.time,
+        carType: bookingData.carType,
+        price: bookingData.price,
+        paymentMethod: bookingData.paymentMethod,
+        status: 'CONFIRMED',
+        paymentStatus: 'PAID',
+        paidAt: new Date()
+      }
     })
-
-    return NextResponse.json(bookings)
+    
+    // Send confirmation email
+    try {
+      const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/send-booking-email`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          customerEmail: booking.customerEmail,
+          customerName: booking.customerName,
+          customerSurname: booking.customerSurname,
+          bookingId: booking.bookingId,
+          origin: booking.origin,
+          destination: booking.destination,
+          date: booking.date,
+          time: booking.time,
+          carType: booking.carType,
+          price: booking.price,
+          paymentMethod: booking.paymentMethod
+        })
+      })
+      
+      if (!emailResponse.ok) {
+        console.error('Failed to send confirmation email')
+      }
+    } catch (emailError) {
+      console.error('Error sending confirmation email:', emailError)
+    }
+    
+    return NextResponse.json({ 
+      success: true, 
+      bookingId: booking.bookingId,
+      booking 
+    })
+    
   } catch (error) {
-    console.error('Error fetching bookings:', error)
+    console.error('Error creating booking:', error)
     return NextResponse.json(
-      { error: 'Failed to fetch bookings' },
+      { error: 'Failed to create booking' },
       { status: 500 }
     )
   }
 }
 
-// POST /api/bookings - Create a new booking
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    const body = await request.json()
+    const { searchParams } = new URL(request.url)
+    const bookingId = searchParams.get('bookingId')
     
-    const {
-      customerName,
-      customerEmail,
-      customerPhone,
-      routeId,
-      vehicleId,
-      carId,
-      pickupDate,
-      pickupTime,
-      returnDate,
-      returnTime,
-      flightNumber,
-      passengers,
-      pickupLocation,
-      dropoffLocation,
-      pickupNotes,
-      dropoffNotes,
-      basePrice,
-      vehicleUpgrade,
-      expresswayFee,
-      totalPrice,
-      paymentMethod,
-      specialRequests,
-      language = 'th',
-    } = body
-
-    // Generate booking number
-    const bookingNumber = `BK${Date.now()}`
-
-    const booking = await prisma.booking.create({
-      data: {
-        bookingNumber,
-        customerName,
-        customerEmail,
-        customerPhone,
-        routeId,
-        vehicleId,
-        carId,
-        pickupDate: new Date(pickupDate),
-        pickupTime,
-        returnDate: returnDate ? new Date(returnDate) : null,
-        returnTime,
-        flightNumber,
-        passengers: parseInt(passengers) || 1,
-        pickupLocation,
-        dropoffLocation,
-        pickupNotes,
-        dropoffNotes,
-        basePrice: parseInt(basePrice),
-        vehicleUpgrade: parseInt(vehicleUpgrade) || 0,
-        expresswayFee: parseInt(expresswayFee) || 0,
-        totalPrice: parseInt(totalPrice),
-        paymentMethod,
-        specialRequests,
-        language,
-        status: BookingStatus.PENDING,
-        paymentStatus: PaymentStatus.PENDING,
-      },
-      include: {
-        route: true,
-        vehicle: true,
-        car: true,
-      },
-    })
-
-    return NextResponse.json(booking, { status: 201 })
+    if (bookingId) {
+      // Get specific booking
+      const booking = await prisma.booking.findUnique({
+        where: {
+          bookingId: bookingId
+        }
+      })
+      if (!booking) {
+        return NextResponse.json(
+          { error: 'Booking not found' },
+          { status: 404 }
+        )
+      }
+      return NextResponse.json(booking)
+    } else {
+      // Get all bookings (for dashboard)
+      const bookings = await prisma.booking.findMany({
+        orderBy: {
+          createdAt: 'desc'
+        }
+      })
+      return NextResponse.json(bookings)
+    }
+    
   } catch (error) {
-    console.error('Error creating booking:', error)
+    console.error('Error fetching bookings:', error)
     return NextResponse.json(
-      { error: 'Failed to create booking' },
+      { error: 'Failed to fetch bookings' },
       { status: 500 }
     )
   }

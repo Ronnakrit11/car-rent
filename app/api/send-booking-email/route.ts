@@ -10,20 +10,51 @@ function generateBookingEmailHTML(bookingData: any) {
     bookingId,
     customerEmail,
     customerName,
-    route,
-    vehicle,
-    selectedCar,
+    customerSurname,
+    origin,
+    destination,
+    carType,
     date,
     time,
-    flightNo,
-    passengers,
-    basePrice,
-    vehicleUpgrade,
-    expressway,
-    total,
-    paymentMethod,
-    transactionId
+    price,
+    paymentMethod
   } = bookingData
+
+  // Helper functions for display names
+  const getOriginDisplayName = (origin: string) => {
+    switch (origin) {
+      case 'suvarnabhumi': return 'สุวรรณภูมิ'
+      case 'donmueang': return 'ดอนเมือง'
+      default: return origin
+    }
+  }
+
+  const getDestinationDisplayName = (destination: string) => {
+    switch (destination) {
+      case 'pattaya': return 'พัทยา'
+      case 'banphe-huahin': return 'ท่าเรือบ้านเพ หัวหิน'
+      case 'pattaya-jaengwattana-bangkhen-charoennakorn': return 'พัทยา แจ้งวัฒนะ บางเขน เจริญนคร'
+      default: return destination
+    }
+  }
+
+  const getCarTypeDisplayName = (carType: string) => {
+    switch (carType) {
+      case 'sedan': return 'SEDAN'
+      case 'innova': return 'INNOVA'
+      case 'fortuner': return 'FORTUNER'
+      case 'van': return 'VAN'
+      default: return carType.toUpperCase()
+    }
+  }
+
+  const getPaymentMethodDisplayName = (method: string) => {
+    switch (method) {
+      case 'promptpay': return 'พร้อมเพย์'
+      case 'card': return 'บัตรเครดิต/เดบิต'
+      default: return method
+    }
+  }
 
   return `
     <!DOCTYPE html>
@@ -178,7 +209,7 @@ function generateBookingEmailHTML(bookingData: any) {
           <h3>🚗 รายละเอียดการเดินทาง</h3>
           <div class="detail-row">
             <span class="detail-label">เส้นทาง:</span>
-            <span class="detail-value">${route}</span>
+            <span class="detail-value">${getOriginDisplayName(origin)} → ${getDestinationDisplayName(destination)}</span>
           </div>
           <div class="detail-row">
             <span class="detail-label">วันที่เดินทาง:</span>
@@ -189,54 +220,29 @@ function generateBookingEmailHTML(bookingData: any) {
             <span class="detail-value">${time}</span>
           </div>
           <div class="detail-row">
-            <span class="detail-label">จำนวนผู้โดยสาร:</span>
-            <span class="detail-value">${passengers} คน</span>
+            <span class="detail-label">ชื่อผู้จอง:</span>
+            <span class="detail-value">${customerName} ${customerSurname}</span>
           </div>
-          ${flightNo ? `
-          <div class="detail-row">
-            <span class="detail-label">เที่ยวบิน:</span>
-            <span class="detail-value">${flightNo}</span>
-          </div>
-          ` : ''}
         </div>
 
         <div class="section">
           <h3>🚙 รถที่จอง</h3>
           <div class="detail-row">
             <span class="detail-label">ประเภทรถ:</span>
-            <span class="detail-value">${vehicle}</span>
+            <span class="detail-value">${getCarTypeDisplayName(carType)}</span>
           </div>
-          ${selectedCar ? `
-          <div class="car-details">
-            <strong>${selectedCar.name}</strong> (ปี ${selectedCar.year})<br>
-            <small>คุณสมบัติ: ${selectedCar.features.join(', ')}</small>
-          </div>
-          ` : ''}
         </div>
 
         <div class="section price-summary">
           <h3>💰 สรุปการชำระเงิน</h3>
-          <div class="detail-row">
-            <span class="detail-label">ค่าเดินทางพื้นฐาน:</span>
-            <span class="detail-value">฿${basePrice.toLocaleString()}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">อัพเกรด ${vehicle}:</span>
-            <span class="detail-value">฿${vehicleUpgrade.toLocaleString()}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">ค่าทางด่วน:</span>
-            <span class="detail-value">฿${expressway.toLocaleString()}</span>
-          </div>
-          <hr style="margin: 15px 0;">
-          <div class="total-price">รวมทั้งสิ้น: ฿${total.toLocaleString()}</div>
+          <div class="total-price">รวมทั้งสิ้น: ฿${price.toLocaleString()}</div>
           <div class="detail-row">
             <span class="detail-label">วิธีชำระเงิน:</span>
-            <span class="detail-value">${paymentMethod}</span>
+            <span class="detail-value">${getPaymentMethodDisplayName(paymentMethod)}</span>
           </div>
           <div class="detail-row">
-            <span class="detail-label">รหัสธุรกรรม:</span>
-            <span class="detail-value">${transactionId}</span>
+            <span class="detail-label">สถานะ:</span>
+            <span class="detail-value">ชำระเงินเรียบร้อยแล้ว</span>
           </div>
         </div>
 

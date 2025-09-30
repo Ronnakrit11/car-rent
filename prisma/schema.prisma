@@ -89,27 +89,37 @@ model Car {
 
 model Booking {
   id            String        @id @default(cuid())
-  bookingNumber String        @unique
-  status        BookingStatus @default(PENDING)
+  bookingId     String        @unique // Our custom booking ID like BK1234567890
+  status        BookingStatus @default(CONFIRMED)
   
   // Customer information
   userId        String?
   user          User?         @relation(fields: [userId], references: [id])
   customerName  String
+  customerSurname String
   customerEmail String
-  customerPhone String?
+  customerPhone String
   
-  // Route and vehicle selection
-  routeId       String
-  route         Route         @relation(fields: [routeId], references: [id])
-  vehicleId     String
-  vehicle       Vehicle       @relation(fields: [vehicleId], references: [id])
+  // Route information (simplified)
+  origin        String        // suvarnabhumi, donmueang
+  destination   String        // pattaya, banphe-huahin, etc.
+  
+  // Route and vehicle selection (optional for backward compatibility)
+  routeId       String?
+  route         Route?        @relation(fields: [routeId], references: [id])
+  vehicleId     String?
+  vehicle       Vehicle?      @relation(fields: [vehicleId], references: [id])
   carId         String?
   car           Car?          @relation(fields: [carId], references: [id])
   
   // Trip details
-  pickupDate    DateTime
-  pickupTime    String
+  date          String        // Date as string for simplicity
+  time          String        // Time as string
+  carType       String        // sedan, innova, fortuner, van
+  
+  // Legacy fields (optional)
+  pickupDate    DateTime?
+  pickupTime    String?
   returnDate    DateTime?
   returnTime    String?
   flightNumber  String?
@@ -121,15 +131,18 @@ model Booking {
   pickupNotes     String?
   dropoffNotes    String?
   
-  // Pricing
-  basePrice       Int
+  // Pricing (simplified)
+  price         Int           // Total price
+  
+  // Legacy pricing fields (optional)
+  basePrice       Int?
   vehicleUpgrade  Int           @default(0)
   expresswayFee   Int           @default(0)
-  totalPrice      Int
+  totalPrice      Int?
   
   // Payment
-  paymentMethod   PaymentMethod?
-  paymentStatus   PaymentStatus @default(PENDING)
+  paymentMethod   String        // promptpay, card
+  paymentStatus   PaymentStatus @default(PAID)
   paidAt          DateTime?
   
   // Special requests
@@ -153,6 +166,7 @@ enum BookingStatus {
 enum PaymentMethod {
   PROMPTPAY
   CREDIT_CARD
+  CARD
   CASH
 }
 

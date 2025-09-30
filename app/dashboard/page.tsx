@@ -355,6 +355,41 @@ export default function DashboardPage() {
     }).format(amount)
   }
 
+  const getOriginDisplayName = (origin: string) => {
+    switch (origin) {
+      case 'suvarnabhumi': return 'สุวรรณภูมิ'
+      case 'donmueang': return 'ดอนเมือง'
+      default: return origin
+    }
+  }
+
+  const getDestinationDisplayName = (destination: string) => {
+    switch (destination) {
+      case 'pattaya': return 'พัทยา'
+      case 'banphe-huahin': return 'ท่าเรือบ้านเพ หัวหิน'
+      case 'pattaya-jaengwattana-bangkhen-charoennakorn': return 'พัทยา แจ้งวัฒนะ บางเขน เจริญนคร'
+      default: return destination
+    }
+  }
+
+  const getCarTypeDisplayName = (carType: string) => {
+    switch (carType) {
+      case 'sedan': return 'SEDAN'
+      case 'innova': return 'INNOVA'
+      case 'fortuner': return 'FORTUNER'
+      case 'van': return 'VAN'
+      default: return carType.toUpperCase()
+    }
+  }
+
+  const getPaymentMethodDisplayName = (method: string) => {
+    switch (method) {
+      case 'promptpay': return 'พร้อมเพย์'
+      case 'card': return 'บัตรเครดิต/เดบิต'
+      default: return method
+    }
+  }
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('th-TH', {
       year: 'numeric',
@@ -378,9 +413,9 @@ export default function DashboardPage() {
 
   // Calculate statistics
   const totalBookings = bookings.length
-  const totalRevenue = bookings.reduce((sum, booking) => sum + booking.totalPrice, 0)
-  const confirmedBookings = bookings.filter(b => b.status === 'CONFIRMED').length
-  const pendingBookings = bookings.filter(b => b.status === 'PENDING').length
+  const totalRevenue = bookings.reduce((sum, booking: any) => sum + (booking.price || 0), 0)
+  const confirmedBookings = bookings.filter((b: any) => b.status === 'confirmed').length
+  const pendingBookings = bookings.filter((b: any) => b.status === 'pending').length
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -548,56 +583,51 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {bookings.map((booking) => (
-                  <div key={booking.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                {bookings.map((booking: any) => (
+                  <div key={booking.bookingId} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
                     <div className="flex justify-between items-start mb-3">
                       <div>
-                        <h3 className="font-semibold text-lg">{booking.bookingNumber}</h3>
+                        <h3 className="font-semibold text-lg">{booking.bookingId}</h3>
                         <p className="text-sm text-muted-foreground">
                           {formatDate(booking.createdAt)}
                         </p>
                       </div>
                       <div className="flex gap-2">
-                        <Badge variant={booking.status === 'CONFIRMED' ? 'default' : 'secondary'}>
-                          {booking.status}
+                        <Badge variant={booking.status === 'confirmed' ? 'default' : 'secondary'}>
+                          {booking.status === 'confirmed' ? 'ยืนยันแล้ว' : booking.status}
                         </Badge>
-                        <Badge variant={booking.paymentStatus === 'PAID' ? 'default' : 'destructive'}>
-                          {booking.paymentStatus}
+                        <Badge variant="default">
+                          ชำระแล้ว
                         </Badge>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                       <div>
-                        <p className="font-medium">Customer</p>
-                        <p>{booking.customerName}</p>
+                        <p className="font-medium">ลูกค้า</p>
+                        <p>{booking.customerName} {booking.customerSurname}</p>
                         <p className="text-muted-foreground">{booking.customerEmail}</p>
-                        {booking.customerPhone && (
-                          <p className="text-muted-foreground">{booking.customerPhone}</p>
-                        )}
+                        <p className="text-muted-foreground">{booking.customerPhone}</p>
                       </div>
 
                       <div>
-                        <p className="font-medium">Trip Details</p>
-                        <p>{booking.route.name}</p>
+                        <p className="font-medium">รายละเอียดการเดินทาง</p>
+                        <p>{getOriginDisplayName(booking.origin)} → {getDestinationDisplayName(booking.destination)}</p>
                         <p className="text-muted-foreground">
-                          {booking.vehicle.type} {booking.car ? `- ${booking.car.name}` : ''}
+                          {getCarTypeDisplayName(booking.carType)}
                         </p>
                         <p className="text-muted-foreground">
-                          {new Date(booking.pickupDate).toLocaleDateString('th-TH')} at {booking.pickupTime}
+                          {booking.date} เวลา {booking.time}
                         </p>
                         <p className="text-muted-foreground">
-                          {booking.passengers} passenger{booking.passengers > 1 ? 's' : ''}
+                          ชำระด้วย: {getPaymentMethodDisplayName(booking.paymentMethod)}
                         </p>
-                        {booking.flightNumber && (
-                          <p className="text-muted-foreground">Flight: {booking.flightNumber}</p>
-                        )}
                       </div>
 
                       <div>
-                        <p className="font-medium">Payment</p>
+                        <p className="font-medium">ราคา</p>
                         <p className="text-lg font-bold text-green-600">
-                          {formatCurrency(booking.totalPrice)}
+                          {formatCurrency(booking.price)}
                         </p>
                       </div>
                     </div>

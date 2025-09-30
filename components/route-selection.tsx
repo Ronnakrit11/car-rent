@@ -1034,13 +1034,25 @@ export function RouteSelection() {
                 disabled={!selectedCarType || !customerInfo.name || !customerInfo.surname || !customerInfo.tel || !customerInfo.email}
                 onClick={() => {
                   setShowPriceModal(false)
-                  // Handle continue with selected car type and customer info
-                  console.log('Booking details:', {
+                  
+                  // Get the selected car price
+                  const selectedPrice = dynamicPrices[selectedCarType as keyof typeof dynamicPrices] || 0
+                  
+                  // Navigate to payment page with booking data
+                  const paymentParams = new URLSearchParams({
+                    origin: selectedOrigin,
+                    destination: selectedDestination,
+                    date: selectedDate ? selectedDate.toLocaleDateString('th-TH') : '',
+                    time: selectedTime,
                     carType: selectedCarType,
-                    customer: customerInfo,
-                    route: { origin: selectedOrigin, destination: selectedDestination },
-                    datetime: { date: selectedDate, time: selectedTime }
+                    price: selectedPrice.toString(),
+                    customerName: customerInfo.name,
+                    customerSurname: customerInfo.surname,
+                    customerPhone: customerInfo.tel,
+                    customerEmail: customerInfo.email
                   })
+                  
+                  window.location.href = `/payment?${paymentParams.toString()}`
                 }}
               >
                 ดำเนินการต่อ
