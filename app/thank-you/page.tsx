@@ -90,6 +90,16 @@ export default function ThankYouPage() {
     }
   }
 
+  const getCarImage = (carType: string) => {
+    switch (carType) {
+      case 'sedan': return '/rcamry.png'
+      case 'innova': return '/innova.png'
+      case 'fortuner': return '/fortune.png'
+      case 'van': return '/van.png'
+      default: return '/rcamry.png'
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -170,6 +180,15 @@ export default function ThankYouPage() {
                   <p className="text-gray-600">{getCarTypeDisplayName(bookingData.carType)}</p>
                 </div>
               </div>
+            </div>
+
+            {/* Car Image */}
+            <div className="rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 p-6 flex items-center justify-center">
+              <img 
+                src={getCarImage(bookingData.carType)} 
+                alt={getCarTypeDisplayName(bookingData.carType)}
+                className="w-56 h-auto object-contain"
+              />
             </div>
 
             <Separator />

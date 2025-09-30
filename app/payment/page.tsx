@@ -28,6 +28,7 @@ export default function PaymentPage() {
   const [paymentMethod, setPaymentMethod] = useState('')
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [isProcessing, setIsProcessing] = useState(false)
 
   useEffect(() => {
     // Get booking data from URL parameters
@@ -102,6 +103,8 @@ export default function PaymentPage() {
       return
     }
 
+    setIsProcessing(true)
+
     try {
       // Create booking in database
       const response = await fetch('/api/bookings', {
@@ -134,6 +137,8 @@ export default function PaymentPage() {
     } catch (error) {
       console.error('Error processing payment:', error)
       alert('เกิดข้อผิดพลาดในการประมวลผลการชำระเงิน กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setIsProcessing(false)
     }
   }
 
@@ -333,10 +338,17 @@ export default function PaymentPage() {
               {/* Payment Button */}
               <Button
                 onClick={handlePayment}
-                disabled={!paymentMethod}
+                disabled={!paymentMethod || isProcessing}
                 className="w-full py-6 text-lg font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-300 disabled:to-gray-400 shadow-lg hover:shadow-xl transition-all"
               >
-                ชำระเงิน {bookingData.price.toLocaleString()} BTH
+                {isProcessing ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>กำลังดำเนินการ...</span>
+                  </div>
+                ) : (
+                  `ชำระเงิน ${bookingData.price.toLocaleString()} BTH`
+                )}
               </Button>
 
               <p className="text-xs text-gray-500 text-center leading-relaxed">
