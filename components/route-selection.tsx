@@ -989,24 +989,24 @@ export function RouteSelection() {
 
             {/* Customer Contact Section */}
             <div className="border-t pt-4 sm:pt-6 mt-4 sm:mt-6">
-              <h3 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-center">CUSTOMER CONTACT</h3>
+              <h3 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-center">{t('customer.contact').toUpperCase()}</h3>
               <div className="space-y-3 sm:space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <Label htmlFor="customer-name" className="text-xs sm:text-sm font-medium">Name</Label>
+                    <Label htmlFor="customer-name" className="text-xs sm:text-sm font-medium">{t('customer.firstname')}</Label>
                     <Input
                       id="customer-name"
-                      placeholder="ชื่อ"
+                      placeholder={t('customer.name.placeholder')}
                       value={customerInfo.name}
                       onChange={(e) => setCustomerInfo({...customerInfo, name: e.target.value})}
                       className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="customer-surname" className="text-xs sm:text-sm font-medium">Surname</Label>
+                    <Label htmlFor="customer-surname" className="text-xs sm:text-sm font-medium">{t('customer.lastname')}</Label>
                     <Input
                       id="customer-surname"
-                      placeholder="นามสกุล"
+                      placeholder={t('customer.surname.placeholder')}
                       value={customerInfo.surname}
                       onChange={(e) => setCustomerInfo({...customerInfo, surname: e.target.value})}
                       className="mt-1"
@@ -1015,10 +1015,10 @@ export function RouteSelection() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="customer-tel" className="text-xs sm:text-sm font-medium">Tel</Label>
+                  <Label htmlFor="customer-tel" className="text-xs sm:text-sm font-medium">{t('customer.phone')}</Label>
                   <Input
                     id="customer-tel"
-                    placeholder="เบอร์โทรศัพท์"
+                    placeholder={t('customer.phone.placeholder')}
                     value={customerInfo.tel}
                     onChange={(e) => setCustomerInfo({...customerInfo, tel: e.target.value})}
                     className="mt-1"
@@ -1026,11 +1026,11 @@ export function RouteSelection() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="customer-email" className="text-xs sm:text-sm font-medium">Email</Label>
+                  <Label htmlFor="customer-email" className="text-xs sm:text-sm font-medium">{t('customer.email')}</Label>
                   <Input
                     id="customer-email"
                     type="email"
-                    placeholder="อีเมล"
+                    placeholder={t('customer.email.placeholder')}
                     value={customerInfo.email}
                     onChange={(e) => setCustomerInfo({...customerInfo, email: e.target.value})}
                     className="mt-1"
