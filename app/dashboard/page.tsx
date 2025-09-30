@@ -365,7 +365,6 @@ export default function DashboardPage() {
 
   const menuItems = [
     { name: 'เส้นทาง', icon: Route },
-    { name: 'รถ', icon: Car },
     { name: 'การจอง', icon: Calendar }
   ]
 
