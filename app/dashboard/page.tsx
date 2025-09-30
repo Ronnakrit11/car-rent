@@ -523,7 +523,7 @@ export default function DashboardPage() {
   const pendingBookings = filteredBookings.filter((b: any) => b.status === 'pending').length
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex">
       {/* Sidebar */}
       <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0`}>
         <div className="flex items-center justify-between h-16 px-6 border-b">
@@ -587,21 +587,21 @@ export default function DashboardPage() {
       {/* Main Content */}
       <div className="flex-1 lg:ml-0">
         {/* Header */}
-        <div className="bg-white shadow-sm border-b">
-          <div className="px-4 py-4">
+        <div className="bg-white shadow-lg border-b border-gray-200">
+          <div className="px-6 py-6">
             <div className="flex justify-between items-center">
               <div className="flex items-center">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setSidebarOpen(true)}
-                  className="lg:hidden mr-4"
+                  className="lg:hidden mr-4 hover:bg-gray-100"
                 >
                   <Menu className="h-4 w-4" />
                 </Button>
                 <div>
-                  <h1 className="text-2xl font-bold text-gray-900">{activeTab}</h1>
-                  <p className="text-gray-600">Car Rental Management System</p>
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">{activeTab}</h1>
+                  <p className="text-gray-500 mt-1">Car Rental Management System</p>
                 </div>
               </div>
             </div>
@@ -609,68 +609,50 @@ export default function DashboardPage() {
         </div>
 
         {/* Content Area */}
-        <div className="p-6">
+        <div className="p-8">
           {activeTab === 'การจอง' && (
             <div>
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Bookings</CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+          <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+              <CardTitle className="text-base font-semibold text-gray-700">Total Bookings</CardTitle>
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <Calendar className="h-5 w-5 text-blue-600" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{totalBookings}</div>
-              <p className="text-xs text-muted-foreground">All time bookings</p>
+              <div className="text-3xl font-bold text-gray-900 mb-1">{totalBookings}</div>
+              <p className="text-sm text-gray-600">All time bookings</p>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
+          <Card className="border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+              <CardTitle className="text-base font-semibold text-gray-700">Total Revenue</CardTitle>
+              <div className="p-2 bg-green-100 rounded-lg">
+                <DollarSign className="h-5 w-5 text-green-600" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{formatCurrency(totalRevenue)}</div>
-              <p className="text-xs text-muted-foreground">Total earnings</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Confirmed</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{confirmedBookings}</div>
-              <p className="text-xs text-muted-foreground">Confirmed bookings</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pending</CardTitle>
-              <Car className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-orange-600">{pendingBookings}</div>
-              <p className="text-xs text-muted-foreground">Pending bookings</p>
+              <div className="text-3xl font-bold text-gray-900 mb-1">{formatCurrency(totalRevenue)}</div>
+              <p className="text-sm text-gray-600">Total earnings</p>
             </CardContent>
           </Card>
         </div>
 
         {/* Search and Filter */}
-        <Card>
+        <Card className="border-0 shadow-lg mb-6">
           <CardContent className="pt-6">
             <div className="flex flex-col sm:flex-row gap-4">
               {/* Search Input */}
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   placeholder="ค้นหาด้วย ชื่อ, นามสกุล, อีเมล หรือ Booking ID..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
                 />
               </div>
               
@@ -680,8 +662,8 @@ export default function DashboardPage() {
                   <Button
                     variant="outline"
                     className={cn(
-                      "w-full sm:w-[240px] justify-start text-left font-normal",
-                      !dateFilter && "text-muted-foreground"
+                      "w-full sm:w-[240px] justify-start text-left font-normal border-gray-200 hover:bg-gray-50",
+                      !dateFilter && "text-gray-500"
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
@@ -706,7 +688,7 @@ export default function DashboardPage() {
                     setSearchQuery('')
                     setDateFilter(undefined)
                   }}
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto hover:bg-red-50 hover:text-red-600"
                 >
                   <X className="h-4 w-4 mr-2" />
                   ล้างตัวกรอง
@@ -715,24 +697,29 @@ export default function DashboardPage() {
             </div>
             
             {/* Results count */}
-            <div className="mt-4 text-sm text-muted-foreground">
-              แสดง {filteredBookings.length} จาก {bookings.length} การจอง
+            <div className="mt-4 text-sm text-gray-500 bg-gray-50 px-3 py-2 rounded-lg">
+              แสดง <span className="font-semibold text-gray-700">{filteredBookings.length}</span> จาก <span className="font-semibold text-gray-700">{bookings.length}</span> การจอง
             </div>
           </CardContent>
         </Card>
 
         {/* Bookings Table */}
-        <Card>
-          <CardHeader>
+        <Card className="border-0 shadow-lg">
+          <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-t-lg">
             <div className="flex justify-between items-center">
-              <CardTitle>รายการจอง</CardTitle>
-              <Button onClick={fetchBookings} variant="outline" size="sm" className="flex items-center gap-2">
+              <CardTitle className="text-xl font-semibold text-gray-800">รายการจอง</CardTitle>
+              <Button 
+                onClick={fetchBookings} 
+                variant="outline" 
+                size="sm" 
+                className="flex items-center gap-2 border-gray-300 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600"
+              >
                 <RefreshCw className="h-4 w-4" />
                 รีเฟรช
               </Button>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {loading ? (
               <div className="text-center py-8">
                 <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
@@ -744,56 +731,57 @@ export default function DashboardPage() {
                 <Button onClick={fetchBookings} className="mt-4">Try Again</Button>
               </div>
             ) : filteredBookings.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <Car className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>{bookings.length === 0 ? 'ไม่พบการจอง' : 'ไม่พบผลลัพธ์ที่ตรงกับการค้นหา'}</p>
+              <div className="text-center py-12 text-gray-500">
+                <Car className="h-16 w-16 mx-auto mb-4 opacity-30" />
+                <p className="text-lg font-medium">{bookings.length === 0 ? 'ไม่พบการจอง' : 'ไม่พบผลลัพธ์ที่ตรงกับการค้นหา'}</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="p-6 space-y-4">
                 {filteredBookings.map((booking: any) => (
-                  <div key={booking.bookingId} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
-                    <div className="flex justify-between items-start mb-3">
+                  <div key={booking.bookingId} className="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-md transition-all duration-200 hover:border-blue-200">
+                    <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h3 className="font-semibold text-lg">{booking.bookingId}</h3>
-                        <p className="text-sm text-muted-foreground">
+                        <h3 className="font-bold text-xl text-gray-800">{booking.bookingId}</h3>
+                        <p className="text-sm text-gray-500 mt-1">
                           {formatDate(booking.createdAt)}
                         </p>
                       </div>
                       <div className="flex gap-2">
-                        <Badge variant={booking.status === 'confirmed' ? 'default' : 'secondary'}>
-                          {booking.status === 'confirmed' ? 'ยืนยันแล้ว' : booking.status}
-                        </Badge>
-                        <Badge variant="default">
+                        <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
                           ชำระแล้ว
                         </Badge>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <p className="font-medium">ลูกค้า</p>
-                        <p>{booking.customerName} {booking.customerSurname}</p>
-                        <p className="text-muted-foreground">{booking.customerEmail}</p>
-                        <p className="text-muted-foreground">{booking.customerPhone}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                      <div className="space-y-2">
+                        <p className="font-semibold text-gray-700 text-base">ลูกค้า</p>
+                        <div className="space-y-1">
+                          <p className="font-medium text-gray-900">{booking.customerName} {booking.customerSurname}</p>
+                          <p className="text-gray-600">{booking.customerEmail}</p>
+                          <p className="text-gray-600">{booking.customerPhone}</p>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="font-medium">รายละเอียดการเดินทาง</p>
-                        <p>{getOriginDisplayName(booking.origin)} → {getDestinationDisplayName(booking.destination)}</p>
-                        <p className="text-muted-foreground">
-                          {getCarTypeDisplayName(booking.carType)}
-                        </p>
-                        <p className="text-muted-foreground">
-                          {booking.date} เวลา {booking.time}
-                        </p>
-                        <p className="text-muted-foreground">
-                          ชำระด้วย: {getPaymentMethodDisplayName(booking.paymentMethod)}
-                        </p>
+                      <div className="space-y-2">
+                        <p className="font-semibold text-gray-700 text-base">รายละเอียดการเดินทาง</p>
+                        <div className="space-y-1">
+                          <p className="font-medium text-gray-900">{getOriginDisplayName(booking.origin)} → {getDestinationDisplayName(booking.destination)}</p>
+                          <p className="text-gray-600">
+                            รถ: {getCarTypeDisplayName(booking.carType)}
+                          </p>
+                          <p className="text-gray-600">
+                            {booking.date} เวลา {booking.time}
+                          </p>
+                          <p className="text-gray-600">
+                            ชำระด้วย: {getPaymentMethodDisplayName(booking.paymentMethod)}
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="font-medium">ราคา</p>
-                        <p className="text-lg font-bold text-green-600">
+                      <div className="space-y-2">
+                        <p className="font-semibold text-gray-700 text-base">ราคา</p>
+                        <p className="text-2xl font-bold text-green-600">
                           {formatCurrency(booking.price)}
                         </p>
                       </div>
