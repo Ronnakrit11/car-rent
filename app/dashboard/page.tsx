@@ -793,6 +793,11 @@ export default function DashboardPage() {
                         <p className="font-semibold text-gray-700 text-base">รายละเอียดการเดินทาง</p>
                         <div className="space-y-1">
                           <p className="font-medium text-gray-900">{getOriginDisplayName(booking.origin)} → {getDestinationDisplayName(booking.destination)}</p>
+                          {booking.originPlace && (
+                            <p className="text-gray-600 text-sm">
+                              📍 {booking.originPlace}
+                            </p>
+                          )}
                           <p className="text-gray-600">
                             รถ: {getCarTypeDisplayName(booking.carType)}
                           </p>

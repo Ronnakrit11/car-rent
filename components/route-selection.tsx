@@ -2,6 +2,14 @@
 
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+
+// Google Maps types
+declare global {
+  interface Window {
+    google: any
+  }
+  const google: any
+}
 import { Badge } from "@/components/ui/badge"
 import { Plane, MapPin, Users, Luggage, Star, Check, Building2 } from "lucide-react"
 import {
@@ -171,6 +179,8 @@ export function RouteSelection() {
   const [selectedCarType, setSelectedCarType] = React.useState("")
   const [originType, setOriginType] = React.useState("airport")
   const [destType, setDestType] = React.useState("airport")
+  const [originPlace, setOriginPlace] = React.useState("")
+  const originPlaceInputRef = React.useRef<HTMLInputElement>(null)
 
   // Helper functions to get display names with translation
   const getOriginDisplayName = (origin: string) => {
@@ -226,6 +236,103 @@ export function RouteSelection() {
     }
 
     fetchData()
+  }, [])
+
+  // Initialize Google Places Autocomplete
+  React.useEffect(() => {
+    if (!originPlaceInputRef.current) {
+      console.log('⏳ รอ input element...')
+      return
+    }
+
+    let autocomplete: any = null
+
+    const initAutocomplete = () => {
+      try {
+        // ตรวจสอบว่า Google Maps API โหลดแล้วหรือยัง
+        if (typeof google === 'undefined') {
+          console.error('❌ google object ไม่พบ')
+          return
+        }
+        
+        if (!google.maps) {
+          console.error('❌ google.maps ไม่พบ')
+          return
+        }
+        
+        if (!google.maps.places) {
+          console.error('❌ google.maps.places ไม่พบ')
+          return
+        }
+        
+        if (!google.maps.places.Autocomplete) {
+          console.error('❌ google.maps.places.Autocomplete ไม่พบ')
+          return
+        }
+
+        console.log('🚀 เริ่มสร้าง Google Places Autocomplete...')
+        console.log('📍 Input element:', originPlaceInputRef.current)
+        
+        // สร้าง autocomplete instance
+        autocomplete = new google.maps.places.Autocomplete(originPlaceInputRef.current!, {
+          componentRestrictions: { country: 'th' },
+          fields: ['formatted_address', 'name', 'place_id'],
+          types: ['establishment', 'geocode']
+        })
+
+        console.log('✅ สร้าง Autocomplete สำเร็จ!')
+
+        // เพิ่ม listener สำหรับเมื่อเลือกสถานที่
+        autocomplete.addListener('place_changed', () => {
+          const place = autocomplete.getPlace()
+          console.log('📍 เลือกสถานที่:', place)
+          
+          if (place.formatted_address) {
+            setOriginPlace(place.formatted_address)
+            console.log('✅ ตั้งค่าสถานที่:', place.formatted_address)
+          } else if (place.name) {
+            setOriginPlace(place.name)
+            console.log('✅ ตั้งค่าสถานที่:', place.name)
+          }
+        })
+        
+        console.log('🎉 Google Places Autocomplete พร้อมใช้งาน!')
+        console.log('💡 ลองพิมพ์ในช่องใส่สถานที่ดู')
+      } catch (error) {
+        console.error('❌ เกิดข้อผิดพลาดในการสร้าง autocomplete:', error)
+        console.error('Error details:', error)
+      }
+    }
+
+    // ฟังเหตุการณ์ว่า Google Maps พร้อมใช้งานหรือยัง
+    const handleGoogleMapsReady = () => {
+      console.log('🎯 Google Maps พร้อมแล้ว! เริ่มสร้าง autocomplete...')
+      initAutocomplete()
+    }
+
+    // ตรวจสอบว่า Google Maps โหลดแล้วหรือยัง
+    if (typeof window !== 'undefined') {
+      if ((window as any).googleMapsReady) {
+        console.log('✅ Google Maps โหลดแล้ว')
+        initAutocomplete()
+      } else {
+        console.log('⏳ รอ Google Maps โหลด...')
+        window.addEventListener('googleMapsReady', handleGoogleMapsReady)
+      }
+    }
+
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('googleMapsReady', handleGoogleMapsReady)
+      }
+      if (autocomplete && typeof google !== 'undefined') {
+        try {
+          google.maps.event.clearInstanceListeners(autocomplete)
+        } catch (e) {
+          console.log('Cleanup error (ปลอดภัย):', e)
+        }
+      }
+    }
   }, [])
 
   // Fetch dynamic prices when route changes
@@ -340,6 +447,17 @@ export function RouteSelection() {
                       <span className="text-sm">{t('routes.location.other')}</span>
                     </ToggleGroupItem>
                   </ToggleGroup>
+                </div>
+                
+                {/* Place Name Input with Google Autocomplete */}
+                <div className="mt-3">
+                  <Input
+                    ref={originPlaceInputRef}
+                    placeholder="ระบุชื่อสถานที่ (เช่น โรงแรม ที่อยู่)"
+                    value={originPlace}
+                    onChange={(e) => setOriginPlace(e.target.value)}
+                    className="w-full"
+                  />
                 </div>
               </div>
 
@@ -1229,6 +1347,7 @@ export function RouteSelection() {
                   const paymentParams = new URLSearchParams({
                     origin: selectedOrigin,
                     destination: selectedDestination,
+                    originPlace: originPlace,
                     date: selectedDate ? selectedDate.toLocaleDateString('th-TH') : '',
                     time: selectedTime,
                     carType: selectedCarType,

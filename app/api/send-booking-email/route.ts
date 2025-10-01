@@ -50,6 +50,7 @@ function generateBookingEmailHTML(bookingData: any) {
     customerSurname,
     origin,
     destination,
+    originPlace,
     carType,
     date,
     time,
@@ -212,6 +213,12 @@ function generateBookingEmailHTML(bookingData: any) {
             <span class="detail-label">เส้นทาง:</span>
             <span class="detail-value">${getOriginDisplayName(origin)} → ${getDestinationDisplayName(destination)}</span>
           </div>
+          ${originPlace ? `
+          <div class="detail-row">
+            <span class="detail-label">📍 สถานที่รับ:</span>
+            <span class="detail-value">${originPlace}</span>
+          </div>
+          ` : ''}
           <div class="detail-row">
             <span class="detail-label">วันที่เดินทาง:</span>
             <span class="detail-value">${date}</span>

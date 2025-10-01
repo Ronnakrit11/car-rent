@@ -13,6 +13,7 @@ import { useLanguage } from '@/contexts/language-context'
 interface BookingData {
   origin: string
   destination: string
+  originPlace: string
   date: string
   time: string
   carType: string
@@ -79,6 +80,7 @@ export default function PaymentPage() {
     // Get booking data from URL parameters
     const origin = searchParams.get('origin') || ''
     const destination = searchParams.get('destination') || ''
+    const originPlace = searchParams.get('originPlace') || ''
     const date = searchParams.get('date') || ''
     const time = searchParams.get('time') || ''
     const carType = searchParams.get('carType') || ''
@@ -92,6 +94,7 @@ export default function PaymentPage() {
       setBookingData({
         origin,
         destination,
+        originPlace,
         date,
         time,
         carType,
@@ -134,6 +137,7 @@ export default function PaymentPage() {
         body: JSON.stringify({
           origin: bookingData.origin,
           destination: bookingData.destination,
+          originPlace: bookingData.originPlace,
           date: bookingData.date,
           time: bookingData.time,
           carType: bookingData.carType,
@@ -211,6 +215,11 @@ export default function PaymentPage() {
                     <p className="font-semibold text-gray-900">
                       {getOriginDisplayName(bookingData.origin)} → {getDestinationDisplayName(bookingData.destination)}
                     </p>
+                    {bookingData.originPlace && (
+                      <p className="text-sm text-gray-600 mt-1">
+                        📍 {bookingData.originPlace}
+                      </p>
+                    )}
                   </div>
                 </div>
 

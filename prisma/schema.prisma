@@ -103,6 +103,8 @@ model Booking {
   // Route information (simplified)
   origin        String        // suvarnabhumi, donmueang
   destination   String        // pattaya, banphe-huahin, etc.
+  originPlace   String?       // Specific place name from Google Places API
+  destinationPlace String?    // Specific place name from Google Places API (optional)
   
   // Route and vehicle selection (optional for backward compatibility)
   routeId       String?

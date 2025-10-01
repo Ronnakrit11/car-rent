@@ -158,4 +158,48 @@
     line-height: 1.9;
     margin-bottom: 0.75em;
   }
+  
+  /* Google Places Autocomplete styles */
+  .pac-container {
+    z-index: 9999 !important;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e5e7eb;
+    margin-top: 4px;
+    font-family: var(--font-noto-thai), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  }
+  
+  .pac-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    line-height: 1.6;
+    border-top: 1px solid #f3f4f6;
+  }
+  
+  .pac-item:first-child {
+    border-top: none;
+  }
+  
+  .pac-item:hover {
+    background-color: #f9fafb;
+  }
+  
+  .pac-item-selected {
+    background-color: #eff6ff;
+  }
+  
+  .pac-icon {
+    margin-right: 8px;
+  }
+  
+  .pac-item-query {
+    font-size: 14px;
+    color: #111827;
+    font-weight: 500;
+  }
+  
+  .pac-matched {
+    font-weight: 600;
+    color: #2563eb;
+  }
 }

@@ -12,6 +12,7 @@ interface BookingData {
   bookingId: string
   origin: string
   destination: string
+  originPlace?: string
   date: string
   time: string
   carType: string
@@ -158,6 +159,11 @@ export default function ThankYouPage() {
                   <p className="text-sm text-gray-600 break-words">
                     {getOriginDisplayName(bookingData.origin)} → {getDestinationDisplayName(bookingData.destination)}
                   </p>
+                  {bookingData.originPlace && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      📍 {bookingData.originPlace}
+                    </p>
+                  )}
                 </div>
               </div>
 
