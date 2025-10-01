@@ -24,7 +24,7 @@ export default function HomePage() {
                 <h1 className="text-4xl md:text-6xl font-extrabold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent mb-3">
                   {t('hero.title')}
                 </h1>
-                <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+                <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
                   {t('hero.subtitle')}
                 </p>
               </div>
