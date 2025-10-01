@@ -347,7 +347,7 @@ export function RouteSelection() {
                 {/* Place Name Input */}
                 <div className="mt-3">
                   <Input
-                    placeholder="ระบุชื่อสถานที่ (เช่น โรงแรม ที่อยู่)"
+                    placeholder={t('location.search.placeholder')}
                     value={originPlace}
                     onChange={(e) => setOriginPlace(e.target.value)}
                     className="w-full"
