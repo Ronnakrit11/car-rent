@@ -73,7 +73,7 @@ export function Footer() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">{t('footer.line')}</p>
-                  <p className="font-semibold text-foreground"></p>
+                  <p className="font-semibold text-foreground">@goodtriptaxi</p>
                 </div>
               </a>
             </div>
