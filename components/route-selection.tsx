@@ -350,7 +350,7 @@ export function RouteSelection() {
                     placeholder={t('location.search.placeholder')}
                     value={originPlace}
                     onChange={(e) => setOriginPlace(e.target.value)}
-                    className="w-full"
+                    className="w-full text-sm h-10"
                   />
                 </div>
               </div>
