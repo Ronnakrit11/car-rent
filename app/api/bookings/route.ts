@@ -83,6 +83,7 @@ export async function POST(request: NextRequest) {
           customerPhone: booking.customerPhone,
           origin: booking.origin,
           destination: booking.destination,
+          originPlace: booking.originPlace,
           date: booking.date,
           time: booking.time,
           carType: booking.carType,

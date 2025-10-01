@@ -19,6 +19,7 @@ export async function POST(request: NextRequest) {
 
 🛣️ *เส้นทาง:*
 • จาก: ${getOriginDisplayName(bookingData.origin)}
+${bookingData.originPlace ? `• 📍 สถานที่รับ: ${bookingData.originPlace}` : ''}
 • ไป: ${getDestinationDisplayName(bookingData.destination)}
 
 📅 *วันที่และเวลา:*
