@@ -462,7 +462,7 @@ export function ThankYouSection({
                     
                     <Button className="w-full" variant="outline">
                       <Phone className="h-4 w-4 mr-2" />
-                      โทรติดต่อ 02-123-4567
+                      โทรติดต่อ 096-254-6241
                     </Button>
                   </div>
                 </CardContent>

@@ -269,10 +269,67 @@ export default function ThankYouPage() {
           </Button>
         </div>
 
-        {/* Additional Information */}
-        <div className="mt-8 text-center text-sm text-gray-500">
-          <p>{t('thankyou.contact')} 02-123-4567</p>
-          <p className="mt-1">or email us at support@carrental.com</p>
+        {/* Contact Section - Modern Design */}
+        <div className="mt-8 space-y-4">
+          {/* Contact Header */}
+          <div className="text-center">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">ติดต่อเรา</h3>
+          </div>
+
+          {/* Contact Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+            {/* Phone Card */}
+            <a 
+              href="tel:0962546241"
+              className="flex items-center gap-3 p-4 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md group"
+            >
+              <div className="flex-shrink-0 w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </div>
+              <div className="flex-1 text-left">
+                <p className="text-xs text-gray-600 font-medium">โทรหาเรา</p>
+                <p className="text-base font-bold text-blue-600 group-hover:text-blue-700">096-254-6241</p>
+              </div>
+            </a>
+
+            {/* Email Card */}
+            <a 
+              href="mailto:goodtriptaxiservice@gmail.com"
+              className="flex items-center gap-3 p-4 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md group"
+            >
+              <div className="flex-shrink-0 w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div className="flex-1 text-left">
+                <p className="text-xs text-gray-600 font-medium">อีเมล</p>
+                <p className="text-sm font-bold text-purple-600 group-hover:text-purple-700 truncate">goodtriptaxiservice@gmail.com</p>
+              </div>
+            </a>
+          </div>
+
+          {/* LINE Contact Button */}
+          <div className="text-center pt-2">
+            <a 
+              href="https://lin.ee/mxZQWz4" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#06C755] hover:bg-[#05b34b] text-white rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 group"
+            >
+              <img 
+                src="/linelogo.png" 
+                alt="LINE" 
+                className="w-7 h-7 group-hover:scale-110 transition-transform"
+              />
+              <span className="text-lg font-semibold">ติดต่อผ่าน LINE</span>
+              <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
     </div>

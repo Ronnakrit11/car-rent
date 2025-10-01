@@ -265,8 +265,8 @@ function generateBookingEmailHTML(bookingData: any) {
 
         <div class="contact-info">
           <h4 style="margin-top: 0;">📞 ติดต่อเรา</h4>
-          <p style="margin: 5px 0;"><strong>โทรศัพท์:</strong> 02-123-4567</p>
-          <p style="margin: 5px 0;"><strong>อีเมล:</strong> support@carrental.com</p>
+          <p style="margin: 5px 0;"><strong>โทรศัพท์:</strong> 096-254-6241</p>
+          <p style="margin: 5px 0;"><strong>อีเมล:</strong> goodtriptaxiservice@gmail.com</p>
           <p style="margin: 5px 0;"><strong>เวลาทำการ:</strong> 24 ชั่วโมง ทุกวัน</p>
         </div>
 
@@ -355,7 +355,7 @@ export async function POST(request: NextRequest) {
         วิธีชำระเงิน: ${getPaymentMethodDisplayName(bookingData.paymentMethod)}
         
         ขอบคุณสำหรับการจองกับเรา!
-        ติดต่อ: 02-123-4567
+        ติดต่อ: 096-254-6241
       `
     }
 
