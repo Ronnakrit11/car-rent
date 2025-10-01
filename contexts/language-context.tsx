@@ -191,6 +191,9 @@ const translations = {
     'footer.terms': 'เงื่อนไขการใช้งาน',
     'footer.privacy': 'นโยบายความเป็นส่วนตัว',
     'footer.rights': 'สงวนลิขสิทธิ์',
+    'footer.phone': 'โทรหาเรา',
+    'footer.email': 'อีเมล',
+    'footer.line': 'ติดต่อผ่าน LINE',
   },
   en: {
     // Header
@@ -366,6 +369,9 @@ const translations = {
     'footer.terms': 'Terms of Service',
     'footer.privacy': 'Privacy Policy',
     'footer.rights': 'All Rights Reserved',
+    'footer.phone': 'Call Us',
+    'footer.email': 'Email',
+    'footer.line': 'Contact via LINE',
   },
   ko: {
     // Header
@@ -545,6 +551,9 @@ const translations = {
     'footer.terms': '이용약관',
     'footer.privacy': '개인정보처리방침',
     'footer.rights': '모든 권리 보유',
+    'footer.phone': '전화 문의',
+    'footer.email': '이메일',
+    'footer.line': 'LINE으로 문의',
   },
   zh: {
     // Header
@@ -724,6 +733,9 @@ const translations = {
     'footer.terms': '服务条款',
     'footer.privacy': '隐私政策',
     'footer.rights': '版权所有',
+    'footer.phone': '致电我们',
+    'footer.email': '电子邮件',
+    'footer.line': '通过LINE联系',
   },
   hi: {
     // Header
@@ -903,6 +915,9 @@ const translations = {
     'footer.terms': 'सेवा की शर्तें',
     'footer.privacy': 'गोपनीयता नीति',
     'footer.rights': 'सभी अधिकार सुरक्षित',
+    'footer.phone': 'हमें कॉल करें',
+    'footer.email': 'ईमेल',
+    'footer.line': 'LINE के माध्यम से संपर्क करें',
   },
 }
 
