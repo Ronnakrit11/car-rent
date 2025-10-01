@@ -29,23 +29,6 @@ export default function RootLayout({
   return (
     <html lang="th">
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${notoSansThai.variable}`}>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              // Global callback function
-              window.initGoogleMaps = function() {
-                console.log('✅ Google Maps API โหลดสำเร็จ');
-                window.googleMapsReady = true;
-                window.dispatchEvent(new Event('googleMapsReady'));
-              };
-            `
-          }}
-        />
-        <script
-          src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAFIlyTje5m9W6tu4xiKaMiZott6QXpFtU&libraries=places&language=th&callback=initGoogleMaps"
-          async
-          defer
-        />
         <LanguageProvider>
           {children}
           <Toaster />
