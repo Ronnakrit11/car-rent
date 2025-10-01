@@ -15,9 +15,9 @@ const notoSansThai = Noto_Sans_Thai({
 })
 
 export const metadata: Metadata = {
-  title: 'Car rent App',
-  description: 'Created with Expert8solution',
-  generator: 'app',
+  title: 'GoodTriptaxiService',
+  description: 'GoodTriptaxiService',
+  generator: 'GoodTriptaxiService',
 }
 
 export default function RootLayout({
