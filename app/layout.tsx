@@ -42,7 +42,7 @@ export default function RootLayout({
           }}
         />
         <script
-          src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAIAFoyLEAY8C5YWz2q00GuiN1JAi-CXt8&libraries=places&language=th&callback=initGoogleMaps"
+          src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAFIlyTje5m9W6tu4xiKaMiZott6QXpFtU&libraries=places&language=th&callback=initGoogleMaps"
           async
           defer
         />
