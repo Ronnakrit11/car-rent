@@ -34,22 +34,6 @@ export function Header() {
               <Car className="h-8 w-8 text-primary" />
               <span className="text-xl font-bold text-foreground">Goodtriptaxi</span>
             </div>
-            <nav className="hidden md:flex items-center space-x-6">
-              <a
-                href="#"
-                className="flex items-center space-x-1 text-sm font-medium text-foreground hover:text-primary transition-colors"
-              >
-                <Car className="h-4 w-4" />
-                <span>{t('nav.rent')}</span>
-              </a>
-              <a
-                href="#"
-                className="flex items-center space-x-1 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Calendar className="h-4 w-4" />
-                <span>{t('nav.manage')}</span>
-              </a>
-            </nav>
           </div>
           <div className="flex items-center space-x-4">
             <DropdownMenu>
