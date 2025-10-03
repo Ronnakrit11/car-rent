@@ -63,7 +63,7 @@ export function BottomNavbar() {
             
             {/* Main Blue Arc - More Curved */}
             <path 
-              d="M 0,42 Q 187.5,7 375,42 L 375,110 L 0,110 Z" 
+              d="M 0,40 Q 187.5,5 375,40 L 375,110 L 0,110 Z" 
               fill="url(#blueGradient)"
             />
           </svg>
