@@ -14,7 +14,7 @@ export default function HomePage() {
     <BookingProvider>
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="pb-16">
+        <main className="pt-16 pb-16">
           {/* Hero Section with Route Selection */}
           <section className="relative bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-20 pb-8">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">

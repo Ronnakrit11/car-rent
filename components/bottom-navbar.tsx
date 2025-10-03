@@ -49,9 +49,9 @@ export function BottomNavbar() {
           >
             <defs>
               <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" style={{ stopColor: '#2563eb', stopOpacity: 1 }} />
-                <stop offset="50%" style={{ stopColor: '#1d4ed8', stopOpacity: 1 }} />
-                <stop offset="100%" style={{ stopColor: '#2563eb', stopOpacity: 1 }} />
+                <stop offset="0%" style={{ stopColor: '#2B8FE5', stopOpacity: 1 }} />
+                <stop offset="50%" style={{ stopColor: '#1E7FD5', stopOpacity: 1 }} />
+                <stop offset="100%" style={{ stopColor: '#2B8FE5', stopOpacity: 1 }} />
               </linearGradient>
             </defs>
             

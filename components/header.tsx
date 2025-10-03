@@ -26,13 +26,13 @@ export function Header() {
   }
 
   return (
-    <header className="border-b border-blue-700 bg-gradient-to-r from-blue-600 via-blue-700 to-blue-600 shadow-md">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#2B8FE5] shadow-md">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center space-x-8">
             <div className="flex items-center space-x-2">
-              <Car className="h-8 w-8 text-white" />
-              <span className="text-xl font-bold text-white">Goodtriptaxi</span>
+              <Car className="h-8 w-8 text-yellow-400" />
+              <span className="text-xl font-bold text-yellow-400">Goodtriptaxi</span>
             </div>
           </div>
           <div className="flex items-center space-x-4">
