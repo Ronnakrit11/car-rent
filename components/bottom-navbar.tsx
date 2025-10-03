@@ -37,13 +37,13 @@ export function BottomNavbar() {
   return (
     <>
       {/* Bottom Navigation Bar - Mobile & Tablet Only */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden pb-safe">
         {/* Curved Background */}
-        <div className="relative h-24">
+        <div className="relative h-28">
           {/* SVG Curved Shape */}
           <svg 
             className="w-full h-full absolute bottom-0" 
-            viewBox="0 0 375 96" 
+            viewBox="0 0 375 110" 
             preserveAspectRatio="none"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -63,13 +63,13 @@ export function BottomNavbar() {
             
             {/* Main Blue Arc - More Curved */}
             <path 
-              d="M 0,42 Q 187.5,7 375,42 L 375,96 L 0,96 Z" 
+              d="M 0,42 Q 187.5,7 375,42 L 375,110 L 0,110 Z" 
               fill="url(#blueGradient)"
             />
           </svg>
 
           {/* Navigation Items */}
-          <div className="relative flex items-start justify-around h-full px-4 pt-10 pb-3">
+          <div className="relative flex items-start justify-around h-full px-4 pt-10 pb-6">
             {/* ดูการจอง */}
             <button
               onClick={() => setShowBookingDialog(true)}
@@ -78,7 +78,7 @@ export function BottomNavbar() {
               <div className="p-3 rounded-full bg-white shadow-md">
                 <FileText className="h-7 w-7 text-blue-600" />
               </div>
-              <span className="text-xs font-bold text-white whitespace-nowrap drop-shadow-md">
+              <span className="text-sm font-bold text-white whitespace-nowrap drop-shadow-md">
                 ดูการจอง
               </span>
             </button>
@@ -93,7 +93,7 @@ export function BottomNavbar() {
                   <Car className="h-8 w-8 text-blue-600" />
                 </div>
               </div>
-              <span className="text-xs font-bold text-white mt-2.5 whitespace-nowrap drop-shadow-md">
+              <span className="text-sm font-bold text-white mt-2.5 whitespace-nowrap drop-shadow-md">
                 หน้าหลัก
               </span>
             </button>
@@ -106,7 +106,7 @@ export function BottomNavbar() {
               <div className="p-3 rounded-full bg-white shadow-md">
                 <Headphones className="h-7 w-7 text-blue-600" />
               </div>
-              <span className="text-xs font-bold text-yellow-300 whitespace-nowrap drop-shadow-md">
+              <span className="text-sm font-bold text-yellow-300 whitespace-nowrap drop-shadow-md">
                 ติดต่อเรา
               </span>
             </button>
@@ -252,7 +252,7 @@ export function BottomNavbar() {
       </Dialog>
 
       {/* Spacer for content - Mobile & Tablet Only */}
-      <div className="h-24 lg:hidden" />
+      <div className="h-28 lg:hidden" />
     </>
   )
 }
