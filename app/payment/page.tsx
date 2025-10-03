@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { ArrowLeft, CreditCard, Smartphone, MapPin, Calendar, Clock, Car, User, Phone, Mail } from 'lucide-react'
 import { useLanguage } from '@/contexts/language-context'
+import { BottomNavbar } from '@/components/bottom-navbar'
 
 interface BookingData {
   origin: string
@@ -373,6 +374,7 @@ export default function PaymentPage() {
           </Card>
         </div>
       </div>
+      <BottomNavbar />
     </div>
   )
 }

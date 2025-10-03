@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { CheckCircle, MapPin, Calendar, Clock, Car, User, Phone, Mail, CreditCard } from 'lucide-react'
 import { useLanguage } from '@/contexts/language-context'
+import { BottomNavbar } from '@/components/bottom-navbar'
 
 interface BookingData {
   bookingId: string
@@ -324,6 +325,7 @@ export default function ThankYouPage() {
           </div>
         </div>
       </div>
+      <BottomNavbar />
     </div>
   )
 }

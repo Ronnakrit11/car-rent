@@ -2,9 +2,7 @@
 
 import { Header } from "@/components/header"
 import { RouteSelection } from "@/components/route-selection"
-
-
-
+import { BottomNavbar } from "@/components/bottom-navbar"
 import { Footer } from "@/components/footer"
 import { BookingProvider } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
@@ -41,6 +39,7 @@ export default function HomePage() {
 
         </main>
         <Footer />
+        <BottomNavbar />
       </div>
     </BookingProvider>
   )
