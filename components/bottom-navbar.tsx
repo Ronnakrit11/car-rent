@@ -73,10 +73,10 @@ export function BottomNavbar() {
             {/* ดูการจอง */}
             <button
               onClick={() => setShowBookingDialog(true)}
-              className="flex flex-col items-center gap-2 transition-all hover:scale-105"
+              className="flex flex-col items-center gap-1 transition-all hover:scale-105"
             >
-              <div className="p-3 rounded-full bg-white shadow-md">
-                <FileText className="h-7 w-7 text-blue-600" />
+              <div className="p-2.5 rounded-full bg-white shadow-md">
+                <FileText className="h-6 w-6 text-blue-600" />
               </div>
               <span className="text-sm font-bold text-white whitespace-nowrap drop-shadow-md">
                 ดูการจอง
@@ -101,10 +101,10 @@ export function BottomNavbar() {
             {/* ติดต่อเรา */}
             <button
               onClick={handleContactUs}
-              className="flex flex-col items-center gap-2 transition-all hover:scale-105"
+              className="flex flex-col items-center gap-1 transition-all hover:scale-105"
             >
-              <div className="p-3 rounded-full bg-white shadow-md">
-                <Headphones className="h-7 w-7 text-blue-600" />
+              <div className="p-2.5 rounded-full bg-white shadow-md">
+                <Headphones className="h-6 w-6 text-blue-600" />
               </div>
               <span className="text-sm font-bold text-yellow-300 whitespace-nowrap drop-shadow-md">
                 ติดต่อเรา
