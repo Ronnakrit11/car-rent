@@ -24,7 +24,11 @@ import {
   Plane,
   MapPin,
   Search,
-  CalendarIcon
+  CalendarIcon,
+  UserPlus,
+  CheckCircle,
+  XCircle,
+  Clock
 } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
@@ -96,15 +100,35 @@ interface Route {
   active: boolean
 }
 
+interface DriverApplication {
+  id: string
+  firstName: string
+  lastName: string
+  phone: string
+  idCardImageUrl: string
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  rejectionReason?: string | null
+  createdAt: string
+  updatedAt: string
+}
+
 export default function DashboardPage() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [routes, setRoutes] = useState<Route[]>([])
+  const [driverApplications, setDriverApplications] = useState<DriverApplication[]>([])
   const [loading, setLoading] = useState(true)
   const [routesLoading, setRoutesLoading] = useState(false)
+  const [applicationsLoading, setApplicationsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [activeTab, setActiveTab] = useState('การจอง')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  
+  // Driver application states
+  const [selectedApplication, setSelectedApplication] = useState<DriverApplication | null>(null)
+  const [showApplicationDialog, setShowApplicationDialog] = useState(false)
+  const [showRejectDialog, setShowRejectDialog] = useState(false)
+  const [rejectionReason, setRejectionReason] = useState('')
   
   // Filter and search states
   const [searchQuery, setSearchQuery] = useState('')
@@ -243,6 +267,64 @@ export default function DashboardPage() {
     }
   }
 
+  const fetchDriverApplications = async () => {
+    try {
+      setApplicationsLoading(true)
+      const response = await fetch('/api/drivers')
+      if (!response.ok) {
+        throw new Error('Failed to fetch applications')
+      }
+      const data = await response.json()
+      setDriverApplications(data)
+    } catch (err) {
+      console.error('Error fetching applications:', err)
+    } finally {
+      setApplicationsLoading(false)
+    }
+  }
+
+  const handleApproveApplication = async (id: string) => {
+    try {
+      const response = await fetch('/api/drivers', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: 'APPROVED' })
+      })
+
+      if (response.ok) {
+        fetchDriverApplications()
+        setShowApplicationDialog(false)
+      }
+    } catch (error) {
+      console.error('Error approving application:', error)
+    }
+  }
+
+  const handleRejectApplication = async () => {
+    if (!selectedApplication) return
+
+    try {
+      const response = await fetch('/api/drivers', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          id: selectedApplication.id, 
+          status: 'REJECTED',
+          rejectionReason 
+        })
+      })
+
+      if (response.ok) {
+        fetchDriverApplications()
+        setShowRejectDialog(false)
+        setShowApplicationDialog(false)
+        setRejectionReason('')
+      }
+    } catch (error) {
+      console.error('Error rejecting application:', error)
+    }
+  }
+
   const handleAddRoute = async () => {
     try {
       const response = await fetch('/api/routes', {
@@ -367,7 +449,8 @@ export default function DashboardPage() {
 
   const menuItems = [
     { name: 'เส้นทาง', icon: Route },
-    { name: 'การจอง', icon: Calendar }
+    { name: 'การจอง', icon: Calendar },
+    { name: 'คำขอสมัคร', icon: UserPlus }
   ]
 
   const formatCurrency = (amount: number) => {
@@ -575,6 +658,9 @@ export default function DashboardPage() {
                   setSidebarOpen(false)
                   if (item.name === 'เส้นทาง' && routes.length === 0) {
                     fetchRoutes()
+                  }
+                  if (item.name === 'คำขอสมัคร' && driverApplications.length === 0) {
+                    fetchDriverApplications()
                   }
                 }}
                 className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-50 transition-colors ${
@@ -1023,8 +1109,290 @@ export default function DashboardPage() {
               </Card>
             </div>
           )}
+
+          {activeTab === 'คำขอสมัคร' && (
+            <div>
+              {/* Statistics Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-yellow-50 to-orange-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">รอดำเนินการ</CardTitle>
+                    <div className="p-2 bg-yellow-100 rounded-lg">
+                      <Clock className="h-5 w-5 text-yellow-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {driverApplications.filter(app => app.status === 'PENDING').length}
+                    </div>
+                    <p className="text-sm text-gray-600">คำขอที่รอตรวจสอบ</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">อนุมัติแล้ว</CardTitle>
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {driverApplications.filter(app => app.status === 'APPROVED').length}
+                    </div>
+                    <p className="text-sm text-gray-600">คำขอที่อนุมัติ</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-red-50 to-pink-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">ปฏิเสธ</CardTitle>
+                    <div className="p-2 bg-red-100 rounded-lg">
+                      <XCircle className="h-5 w-5 text-red-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {driverApplications.filter(app => app.status === 'REJECTED').length}
+                    </div>
+                    <p className="text-sm text-gray-600">คำขอที่ปฏิเสธ</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Applications Table */}
+              <Card className="border-0 shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-t-lg">
+                  <div className="flex justify-between items-center">
+                    <CardTitle className="text-xl font-semibold text-gray-800">คำขอสมัครคนขับรถ</CardTitle>
+                    <Button 
+                      onClick={fetchDriverApplications} 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex items-center gap-2 border-gray-300 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600"
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      รีเฟรช
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {applicationsLoading ? (
+                    <div className="text-center py-8">
+                      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                      <p>Loading applications...</p>
+                    </div>
+                  ) : driverApplications.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      <UserPlus className="h-16 w-16 mx-auto mb-4 opacity-30" />
+                      <p className="text-lg font-medium">ไม่พบคำขอสมัคร</p>
+                    </div>
+                  ) : (
+                    <div className="p-6 space-y-4">
+                      {driverApplications.map((application) => (
+                        <div 
+                          key={application.id} 
+                          className="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-md transition-all duration-200 hover:border-blue-200"
+                        >
+                          <div className="flex justify-between items-start mb-4">
+                            <div>
+                              <h3 className="font-bold text-xl text-gray-800">
+                                {application.firstName} {application.lastName}
+                              </h3>
+                              <p className="text-sm text-gray-500 mt-1">
+                                {formatDate(application.createdAt)}
+                              </p>
+                            </div>
+                            <Badge 
+                              className={
+                                application.status === 'PENDING' 
+                                  ? 'bg-yellow-100 text-yellow-700 hover:bg-yellow-100'
+                                  : application.status === 'APPROVED'
+                                  ? 'bg-green-100 text-green-700 hover:bg-green-100'
+                                  : 'bg-red-100 text-red-700 hover:bg-red-100'
+                              }
+                            >
+                              {application.status === 'PENDING' && 'รอดำเนินการ'}
+                              {application.status === 'APPROVED' && 'อนุมัติแล้ว'}
+                              {application.status === 'REJECTED' && 'ปฏิเสธ'}
+                            </Badge>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                            <div>
+                              <p className="text-gray-600">เบอร์โทร: <span className="font-medium text-gray-900">{application.phone}</span></p>
+                            </div>
+                            {application.status === 'REJECTED' && application.rejectionReason && (
+                              <div className="md:col-span-2">
+                                <p className="text-red-600">เหตุผลที่ปฏิเสธ: <span className="font-medium">{application.rejectionReason}</span></p>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setSelectedApplication(application)
+                                setShowApplicationDialog(true)
+                              }}
+                              className="flex items-center gap-2"
+                            >
+                              <Eye className="h-4 w-4" />
+                              ดูรายละเอียด
+                            </Button>
+                            {application.status === 'PENDING' && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleApproveApplication(application.id)}
+                                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  อนุมัติ
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => {
+                                    setSelectedApplication(application)
+                                    setShowRejectDialog(true)
+                                  }}
+                                  className="flex items-center gap-2"
+                                >
+                                  <XCircle className="h-4 w-4" />
+                                  ปฏิเสธ
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Application Details Dialog */}
+      <Dialog open={showApplicationDialog} onOpenChange={setShowApplicationDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>รายละเอียดคำขอสมัคร</DialogTitle>
+          </DialogHeader>
+          {selectedApplication && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm font-semibold text-gray-600">ชื่อ</Label>
+                  <p className="text-lg font-medium">{selectedApplication.firstName}</p>
+                </div>
+                <div>
+                  <Label className="text-sm font-semibold text-gray-600">นามสกุล</Label>
+                  <p className="text-lg font-medium">{selectedApplication.lastName}</p>
+                </div>
+                <div>
+                  <Label className="text-sm font-semibold text-gray-600">เบอร์โทร</Label>
+                  <p className="text-lg font-medium">{selectedApplication.phone}</p>
+                </div>
+                <div>
+                  <Label className="text-sm font-semibold text-gray-600">สถานะ</Label>
+                  <Badge 
+                    className={
+                      selectedApplication.status === 'PENDING' 
+                        ? 'bg-yellow-100 text-yellow-700'
+                        : selectedApplication.status === 'APPROVED'
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-red-100 text-red-700'
+                    }
+                  >
+                    {selectedApplication.status === 'PENDING' && 'รอดำเนินการ'}
+                    {selectedApplication.status === 'APPROVED' && 'อนุมัติแล้ว'}
+                    {selectedApplication.status === 'REJECTED' && 'ปฏิเสธ'}
+                  </Badge>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-semibold text-gray-600 mb-2 block">รูปถ่ายคู่กับบัตรประชาชน</Label>
+                <div className="border rounded-lg p-4 bg-gray-50">
+                  <img 
+                    src={selectedApplication.idCardImageUrl} 
+                    alt="ID Card" 
+                    className="w-full h-auto rounded-lg"
+                  />
+                </div>
+              </div>
+
+              {selectedApplication.status === 'REJECTED' && selectedApplication.rejectionReason && (
+                <div>
+                  <Label className="text-sm font-semibold text-red-600">เหตุผลที่ปฏิเสธ</Label>
+                  <p className="text-red-700 bg-red-50 p-3 rounded-lg mt-2">{selectedApplication.rejectionReason}</p>
+                </div>
+              )}
+
+              {selectedApplication.status === 'PENDING' && (
+                <div className="flex gap-3 pt-4">
+                  <Button
+                    onClick={() => handleApproveApplication(selectedApplication.id)}
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                  >
+                    <CheckCircle className="h-4 w-4 mr-2" />
+                    อนุมัติคำขอสมัคร
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={() => {
+                      setShowApplicationDialog(false)
+                      setShowRejectDialog(true)
+                    }}
+                    className="flex-1"
+                  >
+                    <XCircle className="h-4 w-4 mr-2" />
+                    ปฏิเสธคำขอสมัคร
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject Application Dialog */}
+      <AlertDialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>ปฏิเสธคำขอสมัคร</AlertDialogTitle>
+            <AlertDialogDescription>
+              กรุณาระบุเหตุผลที่ปฏิเสธคำขอสมัครของ {selectedApplication?.firstName} {selectedApplication?.lastName}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="py-4">
+            <Label htmlFor="rejectionReason" className="text-sm font-semibold">เหตุผลที่ปฏิเสธ</Label>
+            <Input
+              id="rejectionReason"
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+              placeholder="เช่น เอกสารไม่ครบถ้วน, รูปภาพไม่ชัดเจน"
+              className="mt-2"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setRejectionReason('')}>ยกเลิก</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleRejectApplication}
+              disabled={!rejectionReason.trim()}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              ยืนยันการปฏิเสธ
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Car Selection Modal */}
       <Dialog open={showCarModal} onOpenChange={setShowCarModal}>

@@ -178,3 +178,25 @@ enum PaymentStatus {
   FAILED
   REFUNDED
 }
+
+model DriverApplication {
+  id              String                    @id @default(cuid())
+  firstName       String
+  lastName        String
+  phone           String
+  password        String
+  idCardImageUrl  String                    // URL to Vercel Blob storage
+  status          DriverApplicationStatus   @default(PENDING)
+  rejectionReason String?                   // Optional reason for rejection
+  
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+
+  @@map("driver_applications")
+}
+
+enum DriverApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}

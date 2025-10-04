@@ -1,0 +1,109 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+
+// POST - Create driver application
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const { firstName, lastName, phone, password, idCardImageUrl } = body;
+
+    // Validate required fields
+    if (!firstName || !lastName || !phone || !password || !idCardImageUrl) {
+      return NextResponse.json(
+        { error: 'All fields are required' },
+        { status: 400 }
+      );
+    }
+
+    // Check if phone number already exists
+    const existingDriver = await prisma.driverApplication.findFirst({
+      where: { phone }
+    });
+
+    if (existingDriver) {
+      return NextResponse.json(
+        { error: 'Phone number already registered' },
+        { status: 400 }
+      );
+    }
+
+    // Create driver application
+    const driverApplication = await prisma.driverApplication.create({
+      data: {
+        firstName,
+        lastName,
+        phone,
+        password, // In production, hash this password
+        idCardImageUrl,
+        status: 'PENDING'
+      }
+    });
+
+    return NextResponse.json({
+      message: 'Application submitted successfully',
+      application: driverApplication
+    }, { status: 201 });
+  } catch (error) {
+    console.error('Driver registration error:', error);
+    return NextResponse.json(
+      { error: 'Failed to submit application' },
+      { status: 500 }
+    );
+  }
+}
+
+// GET - Fetch all driver applications (admin only)
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const status = searchParams.get('status');
+
+    const where = status ? { status: status as any } : {};
+
+    const applications = await prisma.driverApplication.findMany({
+      where,
+      orderBy: {
+        createdAt: 'desc'
+      }
+    });
+
+    return NextResponse.json(applications);
+  } catch (error) {
+    console.error('Fetch applications error:', error);
+    return NextResponse.json(
+      { error: 'Failed to fetch applications' },
+      { status: 500 }
+    );
+  }
+}
+
+// PATCH - Update driver application status (admin only)
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    const { id, status, rejectionReason } = body;
+
+    if (!id || !status) {
+      return NextResponse.json(
+        { error: 'ID and status are required' },
+        { status: 400 }
+      );
+    }
+
+    const updatedApplication = await prisma.driverApplication.update({
+      where: { id },
+      data: {
+        status,
+        rejectionReason: status === 'REJECTED' ? rejectionReason : null
+      }
+    });
+
+    return NextResponse.json(updatedApplication);
+  } catch (error) {
+    console.error('Update application error:', error);
+    return NextResponse.json(
+      { error: 'Failed to update application' },
+      { status: 500 }
+    );
+  }
+}
