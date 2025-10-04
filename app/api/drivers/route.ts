@@ -5,14 +5,24 @@ import { prisma } from '@/lib/prisma';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { firstName, lastName, phone, password, lineId, idCardImageUrl, carImageUrl, carModel, carYear } = body;
+    const { firstName, lastName, phone, password, lineId, idCardImageUrl, cars } = body;
 
     // Validate required fields
-    if (!firstName || !lastName || !phone || !password || !lineId || !idCardImageUrl || !carImageUrl || !carModel || !carYear) {
+    if (!firstName || !lastName || !phone || !password || !lineId || !idCardImageUrl || !cars || !Array.isArray(cars) || cars.length === 0) {
       return NextResponse.json(
         { error: 'All fields are required' },
         { status: 400 }
       );
+    }
+
+    // Validate cars data
+    for (const car of cars) {
+      if (!car.carImageUrl || !car.carType || !car.carModel || !car.carYear) {
+        return NextResponse.json(
+          { error: 'All car fields are required' },
+          { status: 400 }
+        );
+      }
     }
 
     // Check if phone number already exists
@@ -27,7 +37,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create driver application
+    // Create driver application with cars
     const driverApplication = await prisma.driverApplication.create({
       data: {
         firstName,
@@ -36,10 +46,18 @@ export async function POST(request: Request) {
         password, // In production, hash this password
         lineId,
         idCardImageUrl,
-        carImageUrl,
-        carModel,
-        carYear,
-        status: 'PENDING'
+        status: 'PENDING',
+        cars: {
+          create: cars.map((car: any) => ({
+            carImageUrl: car.carImageUrl,
+            carType: car.carType,
+            carModel: car.carModel,
+            carYear: car.carYear
+          }))
+        }
+      },
+      include: {
+        cars: true
       }
     });
 
@@ -66,6 +84,9 @@ export async function GET(request: Request) {
 
     const applications = await prisma.driverApplication.findMany({
       where,
+      include: {
+        cars: true
+      },
       orderBy: {
         createdAt: 'desc'
       }

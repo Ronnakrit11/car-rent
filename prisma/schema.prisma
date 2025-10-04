@@ -187,16 +187,31 @@ model DriverApplication {
   password        String
   lineId          String                    // LINE ID for contact
   idCardImageUrl  String                    // URL to Vercel Blob storage
-  carImageUrl     String                    // URL to car photo in Vercel Blob storage
-  carModel        String                    // Car model (e.g., Toyota Camry)
-  carYear         String                    // Car year (e.g., 2023)
   status          DriverApplicationStatus   @default(PENDING)
   rejectionReason String?                   // Optional reason for rejection
+  
+  cars            DriverCar[]               // Multiple cars
   
   createdAt       DateTime                  @default(now())
   updatedAt       DateTime                  @updatedAt
 
   @@map("driver_applications")
+}
+
+model DriverCar {
+  id                    String              @id @default(cuid())
+  carImageUrl           String              // URL to car photo in Vercel Blob storage
+  carType               String              // sedan, innova, fortuner, van
+  carModel              String              // Car model (e.g., Toyota Camry)
+  carYear               String              // Car year (e.g., 2023)
+  
+  driverApplicationId   String
+  driverApplication     DriverApplication   @relation(fields: [driverApplicationId], references: [id], onDelete: Cascade)
+  
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@map("driver_cars")
 }
 
 enum DriverApplicationStatus {

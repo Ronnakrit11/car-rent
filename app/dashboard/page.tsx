@@ -1467,14 +1467,6 @@ export default function DashboardPage() {
                   <Label className="text-sm font-semibold text-gray-600">LINE ID</Label>
                   <p className="text-lg font-medium">{selectedApplication.lineId}</p>
                 </div>
-                <div>
-                  <Label className="text-sm font-semibold text-gray-600">รุ่นรถ</Label>
-                  <p className="text-lg font-medium">{selectedApplication.carModel}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-semibold text-gray-600">ปีรถ</Label>
-                  <p className="text-lg font-medium">{selectedApplication.carYear}</p>
-                </div>
                 <div className="col-span-2">
                   <Label className="text-sm font-semibold text-gray-600">สถานะ</Label>
                   <div className="mt-1">
@@ -1506,14 +1498,41 @@ export default function DashboardPage() {
                 </div>
               </div>
 
+              {/* Cars Section */}
               <div>
-                <Label className="text-sm font-semibold text-gray-600 mb-2 block">รูปรถ</Label>
-                <div className="border rounded-lg p-4 bg-gray-50">
-                  <img 
-                    src={selectedApplication.carImageUrl} 
-                    alt="Car" 
-                    className="w-full h-auto rounded-lg"
-                  />
+                <Label className="text-sm font-semibold text-gray-600 mb-3 block">ข้อมูลรถ ({selectedApplication.cars?.length || 0} คัน)</Label>
+                <div className="space-y-4">
+                  {selectedApplication.cars && selectedApplication.cars.length > 0 ? (
+                    selectedApplication.cars.map((car: any, index: number) => (
+                      <div key={car.id} className="border rounded-lg p-4 bg-gray-50">
+                        <h4 className="font-semibold text-gray-700 mb-3">รถคันที่ {index + 1}</h4>
+                        <div className="grid grid-cols-3 gap-3 mb-3">
+                          <div>
+                            <Label className="text-xs font-semibold text-gray-500">ประเภทรถ</Label>
+                            <p className="text-sm font-medium capitalize">{car.carType}</p>
+                          </div>
+                          <div>
+                            <Label className="text-xs font-semibold text-gray-500">รุ่นรถ</Label>
+                            <p className="text-sm font-medium">{car.carModel}</p>
+                          </div>
+                          <div>
+                            <Label className="text-xs font-semibold text-gray-500">ปีรถ</Label>
+                            <p className="text-sm font-medium">{car.carYear}</p>
+                          </div>
+                        </div>
+                        <div>
+                          <Label className="text-xs font-semibold text-gray-500 mb-2 block">รูปรถ</Label>
+                          <img 
+                            src={car.carImageUrl} 
+                            alt={`Car ${index + 1}`} 
+                            className="w-full h-auto rounded-lg"
+                          />
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-gray-500 text-sm">ไม่มีข้อมูลรถ</p>
+                  )}
                 </div>
               </div>
 

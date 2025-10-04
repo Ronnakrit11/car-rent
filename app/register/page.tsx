@@ -6,8 +6,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Car, Upload, CheckCircle, AlertCircle, Eye, EyeOff } from "lucide-react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Car, Upload, CheckCircle, AlertCircle, Eye, EyeOff, Plus, Trash2 } from "lucide-react"
 import Image from 'next/image'
+
+interface CarData {
+  id: string
+  carImage: File | null
+  carImagePreview: string
+  carType: string
+  carModel: string
+  carYear: string
+}
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -16,14 +26,18 @@ export default function RegisterPage() {
     lastName: '',
     phone: '',
     password: '',
-    lineId: '',
-    carModel: '',
-    carYear: ''
+    lineId: ''
   })
   const [idCardImage, setIdCardImage] = useState<File | null>(null)
   const [idCardImagePreview, setIdCardImagePreview] = useState<string>('')
-  const [carImage, setCarImage] = useState<File | null>(null)
-  const [carImagePreview, setCarImagePreview] = useState<string>('')
+  const [cars, setCars] = useState<CarData[]>([{
+    id: crypto.randomUUID(),
+    carImage: null,
+    carImagePreview: '',
+    carType: '',
+    carModel: '',
+    carYear: ''
+  }])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
@@ -57,7 +71,7 @@ export default function RegisterPage() {
     }
   }
 
-  const handleCarImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCarImageChange = (carId: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
       // Validate file size (max 10MB)
@@ -73,9 +87,36 @@ export default function RegisterPage() {
         return
       }
 
-      setCarImage(file)
-      setCarImagePreview(URL.createObjectURL(file))
+      setCars(prev => prev.map(car => 
+        car.id === carId 
+          ? { ...car, carImage: file, carImagePreview: URL.createObjectURL(file) }
+          : car
+      ))
       setError('')
+    }
+  }
+
+  const handleCarFieldChange = (carId: string, field: keyof CarData, value: string) => {
+    setCars(prev => prev.map(car => 
+      car.id === carId ? { ...car, [field]: value } : car
+    ))
+    setError('')
+  }
+
+  const addCar = () => {
+    setCars(prev => [...prev, {
+      id: crypto.randomUUID(),
+      carImage: null,
+      carImagePreview: '',
+      carType: '',
+      carModel: '',
+      carYear: ''
+    }])
+  }
+
+  const removeCar = (carId: string) => {
+    if (cars.length > 1) {
+      setCars(prev => prev.filter(car => car.id !== carId))
     }
   }
 
@@ -109,22 +150,29 @@ export default function RegisterPage() {
       setError('กรุณาอัพโหลดรูปถ่ายคู่กับบัตรประชาชน')
       return false
     }
-    if (!carImage) {
-      setError('กรุณาอัพโหลดรูปรถ')
-      return false
-    }
-    if (!formData.carModel.trim()) {
-      setError('กรุณากรอกรุ่นรถ')
-      return false
-    }
-    if (!formData.carYear.trim()) {
-      setError('กรุณากรอกปีรถ')
-      return false
-    }
-    // Validate car year (must be a 4-digit number)
-    if (!/^[0-9]{4}$/.test(formData.carYear)) {
-      setError('ปีรถต้องเป็นตัวเลข 4 หลัก')
-      return false
+    // Validate cars
+    for (let i = 0; i < cars.length; i++) {
+      const car = cars[i]
+      if (!car.carImage) {
+        setError(`กรุณาอัพโหลดรูปรถคันที่ ${i + 1}`)
+        return false
+      }
+      if (!car.carType) {
+        setError(`กรุณาเลือกประเภทรถคันที่ ${i + 1}`)
+        return false
+      }
+      if (!car.carModel.trim()) {
+        setError(`กรุณากรอกรุ่นรถคันที่ ${i + 1}`)
+        return false
+      }
+      if (!car.carYear.trim()) {
+        setError(`กรุณากรอกปีรถคันที่ ${i + 1}`)
+        return false
+      }
+      if (!/^[0-9]{4}$/.test(car.carYear)) {
+        setError(`ปีรถคันที่ ${i + 1} ต้องเป็นตัวเลข 4 หลัก`)
+        return false
+      }
     }
     return true
   }
@@ -156,23 +204,35 @@ export default function RegisterPage() {
 
       const { url: idCardImageUrl } = await idCardUploadResponse.json()
 
-      // Step 2: Upload car image to Vercel Blob
-      const carFormData = new FormData()
-      carFormData.append('file', carImage!)
+      // Step 2: Upload all car images to Vercel Blob
+      const carImageUrls: string[] = []
+      for (const car of cars) {
+        const carFormData = new FormData()
+        carFormData.append('file', car.carImage!)
 
-      const carUploadResponse = await fetch('/api/upload', {
-        method: 'POST',
-        body: carFormData
-      })
+        const carUploadResponse = await fetch('/api/upload', {
+          method: 'POST',
+          body: carFormData
+        })
 
-      if (!carUploadResponse.ok) {
-        const errorData = await carUploadResponse.json()
-        throw new Error(errorData.error || 'Failed to upload car image')
+        if (!carUploadResponse.ok) {
+          const errorData = await carUploadResponse.json()
+          throw new Error(errorData.error || 'Failed to upload car image')
+        }
+
+        const { url: carImageUrl } = await carUploadResponse.json()
+        carImageUrls.push(carImageUrl)
       }
 
-      const { url: carImageUrl } = await carUploadResponse.json()
+      // Step 3: Prepare car data
+      const carsData = cars.map((car, index) => ({
+        carImageUrl: carImageUrls[index],
+        carType: car.carType,
+        carModel: car.carModel,
+        carYear: car.carYear
+      }))
 
-      // Step 3: Submit driver application
+      // Step 4: Submit driver application
       const response = await fetch('/api/drivers', {
         method: 'POST',
         headers: {
@@ -181,7 +241,7 @@ export default function RegisterPage() {
         body: JSON.stringify({
           ...formData,
           idCardImageUrl,
-          carImageUrl
+          cars: carsData
         })
       })
 
@@ -383,84 +443,134 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              {/* Car Image Upload */}
-              <div className="space-y-2">
-                <Label htmlFor="carImage" className="text-base font-semibold">
-                  รูปรถ <span className="text-red-500">*</span>
-                </Label>
-                <div className="space-y-3">
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors">
-                    <input
-                      id="carImage"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleCarImageChange}
-                      className="hidden"
-                      disabled={isSubmitting}
-                    />
-                    <label
-                      htmlFor="carImage"
-                      className="cursor-pointer flex flex-col items-center"
-                    >
-                      {carImagePreview ? (
-                        <div className="relative w-full max-w-sm h-64">
-                          <Image
-                            src={carImagePreview}
-                            alt="Car Preview"
-                            fill
-                            className="object-contain rounded-lg"
+              {/* Cars Section */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-base font-semibold">
+                    ข้อมูลรถ <span className="text-red-500">*</span>
+                  </Label>
+                  <Button
+                    type="button"
+                    onClick={addCar}
+                    variant="outline"
+                    size="sm"
+                    className="h-9"
+                    disabled={isSubmitting}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    เพิ่มรถ
+                  </Button>
+                </div>
+
+                {cars.map((car, index) => (
+                  <Card key={car.id} className="p-4 bg-gray-50">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-semibold text-gray-700">รถคันที่ {index + 1}</h3>
+                        {cars.length > 1 && (
+                          <Button
+                            type="button"
+                            onClick={() => removeCar(car.id)}
+                            variant="destructive"
+                            size="sm"
+                            className="h-8"
+                            disabled={isSubmitting}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+
+                      {/* Car Image Upload */}
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium">รูปรถ</Label>
+                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-500 transition-colors bg-white">
+                          <input
+                            id={`carImage-${car.id}`}
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleCarImageChange(car.id, e)}
+                            className="hidden"
+                            disabled={isSubmitting}
+                          />
+                          <label
+                            htmlFor={`carImage-${car.id}`}
+                            className="cursor-pointer flex flex-col items-center"
+                          >
+                            {car.carImagePreview ? (
+                              <div className="relative w-full max-w-xs h-48">
+                                <Image
+                                  src={car.carImagePreview}
+                                  alt={`Car ${index + 1} Preview`}
+                                  fill
+                                  className="object-contain rounded-lg"
+                                />
+                              </div>
+                            ) : (
+                              <>
+                                <Car className="h-10 w-10 text-gray-400 mb-2" />
+                                <p className="text-gray-600 text-sm font-medium">คลิกเพื่ออัพโหลดรูปรถ</p>
+                                <p className="text-xs text-gray-500 mt-1">รองรับไฟล์ JPEG, PNG, WebP (ไม่เกิน 10MB)</p>
+                              </>
+                            )}
+                          </label>
+                        </div>
+                        {car.carImage && (
+                          <p className="text-xs text-gray-600 bg-white p-2 rounded">
+                            ✓ {car.carImage.name}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Car Type Dropdown */}
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium">ประเภทรถ</Label>
+                        <Select
+                          value={car.carType}
+                          onValueChange={(value) => handleCarFieldChange(car.id, 'carType', value)}
+                          disabled={isSubmitting}
+                        >
+                          <SelectTrigger className="h-11 w-full bg-white">
+                            <SelectValue placeholder="เลือกประเภทรถ" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="sedan">Sedan</SelectItem>
+                            <SelectItem value="innova">Innova</SelectItem>
+                            <SelectItem value="fortuner">Fortuner</SelectItem>
+                            <SelectItem value="van">Van</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Car Model and Year */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-2">
+                          <Label className="text-sm font-medium">รุ่นรถ</Label>
+                          <Input
+                            type="text"
+                            value={car.carModel}
+                            onChange={(e) => handleCarFieldChange(car.id, 'carModel', e.target.value)}
+                            placeholder="เช่น Toyota Camry"
+                            className="h-11 bg-white"
+                            disabled={isSubmitting}
                           />
                         </div>
-                      ) : (
-                        <>
-                          <Car className="h-12 w-12 text-gray-400 mb-3" />
-                          <p className="text-gray-600 font-medium">คลิกเพื่ออัพโหลดรูปรถ</p>
-                          <p className="text-sm text-gray-500 mt-1">รองรับไฟล์ JPEG, PNG, WebP (ไม่เกิน 10MB)</p>
-                        </>
-                      )}
-                    </label>
-                  </div>
-                  {carImage && (
-                    <p className="text-sm text-gray-600 bg-gray-50 p-2 rounded">
-                      ✓ {carImage.name}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Car Model and Year Fields */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="carModel" className="text-base font-semibold">
-                    รุ่นรถ <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    id="carModel"
-                    name="carModel"
-                    type="text"
-                    value={formData.carModel}
-                    onChange={handleInputChange}
-                    placeholder="เช่น Toyota Camry"
-                    className="h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                    disabled={isSubmitting}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="carYear" className="text-base font-semibold">
-                    ปีรถ <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    id="carYear"
-                    name="carYear"
-                    type="text"
-                    value={formData.carYear}
-                    onChange={handleInputChange}
-                    placeholder="เช่น 2023"
-                    maxLength={4}
-                    className="h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                    disabled={isSubmitting}
-                  />
-                </div>
+                        <div className="space-y-2">
+                          <Label className="text-sm font-medium">ปีรถ</Label>
+                          <Input
+                            type="text"
+                            value={car.carYear}
+                            onChange={(e) => handleCarFieldChange(car.id, 'carYear', e.target.value)}
+                            placeholder="เช่น 2023"
+                            maxLength={4}
+                            className="h-11 bg-white"
+                            disabled={isSubmitting}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
               </div>
 
               {/* Error Message */}
