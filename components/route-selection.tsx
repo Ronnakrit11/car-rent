@@ -174,7 +174,8 @@ export function RouteSelection() {
   const [destType, setDestType] = React.useState("")
   const [originPlace, setOriginPlace] = React.useState("")
   const [destinationPlace, setDestinationPlace] = React.useState("")
-  const [flightNumber, setFlightNumber] = React.useState("")
+  const [originFlightNumber, setOriginFlightNumber] = React.useState("")
+  const [destinationFlightNumber, setDestinationFlightNumber] = React.useState("")
 
   // Helper functions to get display names with translation
   const getOriginDisplayName = (origin: string) => {
@@ -376,13 +377,21 @@ export function RouteSelection() {
                 </div>
                 
                 {/* Place Input */}
-                <div className="mt-3">
+                <div className="mt-3 space-y-3">
                   <Input
                     placeholder={t('location.search.placeholder')}
                     value={originPlace}
                     onChange={(e) => setOriginPlace(e.target.value)}
                     className="w-full text-base h-10"
                   />
+                  {originType === "airport" && (
+                    <Input
+                      placeholder={t('datetime.flight')}
+                      value={originFlightNumber}
+                      onChange={(e) => setOriginFlightNumber(e.target.value)}
+                      className="w-full text-base h-10"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -525,13 +534,21 @@ export function RouteSelection() {
                 </div>
                 
                 {/* Destination Place Input */}
-                <div className="mt-3">
+                <div className="mt-3 space-y-3">
                   <Input
                     placeholder={t('location.search.placeholder')}
                     value={destinationPlace}
                     onChange={(e) => setDestinationPlace(e.target.value)}
                     className="w-full text-base h-10"
                   />
+                  {destType === "airport" && (
+                    <Input
+                      placeholder={t('datetime.flight')}
+                      value={destinationFlightNumber}
+                      onChange={(e) => setDestinationFlightNumber(e.target.value)}
+                      className="w-full text-base h-10"
+                    />
+                  )}
                 </div>
 
                 {/* Selected Route Preview */}
