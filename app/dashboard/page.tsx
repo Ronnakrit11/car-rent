@@ -782,15 +782,24 @@ export default function DashboardPage() {
                   <Button
                     variant="outline"
                     className={cn(
-                      "w-full sm:w-[240px] justify-start text-left font-normal border-gray-200 hover:bg-gray-50",
+                      "w-full sm:w-[240px] justify-start text-left font-normal border-gray-200 hover:bg-gray-50 overflow-hidden",
                       !dateFilter && "text-gray-500"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {dateFilter ? format(dateFilter, "dd/MM/yyyy") : "เลือกวันที่"}
+                    <CalendarIcon className="mr-2 h-4 w-4 flex-shrink-0" />
+                    <span className="truncate">
+                      {dateFilter ? format(dateFilter, "dd/MM/yyyy") : "เลือกวันที่"}
+                    </span>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="center" side="bottom" sideOffset={8}>
+                <PopoverContent 
+                  className="w-auto p-0" 
+                  align="center" 
+                  side="bottom" 
+                  sideOffset={4}
+                  avoidCollisions={true}
+                  collisionPadding={16}
+                >
                   <CalendarComponent
                     mode="single"
                     selected={dateFilter}
