@@ -15,7 +15,10 @@ export default function RegisterPage() {
     firstName: '',
     lastName: '',
     phone: '',
-    password: ''
+    password: '',
+    lineId: '',
+    carModel: '',
+    carYear: ''
   })
   const [idCardImage, setIdCardImage] = useState<File | null>(null)
   const [idCardImagePreview, setIdCardImagePreview] = useState<string>('')
@@ -98,12 +101,29 @@ export default function RegisterPage() {
       setError('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร')
       return false
     }
+    if (!formData.lineId.trim()) {
+      setError('กรุณากรอก LINE ID')
+      return false
+    }
     if (!idCardImage) {
       setError('กรุณาอัพโหลดรูปถ่ายคู่กับบัตรประชาชน')
       return false
     }
     if (!carImage) {
       setError('กรุณาอัพโหลดรูปรถ')
+      return false
+    }
+    if (!formData.carModel.trim()) {
+      setError('กรุณากรอกรุ่นรถ')
+      return false
+    }
+    if (!formData.carYear.trim()) {
+      setError('กรุณากรอกปีรถ')
+      return false
+    }
+    // Validate car year (must be a 4-digit number)
+    if (!/^[0-9]{4}$/.test(formData.carYear)) {
+      setError('ปีรถต้องเป็นตัวเลข 4 หลัก')
       return false
     }
     return true
@@ -301,6 +321,23 @@ export default function RegisterPage() {
                 </div>
               </div>
 
+              {/* LINE ID Field */}
+              <div className="space-y-2">
+                <Label htmlFor="lineId" className="text-base font-semibold">
+                  LINE ID <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="lineId"
+                  name="lineId"
+                  type="text"
+                  value={formData.lineId}
+                  onChange={handleInputChange}
+                  placeholder="@yourlineid"
+                  className="h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  disabled={isSubmitting}
+                />
+              </div>
+
               {/* ID Card Image Upload */}
               <div className="space-y-2">
                 <Label htmlFor="idCardImage" className="text-base font-semibold">
@@ -388,6 +425,41 @@ export default function RegisterPage() {
                       ✓ {carImage.name}
                     </p>
                   )}
+                </div>
+              </div>
+
+              {/* Car Model and Year Fields */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="carModel" className="text-base font-semibold">
+                    รุ่นรถ <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="carModel"
+                    name="carModel"
+                    type="text"
+                    value={formData.carModel}
+                    onChange={handleInputChange}
+                    placeholder="เช่น Toyota Camry"
+                    className="h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    disabled={isSubmitting}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="carYear" className="text-base font-semibold">
+                    ปีรถ <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="carYear"
+                    name="carYear"
+                    type="text"
+                    value={formData.carYear}
+                    onChange={handleInputChange}
+                    placeholder="เช่น 2023"
+                    maxLength={4}
+                    className="h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    disabled={isSubmitting}
+                  />
                 </div>
               </div>
 

@@ -105,8 +105,11 @@ interface DriverApplication {
   firstName: string
   lastName: string
   phone: string
+  lineId: string
   idCardImageUrl: string
   carImageUrl: string
+  carModel: string
+  carYear: string
   status: 'PENDING' | 'APPROVED' | 'REJECTED' 
   rejectionReason?: string | null
   createdAt: string
@@ -1461,20 +1464,34 @@ export default function DashboardPage() {
                   <p className="text-lg font-medium">{selectedApplication.phone}</p>
                 </div>
                 <div>
+                  <Label className="text-sm font-semibold text-gray-600">LINE ID</Label>
+                  <p className="text-lg font-medium">{selectedApplication.lineId}</p>
+                </div>
+                <div>
+                  <Label className="text-sm font-semibold text-gray-600">รุ่นรถ</Label>
+                  <p className="text-lg font-medium">{selectedApplication.carModel}</p>
+                </div>
+                <div>
+                  <Label className="text-sm font-semibold text-gray-600">ปีรถ</Label>
+                  <p className="text-lg font-medium">{selectedApplication.carYear}</p>
+                </div>
+                <div className="col-span-2">
                   <Label className="text-sm font-semibold text-gray-600">สถานะ</Label>
-                  <Badge 
-                    className={
-                      selectedApplication.status === 'PENDING' 
-                        ? 'bg-yellow-100 text-yellow-700'
-                        : selectedApplication.status === 'APPROVED'
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-red-100 text-red-700'
-                    }
-                  >
-                    {selectedApplication.status === 'PENDING' && 'รอดำเนินการ'}
-                    {selectedApplication.status === 'APPROVED' && 'อนุมัติแล้ว'}
-                    {selectedApplication.status === 'REJECTED' && 'ปฏิเสธ'}
-                  </Badge>
+                  <div className="mt-1">
+                    <Badge 
+                      className={
+                        selectedApplication.status === 'PENDING' 
+                          ? 'bg-yellow-100 text-yellow-700'
+                          : selectedApplication.status === 'APPROVED'
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-red-100 text-red-700'
+                      }
+                    >
+                      {selectedApplication.status === 'PENDING' && 'รอดำเนินการ'}
+                      {selectedApplication.status === 'APPROVED' && 'อนุมัติแล้ว'}
+                      {selectedApplication.status === 'REJECTED' && 'ปฏิเสธ'}
+                    </Badge>
+                  </div>
                 </div>
               </div>
 

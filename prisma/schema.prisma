@@ -185,8 +185,11 @@ model DriverApplication {
   lastName        String
   phone           String
   password        String
+  lineId          String                    // LINE ID for contact
   idCardImageUrl  String                    // URL to Vercel Blob storage
   carImageUrl     String                    // URL to car photo in Vercel Blob storage
+  carModel        String                    // Car model (e.g., Toyota Camry)
+  carYear         String                    // Car year (e.g., 2023)
   status          DriverApplicationStatus   @default(PENDING)
   rejectionReason String?                   // Optional reason for rejection
   

@@ -5,10 +5,10 @@ import { prisma } from '@/lib/prisma';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { firstName, lastName, phone, password, idCardImageUrl, carImageUrl } = body;
+    const { firstName, lastName, phone, password, lineId, idCardImageUrl, carImageUrl, carModel, carYear } = body;
 
     // Validate required fields
-    if (!firstName || !lastName || !phone || !password || !idCardImageUrl || !carImageUrl) {
+    if (!firstName || !lastName || !phone || !password || !lineId || !idCardImageUrl || !carImageUrl || !carModel || !carYear) {
       return NextResponse.json(
         { error: 'All fields are required' },
         { status: 400 }
@@ -34,8 +34,11 @@ export async function POST(request: Request) {
         lastName,
         phone,
         password, // In production, hash this password
+        lineId,
         idCardImageUrl,
         carImageUrl,
+        carModel,
+        carYear,
         status: 'PENDING'
       }
     });
