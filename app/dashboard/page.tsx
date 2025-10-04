@@ -106,6 +106,7 @@ interface DriverApplication {
   lastName: string
   phone: string
   idCardImageUrl: string
+  carImageUrl: string
   status: 'PENDING' | 'APPROVED' | 'REJECTED'
   rejectionReason?: string | null
   createdAt: string
@@ -1440,7 +1441,7 @@ export default function DashboardPage() {
 
       {/* Application Details Dialog */}
       <Dialog open={showApplicationDialog} onOpenChange={setShowApplicationDialog}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>รายละเอียดคำขอสมัคร</DialogTitle>
           </DialogHeader>
@@ -1483,6 +1484,17 @@ export default function DashboardPage() {
                   <img 
                     src={selectedApplication.idCardImageUrl} 
                     alt="ID Card" 
+                    className="w-full h-auto rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-semibold text-gray-600 mb-2 block">รูปรถ</Label>
+                <div className="border rounded-lg p-4 bg-gray-50">
+                  <img 
+                    src={selectedApplication.carImageUrl} 
+                    alt="Car" 
                     className="w-full h-auto rounded-lg"
                   />
                 </div>

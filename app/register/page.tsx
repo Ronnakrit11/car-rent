@@ -19,6 +19,8 @@ export default function RegisterPage() {
   })
   const [idCardImage, setIdCardImage] = useState<File | null>(null)
   const [idCardImagePreview, setIdCardImagePreview] = useState<string>('')
+  const [carImage, setCarImage] = useState<File | null>(null)
+  const [carImagePreview, setCarImagePreview] = useState<string>('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
@@ -52,6 +54,28 @@ export default function RegisterPage() {
     }
   }
 
+  const handleCarImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      // Validate file size (max 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        setError('ไฟล์รูปภาพต้องมีขนาดไม่เกิน 10MB')
+        return
+      }
+
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+      if (!allowedTypes.includes(file.type)) {
+        setError('กรุณาอัพโหลดไฟล์รูปภาพ (JPEG, PNG, หรือ WebP)')
+        return
+      }
+
+      setCarImage(file)
+      setCarImagePreview(URL.createObjectURL(file))
+      setError('')
+    }
+  }
+
   const validateForm = () => {
     if (!formData.firstName.trim()) {
       setError('กรุณากรอกชื่อ')
@@ -78,6 +102,10 @@ export default function RegisterPage() {
       setError('กรุณาอัพโหลดรูปถ่ายคู่กับบัตรประชาชน')
       return false
     }
+    if (!carImage) {
+      setError('กรุณาอัพโหลดรูปรถ')
+      return false
+    }
     return true
   }
 
@@ -92,23 +120,39 @@ export default function RegisterPage() {
     setError('')
 
     try {
-      // Step 1: Upload image to Vercel Blob
-      const imageFormData = new FormData()
-      imageFormData.append('file', idCardImage!)
+      // Step 1: Upload ID card image to Vercel Blob
+      const idCardFormData = new FormData()
+      idCardFormData.append('file', idCardImage!)
 
-      const uploadResponse = await fetch('/api/upload', {
+      const idCardUploadResponse = await fetch('/api/upload', {
         method: 'POST',
-        body: imageFormData
+        body: idCardFormData
       })
 
-      if (!uploadResponse.ok) {
-        const errorData = await uploadResponse.json()
-        throw new Error(errorData.error || 'Failed to upload image')
+      if (!idCardUploadResponse.ok) {
+        const errorData = await idCardUploadResponse.json()
+        throw new Error(errorData.error || 'Failed to upload ID card image')
       }
 
-      const { url: idCardImageUrl } = await uploadResponse.json()
+      const { url: idCardImageUrl } = await idCardUploadResponse.json()
 
-      // Step 2: Submit driver application
+      // Step 2: Upload car image to Vercel Blob
+      const carFormData = new FormData()
+      carFormData.append('file', carImage!)
+
+      const carUploadResponse = await fetch('/api/upload', {
+        method: 'POST',
+        body: carFormData
+      })
+
+      if (!carUploadResponse.ok) {
+        const errorData = await carUploadResponse.json()
+        throw new Error(errorData.error || 'Failed to upload car image')
+      }
+
+      const { url: carImageUrl } = await carUploadResponse.json()
+
+      // Step 3: Submit driver application
       const response = await fetch('/api/drivers', {
         method: 'POST',
         headers: {
@@ -116,7 +160,8 @@ export default function RegisterPage() {
         },
         body: JSON.stringify({
           ...formData,
-          idCardImageUrl
+          idCardImageUrl,
+          carImageUrl
         })
       })
 
@@ -296,6 +341,51 @@ export default function RegisterPage() {
                   {idCardImage && (
                     <p className="text-sm text-gray-600 bg-gray-50 p-2 rounded">
                       ✓ {idCardImage.name}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Car Image Upload */}
+              <div className="space-y-2">
+                <Label htmlFor="carImage" className="text-base font-semibold">
+                  รูปรถ <span className="text-red-500">*</span>
+                </Label>
+                <div className="space-y-3">
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors">
+                    <input
+                      id="carImage"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCarImageChange}
+                      className="hidden"
+                      disabled={isSubmitting}
+                    />
+                    <label
+                      htmlFor="carImage"
+                      className="cursor-pointer flex flex-col items-center"
+                    >
+                      {carImagePreview ? (
+                        <div className="relative w-full max-w-sm h-64">
+                          <Image
+                            src={carImagePreview}
+                            alt="Car Preview"
+                            fill
+                            className="object-contain rounded-lg"
+                          />
+                        </div>
+                      ) : (
+                        <>
+                          <Car className="h-12 w-12 text-gray-400 mb-3" />
+                          <p className="text-gray-600 font-medium">คลิกเพื่ออัพโหลดรูปรถ</p>
+                          <p className="text-sm text-gray-500 mt-1">รองรับไฟล์ JPEG, PNG, WebP (ไม่เกิน 10MB)</p>
+                        </>
+                      )}
+                    </label>
+                  </div>
+                  {carImage && (
+                    <p className="text-sm text-gray-600 bg-gray-50 p-2 rounded">
+                      ✓ {carImage.name}
                     </p>
                   )}
                 </div>

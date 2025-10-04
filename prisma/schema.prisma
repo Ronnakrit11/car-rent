@@ -186,6 +186,7 @@ model DriverApplication {
   phone           String
   password        String
   idCardImageUrl  String                    // URL to Vercel Blob storage
+  carImageUrl     String                    // URL to car photo in Vercel Blob storage
   status          DriverApplicationStatus   @default(PENDING)
   rejectionReason String?                   // Optional reason for rejection
   
