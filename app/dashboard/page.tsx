@@ -450,6 +450,7 @@ export default function DashboardPage() {
   const menuItems = [
     { name: 'เส้นทาง', icon: Route },
     { name: 'การจอง', icon: Calendar },
+    { name: 'คนขับ', icon: Users },
     { name: 'คำขอสมัคร', icon: UserPlus }
   ]
 
@@ -660,6 +661,9 @@ export default function DashboardPage() {
                     fetchRoutes()
                   }
                   if (item.name === 'คำขอสมัคร' && driverApplications.length === 0) {
+                    fetchDriverApplications()
+                  }
+                  if (item.name === 'คนขับ' && driverApplications.length === 0) {
                     fetchDriverApplications()
                   }
                 }}
@@ -1105,6 +1109,162 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">ฟีเจอร์จัดการรถจะพัฒนาในอนาคต</p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'คนขับ' && (
+            <div>
+              {/* Statistics Card */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">คนขับที่อนุมัติแล้ว</CardTitle>
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <Users className="h-5 w-5 text-green-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {driverApplications.filter(app => app.status === 'APPROVED').length}
+                    </div>
+                    <p className="text-sm text-gray-600">คนขับที่พร้อมให้บริการ</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">คนขับใหม่วันนี้</CardTitle>
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      <UserPlus className="h-5 w-5 text-blue-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {driverApplications.filter(app => {
+                        const today = new Date()
+                        const createdDate = new Date(app.createdAt)
+                        return app.status === 'APPROVED' && 
+                               createdDate.toDateString() === today.toDateString()
+                      }).length}
+                    </div>
+                    <p className="text-sm text-gray-600">อนุมัติในวันนี้</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-purple-50 to-pink-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">รอการอนุมัติ</CardTitle>
+                    <div className="p-2 bg-purple-100 rounded-lg">
+                      <Clock className="h-5 w-5 text-purple-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {driverApplications.filter(app => app.status === 'PENDING').length}
+                    </div>
+                    <p className="text-sm text-gray-600">คำขอที่รอพิจารณา</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Approved Drivers List */}
+              <Card className="border-0 shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-t-lg">
+                  <div className="flex justify-between items-center">
+                    <CardTitle className="text-xl font-semibold text-gray-800">รายชื่อคนขับ</CardTitle>
+                    <Button 
+                      onClick={fetchDriverApplications} 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex items-center gap-2 border-gray-300 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600"
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      รีเฟรช
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {applicationsLoading ? (
+                    <div className="text-center py-8">
+                      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                      <p>Loading drivers...</p>
+                    </div>
+                  ) : driverApplications.filter(app => app.status === 'APPROVED').length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      <Users className="h-16 w-16 mx-auto mb-4 opacity-30" />
+                      <p className="text-lg font-medium">ยังไม่มีคนขับที่อนุมัติ</p>
+                      <p className="text-sm text-gray-400 mt-2">คนขับจะปรากฏที่นี่หลังจากได้รับการอนุมัติ</p>
+                    </div>
+                  ) : (
+                    <div className="p-6 space-y-4">
+                      {driverApplications
+                        .filter(app => app.status === 'APPROVED')
+                        .map((driver) => (
+                        <div 
+                          key={driver.id} 
+                          className="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-md transition-all duration-200 hover:border-green-200"
+                        >
+                          <div className="flex justify-between items-start mb-4">
+                            <div className="flex items-center gap-4">
+                              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg">
+                                {driver.firstName.charAt(0)}{driver.lastName.charAt(0)}
+                              </div>
+                              <div>
+                                <h3 className="font-bold text-xl text-gray-800">
+                                  {driver.firstName} {driver.lastName}
+                                </h3>
+                                <p className="text-sm text-gray-500 mt-1">
+                                  อนุมัติเมื่อ {formatDate(driver.updatedAt)}
+                                </p>
+                              </div>
+                            </div>
+                            <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+                              <CheckCircle className="h-3 w-3 mr-1" />
+                              อนุมัติแล้ว
+                            </Badge>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
+                                <span className="text-blue-600">📱</span>
+                              </div>
+                              <div>
+                                <p className="text-xs text-gray-500">เบอร์โทร</p>
+                                <p className="font-medium text-gray-900">{driver.phone}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center">
+                                <span className="text-purple-600">📅</span>
+                              </div>
+                              <div>
+                                <p className="text-xs text-gray-500">สมัครเมื่อ</p>
+                                <p className="font-medium text-gray-900">{formatDate(driver.createdAt)}</p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setSelectedApplication(driver)
+                                setShowApplicationDialog(true)
+                              }}
+                              className="flex items-center gap-2"
+                            >
+                              <Eye className="h-4 w-4" />
+                              ดูรายละเอียด
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
