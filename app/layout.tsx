@@ -6,6 +6,7 @@ import { Noto_Sans_Thai } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { Toaster } from '@/components/ui/sonner'
 import { LanguageProvider } from '@/contexts/language-context'
+import LanguageModal from '@/components/LanguageModal'
 import './globals.css'
 
 const notoSansThai = Noto_Sans_Thai({
@@ -30,6 +31,7 @@ export default function RootLayout({
     <html lang="th">
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${notoSansThai.variable}`}>
         <LanguageProvider>
+          <LanguageModal />
           {children}
           <Toaster />
           <Analytics />
