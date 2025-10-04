@@ -374,23 +374,14 @@ export function RouteSelection() {
                   </div>
                 </div>
                 
-                {/* Conditional Input based on type */}
+                {/* Place Input */}
                 <div className="mt-3">
-                  {originType === "airport" ? (
-                    <Input
-                      placeholder={t('datetime.flight')}
-                      value={flightNumber}
-                      onChange={(e) => setFlightNumber(e.target.value)}
-                      className="w-full text-base h-10"
-                    />
-                  ) : (
-                    <Input
-                      placeholder={t('location.search.placeholder')}
-                      value={originPlace}
-                      onChange={(e) => setOriginPlace(e.target.value)}
-                      className="w-full text-base h-10"
-                    />
-                  )}
+                  <Input
+                    placeholder={t('location.search.placeholder')}
+                    value={originPlace}
+                    onChange={(e) => setOriginPlace(e.target.value)}
+                    className="w-full text-base h-10"
+                  />
                 </div>
               </div>
 
