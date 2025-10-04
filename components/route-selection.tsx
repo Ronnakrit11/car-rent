@@ -173,6 +173,7 @@ export function RouteSelection() {
   const [originType, setOriginType] = React.useState("")
   const [destType, setDestType] = React.useState("")
   const [originPlace, setOriginPlace] = React.useState("")
+  const [flightNumber, setFlightNumber] = React.useState("")
 
   // Helper functions to get display names with translation
   const getOriginDisplayName = (origin: string) => {
@@ -373,14 +374,23 @@ export function RouteSelection() {
                   </div>
                 </div>
                 
-                {/* Place Name Input */}
+                {/* Conditional Input based on type */}
                 <div className="mt-3">
-                  <Input
-                    placeholder={t('location.search.placeholder')}
-                    value={originPlace}
-                    onChange={(e) => setOriginPlace(e.target.value)}
-                    className="w-full text-sm h-10"
-                  />
+                  {originType === "airport" ? (
+                    <Input
+                      placeholder={t('datetime.flight')}
+                      value={flightNumber}
+                      onChange={(e) => setFlightNumber(e.target.value)}
+                      className="w-full text-sm h-10"
+                    />
+                  ) : (
+                    <Input
+                      placeholder={t('location.search.placeholder')}
+                      value={originPlace}
+                      onChange={(e) => setOriginPlace(e.target.value)}
+                      className="w-full text-sm h-10"
+                    />
+                  )}
                 </div>
               </div>
 
