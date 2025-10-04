@@ -381,14 +381,14 @@ export function RouteSelection() {
                       placeholder={t('datetime.flight')}
                       value={flightNumber}
                       onChange={(e) => setFlightNumber(e.target.value)}
-                      className="w-full text-sm h-10"
+                      className="w-full text-base h-10"
                     />
                   ) : (
                     <Input
                       placeholder={t('location.search.placeholder')}
                       value={originPlace}
                       onChange={(e) => setOriginPlace(e.target.value)}
-                      className="w-full text-sm h-10"
+                      className="w-full text-base h-10"
                     />
                   )}
                 </div>
