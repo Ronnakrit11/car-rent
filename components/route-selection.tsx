@@ -173,6 +173,7 @@ export function RouteSelection() {
   const [originType, setOriginType] = React.useState("")
   const [destType, setDestType] = React.useState("")
   const [originPlace, setOriginPlace] = React.useState("")
+  const [destinationPlace, setDestinationPlace] = React.useState("")
   const [flightNumber, setFlightNumber] = React.useState("")
 
   // Helper functions to get display names with translation
@@ -521,6 +522,16 @@ export function RouteSelection() {
                       {t('routes.location.other')}
                     </label>
                   </div>
+                </div>
+                
+                {/* Destination Place Input */}
+                <div className="mt-3">
+                  <Input
+                    placeholder={t('location.search.placeholder')}
+                    value={destinationPlace}
+                    onChange={(e) => setDestinationPlace(e.target.value)}
+                    className="w-full text-base h-10"
+                  />
                 </div>
 
                 {/* Selected Route Preview */}
