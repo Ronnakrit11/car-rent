@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Plane, MapPin, Users, Luggage, Star, Check, Building2 } from "lucide-react"
 import {
   Select,
@@ -169,8 +170,8 @@ export function RouteSelection() {
   const [selectedDestination, setSelectedDestination] = React.useState("")
   const [showPriceModal, setShowPriceModal] = React.useState(false)
   const [selectedCarType, setSelectedCarType] = React.useState("")
-  const [originType, setOriginType] = React.useState("airport")
-  const [destType, setDestType] = React.useState("airport")
+  const [originType, setOriginType] = React.useState("")
+  const [destType, setDestType] = React.useState("")
   const [originPlace, setOriginPlace] = React.useState("")
 
   // Helper functions to get display names with translation
@@ -327,21 +328,49 @@ export function RouteSelection() {
                     </SelectItem>
                   </SelectContent>
                 </Select>
-                {/* Location Type Selection (modern segmented control) */}
-                <div className="mt-3">
-                  <ToggleGroup type="single" value={originType} onValueChange={(v) => v && setOriginType(v)} className="w-full" variant="outline">
-                    <ToggleGroupItem value="airport" className="flex items-center gap-2 flex-1">
+                {/* Location Type Selection (checkbox style) */}
+                <div className="mt-3 flex items-center gap-4">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="origin-airport" 
+                      checked={originType === "airport"}
+                      onCheckedChange={(checked) => setOriginType(checked ? "airport" : "")}
+                    />
+                    <label
+                      htmlFor="origin-airport"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex items-center gap-1.5 cursor-pointer"
+                    >
                       <Plane className="h-4 w-4" />
-                      <span className="text-sm">{t('routes.location.airport')}</span>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="hotel" className="flex items-center gap-2 flex-1">
+                      {t('routes.location.airport')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="origin-hotel" 
+                      checked={originType === "hotel"}
+                      onCheckedChange={(checked) => setOriginType(checked ? "hotel" : "")}
+                    />
+                    <label
+                      htmlFor="origin-hotel"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex items-center gap-1.5 cursor-pointer"
+                    >
                       <Building2 className="h-4 w-4" />
-                      <span className="text-sm">{t('routes.location.hotel')}</span>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="other" className="flex items-center gap-2 flex-1">
-                      <span className="text-sm">{t('routes.location.other')}</span>
-                    </ToggleGroupItem>
-                  </ToggleGroup>
+                      {t('routes.location.hotel')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="origin-other" 
+                      checked={originType === "other"}
+                      onCheckedChange={(checked) => setOriginType(checked ? "other" : "")}
+                    />
+                    <label
+                      htmlFor="origin-other"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                    >
+                      {t('routes.location.other')}
+                    </label>
+                  </div>
                 </div>
                 
                 {/* Place Name Input */}
@@ -448,21 +477,49 @@ export function RouteSelection() {
                     )}
                   </SelectContent>
                 </Select>
-                {/* Location Type Selection (modern segmented control) */}
-                <div className="mt-3">
-                  <ToggleGroup type="single" value={destType} onValueChange={(v) => v && setDestType(v)} className="w-full" variant="outline">
-                    <ToggleGroupItem value="airport" className="flex items-center gap-2 flex-1">
+                {/* Location Type Selection (checkbox style) */}
+                <div className="mt-3 flex items-center gap-4">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="dest-airport" 
+                      checked={destType === "airport"}
+                      onCheckedChange={(checked) => setDestType(checked ? "airport" : "")}
+                    />
+                    <label
+                      htmlFor="dest-airport"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex items-center gap-1.5 cursor-pointer"
+                    >
                       <Plane className="h-4 w-4" />
-                      <span className="text-sm">{t('routes.location.airport')}</span>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="hotel" className="flex items-center gap-2 flex-1">
+                      {t('routes.location.airport')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="dest-hotel" 
+                      checked={destType === "hotel"}
+                      onCheckedChange={(checked) => setDestType(checked ? "hotel" : "")}
+                    />
+                    <label
+                      htmlFor="dest-hotel"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex items-center gap-1.5 cursor-pointer"
+                    >
                       <Building2 className="h-4 w-4" />
-                      <span className="text-sm">{t('routes.location.hotel')}</span>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="other" className="flex items-center gap-2 flex-1">
-                      <span className="text-sm">{t('routes.location.other')}</span>
-                    </ToggleGroupItem>
-                  </ToggleGroup>
+                      {t('routes.location.hotel')}
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="dest-other" 
+                      checked={destType === "other"}
+                      onCheckedChange={(checked) => setDestType(checked ? "other" : "")}
+                    />
+                    <label
+                      htmlFor="dest-other"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                    >
+                      {t('routes.location.other')}
+                    </label>
+                  </div>
                 </div>
 
                 {/* Selected Route Preview */}
