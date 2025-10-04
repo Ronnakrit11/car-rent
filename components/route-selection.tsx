@@ -555,11 +555,17 @@ export function RouteSelection() {
                           !selectedDate && "text-muted-foreground"
                         )}
                       >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {selectedDate ? format(selectedDate, "PPP") : <span>{t('routes.select.date')}</span>}
+                        <CalendarIcon className="mr-2 h-4 w-4 flex-shrink-0" />
+                        {selectedDate ? format(selectedDate, "dd/MM/yyyy") : <span>{t('routes.select.date')}</span>}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
+                    <PopoverContent 
+                      className="w-auto p-0" 
+                      align="center" 
+                      side="bottom"
+                      avoidCollisions={true}
+                      collisionPadding={16}
+                    >
                       <Calendar
                         mode="single"
                         selected={selectedDate}
