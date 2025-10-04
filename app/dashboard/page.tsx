@@ -107,7 +107,7 @@ interface DriverApplication {
   phone: string
   idCardImageUrl: string
   carImageUrl: string
-  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' 
   rejectionReason?: string | null
   createdAt: string
   updatedAt: string
