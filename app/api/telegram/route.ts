@@ -19,8 +19,11 @@ export async function POST(request: NextRequest) {
 
 🛣️ *เส้นทาง:*
 • จาก: ${getOriginDisplayName(bookingData.origin)}
-${bookingData.originPlace ? `• 📍 สถานที่รับ: ${bookingData.originPlace}` : ''}
+${bookingData.originPlace ? `• 📍 สถานที่ต้นทาง: ${bookingData.originPlace}` : ''}
+${bookingData.originFlightNumber ? `• ✈️ เลขไฟลท์ต้นทาง: ${bookingData.originFlightNumber}` : ''}
 • ไป: ${getDestinationDisplayName(bookingData.destination)}
+${bookingData.destinationPlace ? `• 📍 สถานที่ปลายทาง: ${bookingData.destinationPlace}` : ''}
+${bookingData.destinationFlightNumber ? `• ✈️ เลขไฟลท์ปลายทาง: ${bookingData.destinationFlightNumber}` : ''}
 
 📅 *วันที่และเวลา:*
 • วันที่: ${bookingData.date}

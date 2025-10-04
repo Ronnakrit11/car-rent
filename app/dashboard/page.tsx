@@ -898,7 +898,22 @@ export default function DashboardPage() {
                           <p className="font-medium text-gray-900">{getOriginDisplayName(booking.origin)} → {getDestinationDisplayName(booking.destination)}</p>
                           {booking.originPlace && (
                             <p className="text-gray-600 text-sm">
-                              📍 {booking.originPlace}
+                              📍 ต้นทาง: {booking.originPlace}
+                            </p>
+                          )}
+                          {booking.destinationPlace && (
+                            <p className="text-gray-600 text-sm">
+                              📍 ปลายทาง: {booking.destinationPlace}
+                            </p>
+                          )}
+                          {booking.originFlightNumber && (
+                            <p className="text-gray-600 text-sm">
+                              ✈️ เลขไฟลท์ต้นทาง: {booking.originFlightNumber}
+                            </p>
+                          )}
+                          {booking.destinationFlightNumber && (
+                            <p className="text-gray-600 text-sm">
+                              ✈️ เลขไฟลท์ปลายทาง: {booking.destinationFlightNumber}
                             </p>
                           )}
                           <p className="text-gray-600">

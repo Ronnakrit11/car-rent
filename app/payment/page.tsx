@@ -15,6 +15,9 @@ interface BookingData {
   origin: string
   destination: string
   originPlace: string
+  destinationPlace: string
+  originFlightNumber: string
+  destinationFlightNumber: string
   date: string
   time: string
   carType: string
@@ -82,6 +85,9 @@ export default function PaymentPage() {
     const origin = searchParams.get('origin') || ''
     const destination = searchParams.get('destination') || ''
     const originPlace = searchParams.get('originPlace') || ''
+    const destinationPlace = searchParams.get('destinationPlace') || ''
+    const originFlightNumber = searchParams.get('originFlightNumber') || ''
+    const destinationFlightNumber = searchParams.get('destinationFlightNumber') || ''
     const date = searchParams.get('date') || ''
     const time = searchParams.get('time') || ''
     const carType = searchParams.get('carType') || ''
@@ -96,6 +102,9 @@ export default function PaymentPage() {
         origin,
         destination,
         originPlace,
+        destinationPlace,
+        originFlightNumber,
+        destinationFlightNumber,
         date,
         time,
         carType,
@@ -139,6 +148,9 @@ export default function PaymentPage() {
           origin: bookingData.origin,
           destination: bookingData.destination,
           originPlace: bookingData.originPlace,
+          destinationPlace: bookingData.destinationPlace,
+          originFlightNumber: bookingData.originFlightNumber,
+          destinationFlightNumber: bookingData.destinationFlightNumber,
           date: bookingData.date,
           time: bookingData.time,
           carType: bookingData.carType,
@@ -218,7 +230,22 @@ export default function PaymentPage() {
                     </p>
                     {bookingData.originPlace && (
                       <p className="text-sm text-gray-600 mt-1">
-                        📍 {bookingData.originPlace}
+                        📍 ต้นทาง: {bookingData.originPlace}
+                      </p>
+                    )}
+                    {bookingData.destinationPlace && (
+                      <p className="text-sm text-gray-600 mt-1">
+                        📍 ปลายทาง: {bookingData.destinationPlace}
+                      </p>
+                    )}
+                    {bookingData.originFlightNumber && (
+                      <p className="text-sm text-gray-600 mt-1">
+                        ✈️ เลขไฟลท์ต้นทาง: {bookingData.originFlightNumber}
+                      </p>
+                    )}
+                    {bookingData.destinationFlightNumber && (
+                      <p className="text-sm text-gray-600 mt-1">
+                        ✈️ เลขไฟลท์ปลายทาง: {bookingData.destinationFlightNumber}
                       </p>
                     )}
                   </div>
