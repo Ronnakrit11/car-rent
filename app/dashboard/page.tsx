@@ -790,7 +790,7 @@ export default function DashboardPage() {
                     {dateFilter ? format(dateFilter, "dd/MM/yyyy") : "เลือกวันที่"}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="end">
+                <PopoverContent className="w-auto p-0" align="center" side="bottom" sideOffset={8}>
                   <CalendarComponent
                     mode="single"
                     selected={dateFilter}
