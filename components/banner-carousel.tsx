@@ -77,7 +77,7 @@ export function BannerCarousel() {
       </div>
 
       {/* Dots Indicator - Below Banner */}
-      <div className="flex justify-center mt-4 gap-2">
+      <div className="flex justify-center mt-3 gap-2">
         {banners.map((_, index) => (
           <button
             key={index}
