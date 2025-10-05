@@ -7,8 +7,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Car, Globe, Calendar } from "lucide-react"
+import { Globe } from "lucide-react"
 import { useLanguage, Language } from "@/contexts/language-context"
+import Image from "next/image"
 
 export function Header() {
   const { language, setLanguage, t } = useLanguage()
@@ -30,9 +31,15 @@ export function Header() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center space-x-8">
-            <div className="flex items-center space-x-2">
-              <Car className="h-8 w-8 text-yellow-400" />
-              <span className="text-xl font-bold text-yellow-400">Goodtriptaxi</span>
+            <div className="flex items-center">
+              <Image
+                src="/logo.png"
+                alt="Goodtriptaxi"
+                width={320}
+                height={82}
+                className="h-32 w-auto"
+                priority
+              />
             </div>
           </div>
           <div className="flex items-center space-x-4">
