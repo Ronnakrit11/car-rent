@@ -40,7 +40,7 @@ export function BottomNavbar() {
       {/* Bottom Navigation Bar - Mobile & Tablet Only */}
       <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden pb-safe">
         {/* Curved Background */}
-        <div className="relative h-28">
+        <div className="relative h-32">
           {/* SVG Curved Shape */}
           <svg 
             className="w-full h-full absolute bottom-0" 
@@ -280,7 +280,7 @@ export function BottomNavbar() {
       </Dialog>
 
       {/* Spacer for content - Mobile & Tablet Only */}
-      <div className="h-28 lg:hidden" />
+      <div className="h-32 lg:hidden" />
     </>
   )
 }
