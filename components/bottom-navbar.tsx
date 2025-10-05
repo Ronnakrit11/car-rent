@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
-import { FileText, Car, Headphones, Phone } from 'lucide-react'
+import { Phone, Headphones } from 'lucide-react'
+import Image from 'next/image'
 import {
   Dialog,
   DialogContent,
@@ -75,8 +76,17 @@ export function BottomNavbar() {
               onClick={() => setShowBookingDialog(true)}
               className="flex flex-col items-center gap-1 transition-all hover:scale-105"
             >
-              <div className="p-2.5 rounded-full bg-white shadow-md">
-                <FileText className="h-6 w-6 text-blue-600" />
+              <div className="p-3 rounded-full bg-white shadow-md">
+                <div className="relative h-8 w-8">
+                  <Image
+                    src="/icon01.png"
+                    alt="Booking"
+                    width={32}
+                    height={32}
+                    className="object-contain"
+                    style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
+                  />
+                </div>
               </div>
               <span className="text-sm font-bold text-white whitespace-nowrap drop-shadow-md">
                 ดูการจอง
@@ -90,7 +100,16 @@ export function BottomNavbar() {
             >
               <div className="p-1.5 rounded-full bg-gradient-to-br from-yellow-400 via-orange-400 to-orange-500 shadow-xl">
                 <div className="p-4 rounded-full bg-white">
-                  <Car className="h-8 w-8 text-blue-600" />
+                  <div className="relative h-10 w-10">
+                    <Image
+                      src="/icon02.png"
+                      alt="Home"
+                      width={60}
+                      height={60}
+                      className="object-contain"
+                      style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
+                    />
+                  </div>
                 </div>
               </div>
               <span className="text-sm font-bold text-white mt-2.5 whitespace-nowrap drop-shadow-md">
@@ -103,8 +122,17 @@ export function BottomNavbar() {
               onClick={handleContactUs}
               className="flex flex-col items-center gap-1 transition-all hover:scale-105"
             >
-              <div className="p-2.5 rounded-full bg-white shadow-md">
-                <Headphones className="h-6 w-6 text-blue-600" />
+              <div className="p-3 rounded-full bg-white shadow-md">
+                <div className="relative h-8 w-8">
+                  <Image
+                    src="/icon03.png"
+                    alt="Contact"
+                    width={32}
+                    height={32}
+                    className="object-contain"
+                    style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
+                  />
+                </div>
               </div>
               <span className="text-sm font-bold text-yellow-300 whitespace-nowrap drop-shadow-md">
                 ติดต่อเรา
