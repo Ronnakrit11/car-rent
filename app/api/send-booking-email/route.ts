@@ -41,6 +41,19 @@ const getPaymentMethodDisplayName = (method: string) => {
   }
 }
 
+// HTML escape function to prevent XSS
+function escapeHtml(text: string): string {
+  if (!text) return '';
+  const map: { [key: string]: string } = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return String(text).replace(/[&<>"']/g, (m) => map[m]);
+}
+
 // Email template function
 function generateBookingEmailHTML(bookingData: any) {
   const {
@@ -51,6 +64,9 @@ function generateBookingEmailHTML(bookingData: any) {
     origin,
     destination,
     originPlace,
+    destinationPlace,
+    originFlightNumber,
+    destinationFlightNumber,
     carType,
     date,
     time,
@@ -204,32 +220,50 @@ function generateBookingEmailHTML(bookingData: any) {
           <div class="success-icon">✅</div>
           <h1 style="color: #4CAF50; margin: 0;">ยืนยันการจองสำเร็จ!</h1>
           <p style="margin: 10px 0; color: #666;">ขอบคุณสำหรับการจองรถกับเรา</p>
-          <div class="booking-id">รหัสการจอง: ${bookingId}</div>
+          <div class="booking-id">รหัสการจอง: ${escapeHtml(bookingId)}</div>
         </div>
 
         <div class="section">
           <h3>🚗 รายละเอียดการเดินทาง</h3>
           <div class="detail-row">
             <span class="detail-label">เส้นทาง:</span>
-            <span class="detail-value">${getOriginDisplayName(origin)} → ${getDestinationDisplayName(destination)}</span>
+            <span class="detail-value">${escapeHtml(getOriginDisplayName(origin))} → ${escapeHtml(getDestinationDisplayName(destination))}</span>
           </div>
           ${originPlace ? `
           <div class="detail-row">
-            <span class="detail-label">📍 สถานที่รับ:</span>
-            <span class="detail-value">${originPlace}</span>
+            <span class="detail-label">📍 สถานที่ต้นทาง:</span>
+            <span class="detail-value">${escapeHtml(originPlace)}</span>
+          </div>
+          ` : ''}
+          ${destinationPlace ? `
+          <div class="detail-row">
+            <span class="detail-label">📍 สถานที่ปลายทาง:</span>
+            <span class="detail-value">${escapeHtml(destinationPlace)}</span>
+          </div>
+          ` : ''}
+          ${originFlightNumber ? `
+          <div class="detail-row">
+            <span class="detail-label">✈️ เลขไฟลท์ต้นทาง:</span>
+            <span class="detail-value">${escapeHtml(originFlightNumber)}</span>
+          </div>
+          ` : ''}
+          ${destinationFlightNumber ? `
+          <div class="detail-row">
+            <span class="detail-label">✈️ เลขไฟลท์ปลายทาง:</span>
+            <span class="detail-value">${escapeHtml(destinationFlightNumber)}</span>
           </div>
           ` : ''}
           <div class="detail-row">
             <span class="detail-label">วันที่เดินทาง:</span>
-            <span class="detail-value">${date}</span>
+            <span class="detail-value">${escapeHtml(date)}</span>
           </div>
           <div class="detail-row">
             <span class="detail-label">เวลารับ:</span>
-            <span class="detail-value">${time}</span>
+            <span class="detail-value">${escapeHtml(time)}</span>
           </div>
           <div class="detail-row">
             <span class="detail-label">ชื่อผู้จอง:</span>
-            <span class="detail-value">${customerName} ${customerSurname}</span>
+            <span class="detail-value">${escapeHtml(customerName)} ${escapeHtml(customerSurname)}</span>
           </div>
         </div>
 
@@ -237,7 +271,7 @@ function generateBookingEmailHTML(bookingData: any) {
           <h3>🚙 รถที่จอง</h3>
           <div class="detail-row">
             <span class="detail-label">ประเภทรถ:</span>
-            <span class="detail-value">${getCarTypeDisplayName(carType)}</span>
+            <span class="detail-value">${escapeHtml(getCarTypeDisplayName(carType))}</span>
           </div>
         </div>
 
@@ -246,7 +280,7 @@ function generateBookingEmailHTML(bookingData: any) {
           <div class="total-price">รวมทั้งสิ้น: ฿${price.toLocaleString()}</div>
           <div class="detail-row">
             <span class="detail-label">วิธีชำระเงิน:</span>
-            <span class="detail-value">${getPaymentMethodDisplayName(paymentMethod)}</span>
+            <span class="detail-value">${escapeHtml(getPaymentMethodDisplayName(paymentMethod))}</span>
           </div>
           <div class="detail-row">
             <span class="detail-label">สถานะ:</span>
