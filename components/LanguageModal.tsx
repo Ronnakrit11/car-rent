@@ -3,13 +3,14 @@
 import React, { useState, useEffect } from 'react'
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Language, useLanguage } from '@/contexts/language-context'
+import Image from 'next/image'
 
 const languages = [
-  { code: 'th' as Language, name: 'Thai', flag: '🇹🇭', label: 'Thai' },
-  { code: 'en' as Language, name: 'English', flag: '🇬🇧', label: 'ENG' },
-  { code: 'zh' as Language, name: 'Chinese', flag: '🇨🇳', label: '中文' },
-  { code: 'ko' as Language, name: 'Korean', flag: '🇰🇷', label: '한국어' },
-  { code: 'hi' as Language, name: 'Hindi', flag: '🇮🇳', label: 'हिंदी' },
+  { code: 'th' as Language, name: 'Thai', flagImage: '/3.png', label: 'Thai' },
+  { code: 'en' as Language, name: 'English', flagImage: '/4.png', label: 'ENG' },
+  { code: 'zh' as Language, name: 'Chinese', flagImage: '/5.png', label: '中文' },
+  { code: 'ko' as Language, name: 'Korean', flagImage: '/6.png', label: '한국어' },
+  { code: 'hi' as Language, name: 'Hindi', flagImage: '/7.png', label: 'हिंदी' },
 ]
 
 export default function LanguageModal() {
@@ -38,35 +39,26 @@ export default function LanguageModal() {
 
   return (
     <Dialog open={showModal} onOpenChange={setShowModal}>
-      <DialogContent className="sm:max-w-md max-w-[90vw] p-0 overflow-hidden border-0">
-        <div className="relative">
-          {/* Header Image Section */}
-          <div className="relative w-full bg-gradient-to-b from-blue-50 to-white">
-            <div className="text-center pt-6 pb-4">
-              <h1 className="text-2xl sm:text-3xl font-bold text-red-600 mb-4" style={{ fontFamily: 'cursive' }}>
-                Welcome to Thailand
-              </h1>
-              
-              {/* Thailand Landmarks - Decorative */}
-              <div className="flex justify-center items-center gap-2 mb-4 px-4">
-                <span className="text-4xl">🏛️</span>
-                <span className="text-5xl">🙏</span>
-                <span className="text-4xl">🛕</span>
-              </div>
-              
-              {/* Cars Display */}
-              <div className="flex justify-center gap-2 mb-4 px-4">
-                <span className="text-3xl">🚗</span>
-                <span className="text-3xl">🚙</span>
-                <span className="text-3xl">🚐</span>
-              </div>
-              
-              {/* Happy with GoodTrip */}
-              <div className="bg-blue-500 text-white py-3 px-6 inline-block rounded-lg mb-4">
-                <p className="text-xl font-bold">
-                  Happy with <span className="text-yellow-300">GoodTrip</span>
-                </p>
-              </div>
+      <DialogContent className="sm:max-w-md max-w-[90vw] p-0 overflow-hidden border-0 gap-0">
+        <div className="relative pt-6">
+          {/* Header Banner Image */}
+          <div className="relative w-full px-4">
+            <Image
+              src="/2.jpg"
+              alt="Welcome to Thailand"
+              width={600}
+              height={350}
+              className="w-full h-auto object-cover rounded-t-lg"
+              priority
+            />
+          </div>
+          
+          {/* Happy with GoodTrip Button - Below Banner */}
+          <div className="flex justify-center mt-4 mb-2 px-6">
+            <div className="bg-blue-500 text-white py-3 px-8 rounded-lg shadow-xl">
+              <p className="text-xl font-bold">
+                Happy with <span className="text-yellow-300">GoodTrip</span>
+              </p>
             </div>
           </div>
 
@@ -84,8 +76,14 @@ export default function LanguageModal() {
                   onClick={() => handleLanguageSelect(lang.code)}
                   className="flex flex-col items-center p-4 rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 group"
                 >
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-4xl sm:text-5xl mb-2 group-hover:scale-110 transition-transform shadow-md">
-                    {lang.flag}
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden flex items-center justify-center mb-2 group-hover:scale-110 transition-transform shadow-md">
+                    <Image
+                      src={lang.flagImage}
+                      alt={lang.name}
+                      width={96}
+                      height={96}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                   <span className="text-sm sm:text-base font-semibold text-gray-700">
                     {lang.label}
@@ -102,8 +100,14 @@ export default function LanguageModal() {
                   onClick={() => handleLanguageSelect(lang.code)}
                   className="flex flex-col items-center p-3 rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 group"
                 >
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-3xl sm:text-4xl mb-2 group-hover:scale-110 transition-transform shadow-md">
-                    {lang.flag}
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center mb-2 group-hover:scale-110 transition-transform shadow-md">
+                    <Image
+                      src={lang.flagImage}
+                      alt={lang.name}
+                      width={80}
+                      height={80}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                   <span className="text-xs sm:text-sm font-semibold text-gray-700">
                     {lang.label}
