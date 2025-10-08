@@ -177,6 +177,53 @@ export function RouteSelection() {
   const [originFlightNumber, setOriginFlightNumber] = React.useState("")
   const [destinationFlightNumber, setDestinationFlightNumber] = React.useState("")
 
+  // Auto-fill airport names when selecting airport type
+  React.useEffect(() => {
+    if (originType === "airport" && selectedOrigin) {
+      switch (selectedOrigin) {
+        case "suvarnabhumi":
+          setOriginPlace("สนามบินสุวรรณภูมิ")
+          break
+        case "donmueang":
+          setOriginPlace("สนามบินดอนเมือง")
+          break
+        case "suvarnabhumi-donmueang":
+          setOriginPlace("สนามบินสุวรรณภูมิ / สนามบินดอนเมือง")
+          break
+        default:
+          break
+      }
+    } else if (originType !== "airport") {
+      // Clear when not airport type
+      if (originPlace.includes("สนามบิน")) {
+        setOriginPlace("")
+      }
+    }
+  }, [originType, selectedOrigin])
+
+  React.useEffect(() => {
+    if (destType === "airport" && selectedDestination) {
+      switch (selectedDestination) {
+        case "suvarnabhumi":
+          setDestinationPlace("สนามบินสุวรรณภูมิ")
+          break
+        case "donmueang":
+          setDestinationPlace("สนามบินดอนเมือง")
+          break
+        case "suvarnabhumi-donmueang":
+          setDestinationPlace("สนามบินสุวรรณภูมิ / สนามบินดอนเมือง")
+          break
+        default:
+          break
+      }
+    } else if (destType !== "airport") {
+      // Clear when not airport type
+      if (destinationPlace.includes("สนามบิน")) {
+        setDestinationPlace("")
+      }
+    }
+  }, [destType, selectedDestination])
+
   // Helper functions to get display names with translation
   const getOriginDisplayName = (origin: string) => {
     switch (origin) {
@@ -494,7 +541,10 @@ export function RouteSelection() {
                     <Checkbox 
                       id="dest-airport" 
                       checked={destType === "airport"}
-                      onCheckedChange={(checked) => setDestType(checked ? "airport" : "")}
+                      onCheckedChange={(checked) => {
+                        setDestType(checked ? "airport" : "")
+                        if (!checked) setDestinationFlightNumber("")
+                      }}
                     />
                     <label
                       htmlFor="dest-airport"
@@ -508,7 +558,10 @@ export function RouteSelection() {
                     <Checkbox 
                       id="dest-hotel" 
                       checked={destType === "hotel"}
-                      onCheckedChange={(checked) => setDestType(checked ? "hotel" : "")}
+                      onCheckedChange={(checked) => {
+                        setDestType(checked ? "hotel" : "")
+                        setDestinationFlightNumber("")
+                      }}
                     />
                     <label
                       htmlFor="dest-hotel"
@@ -522,7 +575,10 @@ export function RouteSelection() {
                     <Checkbox 
                       id="dest-other" 
                       checked={destType === "other"}
-                      onCheckedChange={(checked) => setDestType(checked ? "other" : "")}
+                      onCheckedChange={(checked) => {
+                        setDestType(checked ? "other" : "")
+                        setDestinationFlightNumber("")
+                      }}
                     />
                     <label
                       htmlFor="dest-other"
@@ -541,14 +597,6 @@ export function RouteSelection() {
                     onChange={(e) => setDestinationPlace(e.target.value)}
                     className="w-full text-base h-10"
                   />
-                  {destType === "airport" && (
-                    <Input
-                      placeholder={t('datetime.flight')}
-                      value={destinationFlightNumber}
-                      onChange={(e) => setDestinationFlightNumber(e.target.value)}
-                      className="w-full text-base h-10"
-                    />
-                  )}
                 </div>
 
                 {/* Selected Route Preview */}
