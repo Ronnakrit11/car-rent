@@ -27,6 +27,8 @@ interface BookingData {
   customerEmail: string
   paymentMethod: string
   status: string
+  paymentStatus: string
+  paidAt?: string
   createdAt: string
 }
 
@@ -49,10 +51,19 @@ export default function ThankYouPage() {
     }
   }, [searchParams])
 
-  // Send notifications when booking is loaded and status is PENDING
+  // Send notifications when booking is loaded
   useEffect(() => {
-    if (bookingData && bookingData.status === 'PENDING' && !notificationSent) {
-      sendNotifications(bookingData)
+    if (bookingData && !notificationSent) {
+      // Send notifications if status is PENDING (not yet confirmed)
+      // OR if status is CONFIRMED but notifications haven't been sent yet
+      const shouldSendNotifications = 
+        bookingData.status === 'PENDING' || 
+        (bookingData.status === 'CONFIRMED' && bookingData.paymentStatus === 'PAID')
+      
+      if (shouldSendNotifications) {
+        console.log('📧 Triggering notifications for booking:', bookingData.bookingId, 'Status:', bookingData.status)
+        sendNotifications(bookingData)
+      }
     }
   }, [bookingData, notificationSent])
 
@@ -72,18 +83,25 @@ export default function ThankYouPage() {
 
   const sendNotifications = async (booking: BookingData) => {
     try {
-      console.log('📧 Sending confirmation notifications for booking:', booking.bookingId)
+      console.log('📧 Starting notification process for booking:', booking.bookingId)
+      console.log('Current status:', booking.status, 'Payment status:', booking.paymentStatus)
       
-      // Update booking status to CONFIRMED first
-      const updateResponse = await fetch(`/api/bookings/${booking.bookingId}/confirm`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bookingId: booking.bookingId })
-      })
+      // Update booking status to CONFIRMED first (only if still PENDING)
+      if (booking.status === 'PENDING') {
+        console.log('📝 Updating booking status to CONFIRMED...')
+        const updateResponse = await fetch(`/api/bookings/${booking.bookingId}/confirm`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bookingId: booking.bookingId })
+        })
 
-      if (!updateResponse.ok) {
-        console.error('Failed to confirm booking')
-        return
+        if (!updateResponse.ok) {
+          console.error('❌ Failed to confirm booking')
+          return
+        }
+        console.log('✅ Booking confirmed')
+      } else {
+        console.log('ℹ️ Booking already confirmed, skipping status update')
       }
 
       // Send email notification
