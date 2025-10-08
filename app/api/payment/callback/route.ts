@@ -5,11 +5,24 @@ import { prisma } from '@/lib/prisma'
 export async function POST(request: NextRequest) {
   try {
     console.log('=== POST CALLBACK STARTED ===')
-    console.log('Request headers:', Object.fromEntries(request.headers))
+    const contentType = request.headers.get('content-type') || ''
+    console.log('Content-Type:', contentType)
     
-    const body = await request.json()
+    let body: any = {}
     
-    console.log('=== PaySolutions Postback - Full Body ===')
+    // PaySolutions may send as JSON or form-urlencoded
+    if (contentType.includes('application/json')) {
+      body = await request.json()
+    } else {
+      // Parse form-urlencoded data
+      const formData = await request.text()
+      console.log('Raw form data:', formData)
+      
+      const params = new URLSearchParams(formData)
+      body = Object.fromEntries(params.entries())
+    }
+    
+    console.log('=== PaySolutions Postback - Parsed Body ===')
     console.log(JSON.stringify(body, null, 2))
 
     // PaySolutions postback response format:
