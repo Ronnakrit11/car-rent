@@ -4,9 +4,13 @@ import { prisma } from '@/lib/prisma'
 // PaySolutions callback handler (Postback URL)
 export async function POST(request: NextRequest) {
   try {
+    console.log('=== POST CALLBACK STARTED ===')
+    console.log('Request headers:', Object.fromEntries(request.headers))
+    
     const body = await request.json()
     
-    console.log('Payment postback received:', body)
+    console.log('=== PaySolutions Postback - Full Body ===')
+    console.log(JSON.stringify(body, null, 2))
 
     // PaySolutions postback response format:
     // {
@@ -39,10 +43,21 @@ export async function POST(request: NextRequest) {
 
     // Extract booking ID from ProductDetail
     // Format: "[BKxxxxxxxxxx] Car Rental Booking"
+    console.log('Attempting to extract bookingId from ProductDetail:', ProductDetail)
     const bookingIdMatch = ProductDetail?.match(/\[(BK\d+)\]/)
     const bookingId = bookingIdMatch ? bookingIdMatch[1] : null
     
-    console.log('Extracted bookingId:', bookingId, 'from ProductDetail:', ProductDetail)
+    console.log('Extracted bookingId:', bookingId)
+    
+    if (!bookingId) {
+      console.error('CRITICAL: Could not extract bookingId from ProductDetail')
+      console.error('ProductDetail value:', ProductDetail)
+      return NextResponse.json({
+        success: false,
+        error: 'Could not extract bookingId',
+        productDetail: ProductDetail
+      })
+    }
 
     if (Status === 'CP' || StatusName === 'COMPLETE') {
       // Payment successful
@@ -59,11 +74,18 @@ export async function POST(request: NextRequest) {
             }
           })
 
-          console.log(`Booking ${bookingId} payment confirmed - Status: ${StatusName}`)
+          console.log(`✅ Booking ${bookingId} payment confirmed - Status: ${StatusName}`)
+          console.log('Booking updated successfully:', {
+            bookingId: booking.bookingId,
+            status: booking.status,
+            paymentStatus: booking.paymentStatus,
+            customerEmail: booking.customerEmail
+          })
 
           // Send confirmation email
           try {
-            console.log('Sending confirmation email to:', booking.customerEmail)
+            console.log('📧 Attempting to send confirmation email to:', booking.customerEmail)
+            console.log('Using base URL:', process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000')
             
             const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/send-booking-email`, {
               method: 'POST',
@@ -88,17 +110,19 @@ export async function POST(request: NextRequest) {
             })
             
             if (emailResponse.ok) {
-              console.log('Confirmation email sent successfully')
+              const emailResult = await emailResponse.json()
+              console.log('✅ Confirmation email sent successfully:', emailResult)
             } else {
-              console.error('Failed to send confirmation email:', await emailResponse.text())
+              const errorText = await emailResponse.text()
+              console.error('❌ Failed to send confirmation email:', errorText)
             }
           } catch (emailError) {
-            console.error('Error sending confirmation email:', emailError)
+            console.error('❌ Error sending confirmation email:', emailError)
           }
 
           // Send Telegram notification
           try {
-            console.log('Sending Telegram notification for booking:', booking.bookingId)
+            console.log('📱 Attempting to send Telegram notification for booking:', booking.bookingId)
             
             const telegramResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/telegram`, {
               method: 'POST',
@@ -124,17 +148,21 @@ export async function POST(request: NextRequest) {
             })
             
             if (telegramResponse.ok) {
-              console.log('Telegram notification sent successfully')
+              const telegramResult = await telegramResponse.json()
+              console.log('✅ Telegram notification sent successfully:', telegramResult)
             } else {
-              console.error('Failed to send Telegram notification:', await telegramResponse.text())
+              const errorText = await telegramResponse.text()
+              console.error('❌ Failed to send Telegram notification:', errorText)
             }
           } catch (telegramError) {
-            console.error('Error sending Telegram notification:', telegramError)
+            console.error('❌ Error sending Telegram notification:', telegramError)
           }
 
         } catch (error) {
-          console.error('Error updating booking:', error)
+          console.error('❌ Error updating booking or sending notifications:', error)
         }
+      } else {
+        console.error('⚠️ No bookingId found, skipping notification')
       }
     } else {
       // Payment failed or cancelled
