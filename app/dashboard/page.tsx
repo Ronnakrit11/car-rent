@@ -29,7 +29,8 @@ import {
   UserPlus,
   CheckCircle,
   XCircle,
-  Clock
+  Clock,
+  MapPinned
 } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
@@ -128,6 +129,18 @@ export default function DashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [activeTab, setActiveTab] = useState('การจอง')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  
+  // Province states
+  const [provinces, setProvinces] = useState<any[]>([])
+  const [provincesLoading, setProvincesLoading] = useState(false)
+  const [provinceForm, setProvinceForm] = useState({
+    id: '',
+    name: '',
+    imageUrl: '',
+    description: ''
+  })
+  const [uploading, setUploading] = useState(false)
+  const [editingProvince, setEditingProvince] = useState<string | null>(null)
   
   // Driver application states
   const [selectedApplication, setSelectedApplication] = useState<DriverApplication | null>(null)
@@ -276,16 +289,118 @@ export default function DashboardPage() {
     try {
       setApplicationsLoading(true)
       const response = await fetch('/api/drivers')
-      if (!response.ok) {
-        throw new Error('Failed to fetch applications')
+      if (response.ok) {
+        const data = await response.json()
+        setDriverApplications(data.filter((application: any) => application.status === 'PENDING'))
       }
-      const data = await response.json()
-      setDriverApplications(data)
-    } catch (err) {
-      console.error('Error fetching applications:', err)
+    } catch (error) {
+      console.error('Error fetching driver applications:', error)
     } finally {
       setApplicationsLoading(false)
     }
+  }
+
+  const fetchProvinces = async () => {
+    try {
+      setProvincesLoading(true)
+      const response = await fetch('/api/provinces')
+      if (response.ok) {
+        const data = await response.json()
+        setProvinces(data)
+      }
+    } catch (error) {
+      console.error('Error fetching provinces:', error)
+    } finally {
+      setProvincesLoading(false)
+    }
+  }
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      setUploading(true)
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setProvinceForm({ ...provinceForm, imageUrl: data.url })
+        alert('อัพโหลดรูปภาพสำเร็จ!')
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      alert('เกิดข้อผิดพลาดในการอัพโหลดรูปภาพ')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const handleSaveProvince = async () => {
+    if (!provinceForm.name || !provinceForm.imageUrl || !provinceForm.description) {
+      alert('กรุณากรอกข้อมูลให้ครบถ้วน')
+      return
+    }
+
+    try {
+      const url = editingProvince ? '/api/provinces' : '/api/provinces'
+      const method = editingProvince ? 'PUT' : 'POST'
+      
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(provinceForm)
+      })
+
+      if (response.ok) {
+        fetchProvinces()
+        setProvinceForm({ id: '', name: '', imageUrl: '', description: '' })
+        setEditingProvince(null)
+        alert(editingProvince ? 'แก้ไขจังหวัดสำเร็จ' : 'เพิ่มจังหวัดสำเร็จ')
+      }
+    } catch (error) {
+      console.error('Error saving province:', error)
+      alert('เกิดข้อผิดพลาด')
+    }
+  }
+
+  const handleEditProvince = (province: any) => {
+    setProvinceForm({
+      id: province.id,
+      name: province.name,
+      imageUrl: province.imageUrl,
+      description: province.description
+    })
+    setEditingProvince(province.id)
+  }
+
+  const handleDeleteProvince = async (id: string) => {
+    if (!confirm('คุณต้องการลบจังหวัดนี้ใช่หรือไม่?')) return
+
+    try {
+      const response = await fetch(`/api/provinces?id=${id}`, {
+        method: 'DELETE'
+      })
+
+      if (response.ok) {
+        fetchProvinces()
+        alert('ลบจังหวัดสำเร็จ')
+      }
+    } catch (error) {
+      console.error('Error deleting province:', error)
+      alert('เกิดข้อผิดพลาด')
+    }
+  }
+
+  const handleCancelProvinceEdit = () => {
+    setProvinceForm({ id: '', name: '', imageUrl: '', description: '' })
+    setEditingProvince(null)
   }
 
   const handleApproveApplication = async (id: string) => {
@@ -454,6 +569,7 @@ export default function DashboardPage() {
 
   const menuItems = [
     { name: 'เส้นทาง', icon: Route },
+    { name: 'สถานที่ท่องเที่ยว', icon: MapPinned },
     { name: 'การจอง', icon: Calendar },
     { name: 'คนขับ', icon: Users },
     { name: 'คำขอสมัคร', icon: UserPlus }
@@ -664,6 +780,9 @@ export default function DashboardPage() {
                   setSidebarOpen(false)
                   if (item.name === 'เส้นทาง' && routes.length === 0) {
                     fetchRoutes()
+                  }
+                  if (item.name === 'สถานที่ท่องเที่ยว' && provinces.length === 0) {
+                    fetchProvinces()
                   }
                   if (item.name === 'คำขอสมัคร' && driverApplications.length === 0) {
                     fetchDriverApplications()
@@ -946,6 +1065,164 @@ export default function DashboardPage() {
           )}
 
           {activeTab === 'เส้นทาง' && <RouteManagement />}
+
+          {activeTab === 'สถานที่ท่องเที่ยว' && (
+            <div>
+              <Card>
+                <CardHeader>
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <MapPinned className="h-5 w-5" />
+                      จัดการจังหวัดและสถานที่ท่องเที่ยว
+                    </CardTitle>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      เพิ่ม แก้ไข และจัดการจังหวัดพร้อมรายละเอียดสถานที่ท่องเที่ยว
+                    </p>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {/* Add/Edit Province Form */}
+                    <div className="border rounded-lg p-4 bg-gray-50">
+                      <h3 className="font-semibold mb-4">
+                        {editingProvince ? 'แก้ไขจังหวัด' : 'เพิ่มจังหวัดใหม่'}
+                      </h3>
+                      <div className="space-y-4">
+                        <div>
+                          <Label htmlFor="province-name">ชื่อจังหวัด</Label>
+                          <Input 
+                            id="province-name" 
+                            placeholder="เช่น กรุงเทพ" 
+                            value={provinceForm.name}
+                            onChange={(e) => setProvinceForm({ ...provinceForm, name: e.target.value })}
+                            className="mt-1"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="province-image">รูปโฆษณาจังหวัด</Label>
+                          <div className="mt-2 space-y-2">
+                            <Input 
+                              type="file"
+                              accept="image/*"
+                              onChange={handleImageUpload}
+                              disabled={uploading}
+                              className="cursor-pointer"
+                            />
+                            {uploading && <p className="text-sm text-gray-500">กำลังอัพโหลด...</p>}
+                            {provinceForm.imageUrl && (
+                              <div className="mt-2">
+                                <img 
+                                  src={provinceForm.imageUrl} 
+                                  alt="Preview" 
+                                  className="w-full max-w-md h-48 object-cover rounded-lg"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="province-description">รายละเอียดสถานที่ท่องเที่ยว</Label>
+                          <textarea 
+                            id="province-description"
+                            placeholder="ระบุรายละเอียดสถานที่ท่องเที่ยวที่น่าสนใจในจังหวัดนี้..."
+                            value={provinceForm.description}
+                            onChange={(e) => setProvinceForm({ ...provinceForm, description: e.target.value })}
+                            className="mt-1 w-full min-h-[100px] px-3 py-2 border rounded-md resize-vertical"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4 flex gap-2">
+                        <Button 
+                          onClick={handleSaveProvince}
+                          disabled={uploading}
+                          className="gap-2"
+                        >
+                          <Save className="h-4 w-4" />
+                          {editingProvince ? 'บันทึกการแก้ไข' : 'เพิ่มจังหวัด'}
+                        </Button>
+                        {editingProvince && (
+                          <Button 
+                            variant="outline"
+                            onClick={handleCancelProvinceEdit}
+                          >
+                            ยกเลิก
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Provinces List */}
+                    <div className="space-y-3">
+                      <h3 className="font-semibold">รายการจังหวัด ({provinces.length})</h3>
+                      
+                      {provincesLoading ? (
+                        <p className="text-sm text-gray-500">กำลังโหลด...</p>
+                      ) : provinces.length === 0 ? (
+                        <Card className="border-dashed">
+                          <CardContent className="p-8 text-center">
+                            <MapPinned className="h-12 w-12 mx-auto text-gray-400 mb-3" />
+                            <p className="text-muted-foreground">ยังไม่มีจังหวัด</p>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              เพิ่มจังหวัดเพื่อแสดงในหน้าแรก tab "1 วัน (8ชม.)"
+                            </p>
+                          </CardContent>
+                        </Card>
+                      ) : (
+                        provinces.map((province) => (
+                          <Card key={province.id} className="hover:shadow-md transition-shadow">
+                            <CardContent className="p-4">
+                              <div className="flex items-start justify-between">
+                                <div className="flex gap-4 flex-1">
+                                  <div className="w-32 h-24 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                                    {province.imageUrl ? (
+                                      <img 
+                                        src={province.imageUrl} 
+                                        alt={province.name}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      <div className="w-full h-full flex items-center justify-center">
+                                        <MapPinned className="h-8 w-8 text-gray-400" />
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <h4 className="font-semibold text-lg">{province.name}</h4>
+                                    <p className="text-sm text-muted-foreground mt-2 line-clamp-3">
+                                      {province.description}
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="flex gap-2 ml-4">
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={() => handleEditProvince(province)}
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <Button 
+                                    variant="destructive" 
+                                    size="sm"
+                                    onClick={() => handleDeleteProvince(province.id)}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
           {activeTab === 'รถ' && (
             <div>
