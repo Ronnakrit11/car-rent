@@ -38,6 +38,34 @@ model Route {
   @@map("routes")
 }
 
+model Origin {
+  id          String   @id @default(cuid())
+  name        String   // Display name (e.g., "สุวรรณภูมิ")
+  value       String   @unique // Unique identifier (e.g., "suvarnabhumi")
+  icon        String   @default("plane") // plane, map-pin
+  active      Boolean  @default(true)
+  order       Int      @default(0) // For sorting
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("origins")
+}
+
+model Destination {
+  id          String   @id @default(cuid())
+  name        String   // Display name (e.g., "พัทยา")
+  value       String   // Identifier (e.g., "pattaya")
+  originValue String   // Which origin this belongs to (e.g., "suvarnabhumi")
+  icon        String   @default("map-pin")
+  active      Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([value, originValue])
+  @@map("destinations")
+}
+
 model RoutePrice {
   id          String @id @default(cuid())
   origin      String

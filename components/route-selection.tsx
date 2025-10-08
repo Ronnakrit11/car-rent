@@ -179,6 +179,11 @@ export function RouteSelection() {
   const [serviceType, setServiceType] = React.useState<"transfer" | "daily">("transfer")
   const [selectedProvince, setSelectedProvince] = React.useState("")
 
+  // API Data
+  const [apiOrigins, setApiOrigins] = React.useState<any[]>([])
+  const [apiDestinations, setApiDestinations] = React.useState<any[]>([])
+  const [originsLoading, setOriginsLoading] = React.useState(true)
+
   // Provinces for daily rental
   const provinces = [
     { id: "bangkok", name: "กรุงเทพ", icon: "🏙️" },
@@ -186,6 +191,34 @@ export function RouteSelection() {
     { id: "ayutthaya", name: "อยุธยา", icon: "🏛️" },
     { id: "chonburi", name: "ชลบุรี", icon: "🌊" },
   ]
+
+  // Fetch origins and destinations from API
+  React.useEffect(() => {
+    const fetchOriginsAndDestinations = async () => {
+      try {
+        const [originsRes, destinsRes] = await Promise.all([
+          fetch('/api/origins'),
+          fetch('/api/destinations')
+        ])
+        
+        if (originsRes.ok) {
+          const originsData = await originsRes.json()
+          setApiOrigins(originsData)
+        }
+        
+        if (destinsRes.ok) {
+          const destinsData = await destinsRes.json()
+          setApiDestinations(destinsData)
+        }
+      } catch (error) {
+        console.error('Error fetching origins/destinations:', error)
+      } finally {
+        setOriginsLoading(false)
+      }
+    }
+
+    fetchOriginsAndDestinations()
+  }, [])
 
   // Auto-fill airport names when selecting airport type
   React.useEffect(() => {
@@ -383,9 +416,6 @@ export function RouteSelection() {
               </div>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
-              {/* Debug: Current service type */}
-              <div className="text-xs text-gray-500 mb-2">Current mode: {serviceType}</div>
-              
               {serviceType === "transfer" ? (
                 <>
               {/* Transfer Mode: Origin & Destination */}
@@ -405,36 +435,26 @@ export function RouteSelection() {
                     <SelectValue placeholder={t('routes.select.origin')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="suvarnabhumi">
-                      <div className="flex items-center gap-2">
-                        <Plane className="h-4 w-4" />
-                        <span>{t('location.suvarnabhumi')}</span>
+                    {originsLoading ? (
+                      <div className="p-2 text-center text-sm text-gray-500">กำลังโหลด...</div>
+                    ) : apiOrigins.length === 0 ? (
+                      <div className="p-2 text-center text-sm text-gray-500">
+                        ยังไม่มีข้อมูลต้นทาง
                       </div>
-                    </SelectItem>
-                    <SelectItem value="donmueang">
-                      <div className="flex items-center gap-2">
-                        <Plane className="h-4 w-4" />
-                        <span>{t('location.donmueang')}</span>
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="samutprakarn-thonglor-sukhumvit">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        <span>{t('location.samutprakarn')}</span>
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="donmueang-jaengwattana-bangkhen-charoennakorn">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        <span>{t('location.donmueang-jaengwattana')}</span>
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="suvarnabhumi-donmueang">
-                      <div className="flex items-center gap-2">
-                        <Plane className="h-4 w-4" />
-                        <span>{t('location.suvarnabhumi-donmueang')}</span>
-                      </div>
-                    </SelectItem>
+                    ) : (
+                      apiOrigins.map((origin) => (
+                        <SelectItem key={origin.id} value={origin.value}>
+                          <div className="flex items-center gap-2">
+                            {origin.icon === 'plane' ? (
+                              <Plane className="h-4 w-4" />
+                            ) : (
+                              <MapPin className="h-4 w-4" />
+                            )}
+                            <span>{origin.name}</span>
+                          </div>
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
                 {/* Location Type Selection (checkbox style) */}
@@ -514,83 +534,31 @@ export function RouteSelection() {
                     <SelectValue placeholder={t('routes.select.destination')} />
                   </SelectTrigger>
                   <SelectContent>
-                    {!selectedOrigin ? (
-                      <SelectItem value="no-origin" disabled>
-                        <span className="text-muted-foreground">{t('routes.select.origin.first')}</span>
-                      </SelectItem>
-                    ) : selectedOrigin === "suvarnabhumi" ? (
-                      <>
-                        <SelectItem value="pattaya">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.pattaya')}</span>
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="banphe-huahin">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.banphe-huahin')}</span>
-                          </div>
-                        </SelectItem>
-                      </>
-                    ) : selectedOrigin === "donmueang" ? (
-                      <>
-                        <SelectItem value="pattaya-jaengwattana-bangkhen-charoennakorn">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.pattaya-jaengwattana')}</span>
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="pattaya">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.pattaya')}</span>
-                          </div>
-                        </SelectItem>
-                      </>
-                    ) : selectedOrigin === "samutprakarn-thonglor-sukhumvit" ? (
-                      <>
-                        <SelectItem value="pattaya">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.pattaya')}</span>
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="banphe-huahin">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.banphe-huahin')}</span>
-                          </div>
-                        </SelectItem>
-                      </>
-                    ) : selectedOrigin === "donmueang-jaengwattana-bangkhen-charoennakorn" ? (
-                      <>
-                        <SelectItem value="pattaya">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.pattaya')}</span>
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="banphe-port">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.banphe-port')}</span>
-                          </div>
-                        </SelectItem>
-                      </>
-                    ) : selectedOrigin === "suvarnabhumi-donmueang" ? (
-                      <>
-                        <SelectItem value="in-city">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{t('location.in-city')}</span>
-                          </div>
-                        </SelectItem>
-                      </>
+                    {originsLoading ? (
+                      <div className="p-2 text-center text-sm text-gray-500">กำลังโหลด...</div>
+                    ) : !selectedOrigin ? (
+                      <div className="p-2 text-center text-sm text-gray-500">
+                        กรุณาเลือกต้นทางก่อน
+                      </div>
+                    ) : apiDestinations.filter(d => d.originValue === selectedOrigin).length === 0 ? (
+                      <div className="p-2 text-center text-sm text-gray-500">
+                        ยังไม่มีข้อมูลปลายทางสำหรับต้นทางนี้
+                      </div>
                     ) : (
-                      <SelectItem value="no-destinations" disabled>
-                        <span className="text-muted-foreground">{t('routes.no.destinations')}</span>
-                      </SelectItem>
+                      apiDestinations
+                        .filter(dest => dest.originValue === selectedOrigin)
+                        .map((dest) => (
+                          <SelectItem key={dest.id} value={dest.value}>
+                            <div className="flex items-center gap-2">
+                              {dest.icon === 'plane' ? (
+                                <Plane className="h-4 w-4" />
+                              ) : (
+                                <MapPin className="h-4 w-4" />
+                              )}
+                              <span>{dest.name}</span>
+                            </div>
+                          </SelectItem>
+                        ))
                     )}
                   </SelectContent>
                 </Select>
@@ -837,16 +805,135 @@ export function RouteSelection() {
 
       {/* Price Check Modal */}
       <Dialog open={showPriceModal} onOpenChange={setShowPriceModal}>
-        <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto rounded-2xl border shadow-xl">
+        <DialogContent className="max-w-2xl mx-auto max-h-[90vh] overflow-y-auto rounded-2xl border shadow-xl">
           <DialogHeader>
             <DialogTitle className="text-center text-blue-600 font-bold text-base sm:text-lg">
-              {getOriginDisplayName(selectedOrigin)} {'>>'} {getDestinationDisplayName(selectedDestination)}
+              เลือกประเภทรถ: {apiOrigins.find(o => o.value === selectedOrigin)?.name} → {apiDestinations.find(d => d.value === selectedDestination)?.name}
             </DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4">
-            {/* Show cars based on route selection */}
-            {(selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
+            {/* Show all 4 car types with dynamic prices */}
+            {selectedOrigin && selectedDestination ? (
+              <>
+                {/* Sedan */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
+                  }`}
+                  onClick={() => setSelectedCarType("sedan")}
+                >
+                  <div className="flex items-center gap-4">
+                    <input 
+                      type="radio" 
+                      checked={selectedCarType === "sedan"}
+                      onChange={() => setSelectedCarType("sedan")}
+                      className="w-5 h-5"
+                    />
+                    <img src="/camry2.png" alt="Sedan" className="w-24 h-20 object-contain" />
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg">SEDAN</h3>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <span>👤 3 คน</span>
+                        <span>🧳 2 ใบ</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-blue-600">{dynamicPrices.sedan.toLocaleString()} ฿</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Innova */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "innova" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
+                  }`}
+                  onClick={() => setSelectedCarType("innova")}
+                >
+                  <div className="flex items-center gap-4">
+                    <input 
+                      type="radio" 
+                      checked={selectedCarType === "innova"}
+                      onChange={() => setSelectedCarType("innova")}
+                      className="w-5 h-5"
+                    />
+                    <img src="/innova.png" alt="Innova" className="w-24 h-20 object-contain" />
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg">INNOVA</h3>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <span>👤 7 คน</span>
+                        <span>🧳 4 ใบ</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-blue-600">{dynamicPrices.innova.toLocaleString()} ฿</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Fortuner */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
+                  }`}
+                  onClick={() => setSelectedCarType("fortuner")}
+                >
+                  <div className="flex items-center gap-4">
+                    <input 
+                      type="radio" 
+                      checked={selectedCarType === "fortuner"}
+                      onChange={() => setSelectedCarType("fortuner")}
+                      className="w-5 h-5"
+                    />
+                    <img src="/fortune.png" alt="Fortuner" className="w-24 h-20 object-contain" />
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg">FORTUNER</h3>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <span>👤 7 คน</span>
+                        <span>🧳 5 ใบ</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-blue-600">{dynamicPrices.fortuner.toLocaleString()} ฿</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Van */}
+                <div 
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
+                  }`}
+                  onClick={() => setSelectedCarType("van")}
+                >
+                  <div className="flex items-center gap-4">
+                    <input 
+                      type="radio" 
+                      checked={selectedCarType === "van"}
+                      onChange={() => setSelectedCarType("van")}
+                      className="w-5 h-5"
+                    />
+                    <img src="/van.png" alt="Van" className="w-24 h-20 object-contain" />
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg">VAN</h3>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <span>👤 9 คน</span>
+                        <span>🧳 8 ใบ</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-blue-600">{dynamicPrices.van.toLocaleString()} ฿</div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="text-center text-gray-500 py-8">กรุณาเลือกต้นทางและปลายทาง</div>
+            )}
+            
+            {/* Old complex logic - removing */}
+            {false && (selectedOrigin === "suvarnabhumi" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
              (selectedOrigin === "donmueang" && (selectedDestination === "pattaya-jaengwattana-bangkhen-charoennakorn" || selectedDestination === "pattaya")) ||
              (selectedOrigin === "samutprakarn-thonglor-sukhumvit" && (selectedDestination === "pattaya" || selectedDestination === "banphe-huahin")) ||
              (selectedOrigin === "donmueang-jaengwattana-bangkhen-charoennakorn" && (selectedDestination === "pattaya" || selectedDestination === "banphe-port")) ||
