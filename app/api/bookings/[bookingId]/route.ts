@@ -3,10 +3,10 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { bookingId: string } }
 ) {
   try {
-    const bookingId = params.id
+    const bookingId = params.bookingId
     
     // Find booking by ID in database
     const booking = await prisma.booking.findUnique({
@@ -36,10 +36,10 @@ export async function GET(
 // Update booking status
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { bookingId: string } }
 ) {
   try {
-    const bookingId = params.id
+    const bookingId = params.bookingId
     const updates = await request.json()
     
     // Find and update booking in database
