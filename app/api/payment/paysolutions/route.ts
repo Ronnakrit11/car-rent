@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       total: parseFloat(total).toString(),
       lang: 'TH', // Language: TH or EN
       cc: '00', // Currency: 00 = Baht
-      channel: 'full', // Payment channel - let user choose all payment methods at gateway
+      channel: paymentChannel || 'full', // Payment channel from frontend selection
     }
 
     // Return payment data for form submission

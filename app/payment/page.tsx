@@ -74,7 +74,10 @@ export default function PaymentPage() {
 
   const getPaymentMethodDisplayName = (method: string) => {
     switch (method) {
-      case 'promptpay': return t('payment.method.promptpay')
+      case 'promptpay': return 'พร้อมเพย์ (PromptPay)'
+      case 'full': return 'บัตรเครดิต/เดบิต'
+      case 'truewallet': return 'TrueMoney Wallet'
+      case 'alipay': return 'Alipay'
       case 'card': return t('payment.method.credit')
       default: return method
     }
@@ -159,7 +162,7 @@ export default function PaymentPage() {
           customerSurname: bookingData.customerSurname,
           customerPhone: bookingData.customerPhone,
           customerEmail: bookingData.customerEmail,
-          paymentMethod: paymentMethod
+          paymentMethod: paymentMethod // Store selected payment channel
         })
       })
 
@@ -183,7 +186,7 @@ export default function PaymentPage() {
           productDetail: `Car Rental: ${getOriginDisplayName(bookingData.origin)} → ${getDestinationDisplayName(bookingData.destination)} | ${getCarTypeDisplayName(bookingData.carType)}`,
           total: bookingData.price,
           customerName: `${bookingData.customerName} ${bookingData.customerSurname}`,
-          paymentChannel: '00' // 00 = Let user choose at payment gateway
+          paymentChannel: paymentMethod // User selected channel: promptpay, full, truewallet, alipay
         })
       })
 
@@ -393,25 +396,79 @@ export default function PaymentPage() {
             <CardContent className="space-y-5">
               <div className="mb-4">
                 <p className="text-sm text-gray-600">
-                  เลือกช่องทางการชำระเงินที่ต้องการ จากนั้นคุณจะถูกนำไปยังหน้าชำระเงินของ PaySolutions
+                  เลือกช่องทางการชำระเงินที่ต้องการ
                 </p>
               </div>
               
               <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
-                {/* All Payment Methods - Let user choose at PaySolutions gateway */}
+                {/* PromptPay */}
                 <div className={`flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                  paymentMethod === 'all' 
+                  paymentMethod === 'promptpay' 
+                    ? 'border-green-500 bg-green-50' 
+                    : 'border-gray-200 hover:border-green-300 hover:bg-gray-50'
+                }`}>
+                  <RadioGroupItem value="promptpay" id="promptpay" />
+                  <Label htmlFor="promptpay" className="flex items-center gap-3 cursor-pointer flex-1">
+                    <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
+                      <Smartphone className="h-6 w-6 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900">พร้อมเพย์ (PromptPay)</p>
+                      <p className="text-sm text-gray-500">ชำระผ่าน QR Code พร้อมเพย์</p>
+                    </div>
+                  </Label>
+                </div>
+
+                {/* Credit/Debit Card */}
+                <div className={`flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  paymentMethod === 'full' 
                     ? 'border-blue-500 bg-blue-50' 
                     : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
                 }`}>
-                  <RadioGroupItem value="all" id="all" />
-                  <Label htmlFor="all" className="flex items-center gap-3 cursor-pointer flex-1">
+                  <RadioGroupItem value="full" id="full" />
+                  <Label htmlFor="full" className="flex items-center gap-3 cursor-pointer flex-1">
                     <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
                       <CreditCard className="h-6 w-6 text-blue-600" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">ช่องทางการชำระเงินทั้งหมด</p>
-                      <p className="text-sm text-gray-500">PromptPay, บัตรเครดิต/เดบิต, ธนาคาร และอื่นๆ</p>
+                      <p className="font-semibold text-gray-900">บัตรเครดิต/เดบิต</p>
+                      <p className="text-sm text-gray-500">Visa, Mastercard, JCB</p>
+                    </div>
+                  </Label>
+                </div>
+
+                {/* TrueMoney Wallet */}
+                <div className={`flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  paymentMethod === 'truewallet' 
+                    ? 'border-orange-500 bg-orange-50' 
+                    : 'border-gray-200 hover:border-orange-300 hover:bg-gray-50'
+                }`}>
+                  <RadioGroupItem value="truewallet" id="truewallet" />
+                  <Label htmlFor="truewallet" className="flex items-center gap-3 cursor-pointer flex-1">
+                    <div className="h-12 w-12 rounded-full bg-orange-100 flex items-center justify-center">
+                      <Smartphone className="h-6 w-6 text-orange-600" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900">TrueMoney Wallet</p>
+                      <p className="text-sm text-gray-500">ชำระผ่าน TrueMoney Wallet</p>
+                    </div>
+                  </Label>
+                </div>
+
+                {/* Alipay */}
+                <div className={`flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  paymentMethod === 'alipay' 
+                    ? 'border-sky-500 bg-sky-50' 
+                    : 'border-gray-200 hover:border-sky-300 hover:bg-gray-50'
+                }`}>
+                  <RadioGroupItem value="alipay" id="alipay" />
+                  <Label htmlFor="alipay" className="flex items-center gap-3 cursor-pointer flex-1">
+                    <div className="h-12 w-12 rounded-full bg-sky-100 flex items-center justify-center">
+                      <CreditCard className="h-6 w-6 text-sky-600" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900">Alipay</p>
+                      <p className="text-sm text-gray-500">ชำระผ่าน Alipay</p>
                     </div>
                   </Label>
                 </div>
