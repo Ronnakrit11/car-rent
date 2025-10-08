@@ -35,14 +35,23 @@ export async function POST(request: NextRequest) {
     //   ...
     // }
 
-    const {
+    // PaySolutions may return fields in different cases
+    // Try both PascalCase and lowercase
+    const ReferenceNo = body.ReferenceNo || body.refno || body.referenceNo
+    const MerchantID = body.MerchantID || body.merchantid || body.merchantId
+    const Status = body.Status || body.status
+    const StatusName = body.StatusName || body.statusname || body.statusName
+    const Total = body.Total || body.total
+    const ProductDetail = body.ProductDetail || body.productdetail || body.productDetail
+
+    console.log('Extracted values:', {
       ReferenceNo,
       MerchantID,
       Status,
       StatusName,
       Total,
-      ProductDetail,
-    } = body
+      ProductDetail
+    })
 
     // Verify merchant ID (last 5 digits)
     const lastFiveDigits = process.env.PAYSOLUTION_MERCHANTID?.slice(-5) || ''
@@ -65,10 +74,12 @@ export async function POST(request: NextRequest) {
     if (!bookingId) {
       console.error('CRITICAL: Could not extract bookingId from ProductDetail')
       console.error('ProductDetail value:', ProductDetail)
+      console.error('All body fields:', Object.keys(body))
       return NextResponse.json({
         success: false,
         error: 'Could not extract bookingId',
-        productDetail: ProductDetail
+        productDetail: ProductDetail,
+        receivedFields: Object.keys(body)
       })
     }
 
@@ -76,13 +87,14 @@ export async function POST(request: NextRequest) {
       // Payment successful
       if (bookingId) {
         try {
-          // Update booking status to PAID
+          // Update booking status to PAID and mark that we'll send notifications
           const booking = await prisma.booking.update({
             where: { bookingId },
             data: {
               status: 'CONFIRMED',
               paymentStatus: 'PAID',
               paidAt: new Date(),
+              notificationsSent: true, // Mark as sent to prevent duplicate notifications
               updatedAt: new Date(),
             }
           })
