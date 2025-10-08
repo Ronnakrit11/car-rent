@@ -176,6 +176,16 @@ export function RouteSelection() {
   const [destinationPlace, setDestinationPlace] = React.useState("")
   const [originFlightNumber, setOriginFlightNumber] = React.useState("")
   const [destinationFlightNumber, setDestinationFlightNumber] = React.useState("")
+  const [serviceType, setServiceType] = React.useState<"transfer" | "daily">("transfer")
+  const [selectedProvince, setSelectedProvince] = React.useState("")
+
+  // Provinces for daily rental
+  const provinces = [
+    { id: "bangkok", name: "กรุงเทพ", icon: "🏙️" },
+    { id: "pattaya", name: "พัทยา", icon: "🏖️" },
+    { id: "ayutthaya", name: "อยุธยา", icon: "🏛️" },
+    { id: "chonburi", name: "ชลบุรี", icon: "🌊" },
+  ]
 
   // Auto-fill airport names when selecting airport type
   React.useEffect(() => {
@@ -321,15 +331,64 @@ export function RouteSelection() {
         <div className="max-w-4xl mx-auto">
           {/* Route Selection */}
           <Card className="mb-8 rounded-2xl shadow-lg border-0 bg-white/95 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3">
+            <CardHeader className="pb-0">
+              <CardTitle className="flex items-center gap-3 mb-4">
                 <span className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
                   <MapPin className="h-4 w-4" />
                 </span>
-                {t('routes.title')}
+                {serviceType === "transfer" ? "รับ-ส่ง" : "1วัน (8 ชม.)"}
               </CardTitle>
+              
+              {/* Service Type Tabs */}
+              <div className="flex gap-2 border-b">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setServiceType("transfer")
+                    setSelectedProvince("")
+                  }}
+                  className={cn(
+                    "flex-1 px-4 py-3 text-sm font-medium transition-all relative",
+                    serviceType === "transfer"
+                      ? "text-blue-600"
+                      : "text-gray-500 hover:text-gray-700"
+                  )}
+                >
+                  รับ-ส่ง
+                  {serviceType === "transfer" && (
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    console.log('Switching to daily mode')
+                    setServiceType("daily")
+                    setSelectedOrigin("")
+                    setSelectedDestination("")
+                    setSelectedTime("")
+                  }}
+                  className={cn(
+                    "flex-1 px-4 py-3 text-sm font-medium transition-all relative",
+                    serviceType === "daily"
+                      ? "text-blue-600"
+                      : "text-gray-500 hover:text-gray-700"
+                  )}
+                >
+                  1วัน (8 ชม.)
+                  {serviceType === "daily" && (
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
+                  )}
+                </button>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 pt-6">
+              {/* Debug: Current service type */}
+              <div className="text-xs text-gray-500 mb-2">Current mode: {serviceType}</div>
+              
+              {serviceType === "transfer" ? (
+                <>
+              {/* Transfer Mode: Origin & Destination */}
               {/* Origin Selection */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm font-medium">
@@ -681,6 +740,95 @@ export function RouteSelection() {
                   {t('routes.check.price')}
                 </Button>
               </div>
+              </>
+              ) : (
+                <>
+              {/* Daily Mode: Province Selection */}
+              <div className="space-y-4">
+                <div className="text-center mb-4">
+                  <h3 className="text-lg font-semibold text-gray-800">เลือกจังหวัด</h3>
+                  <p className="text-sm text-gray-600">บริการรถเช่าแบบรายวัน (8 ชั่วโมง)</p>
+                </div>
+
+                {/* Province Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  {provinces.map((province) => (
+                    <button
+                      key={province.id}
+                      onClick={() => setSelectedProvince(province.id)}
+                      className={cn(
+                        "relative p-6 rounded-xl border-2 transition-all duration-200",
+                        "flex flex-col items-center justify-center gap-2",
+                        "hover:scale-105 hover:shadow-lg",
+                        selectedProvince === province.id
+                          ? "border-blue-500 bg-blue-50 shadow-md"
+                          : "border-gray-300 bg-gray-100 hover:border-gray-400"
+                      )}
+                    >
+                      <span className="text-4xl">{province.icon}</span>
+                      <span className="text-base font-semibold text-gray-800">
+                        {province.name}
+                      </span>
+                      {selectedProvince === province.id && (
+                        <div className="absolute top-2 right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+                          <Check className="h-4 w-4 text-white" />
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {/* More Provinces Button */}
+                <button className="w-full p-4 rounded-xl border-2 border-gray-300 bg-gray-50 hover:bg-gray-100 transition-all">
+                  <span className="text-base font-medium text-gray-700">กำหนดเอง</span>
+                </button>
+
+                {/* Date Selection for Daily Mode */}
+                <div className="space-y-2 mt-6">
+                  <label className="text-sm font-medium text-gray-700">เลือกวันที่</label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !selectedDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4 flex-shrink-0" />
+                        {selectedDate ? format(selectedDate, "dd/MM/yyyy") : <span>เลือกวันที่</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        disabled={(date) =>
+                          date < new Date(new Date().setHours(0, 0, 0, 0))
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                {/* Check Price Button for Daily */}
+                <div className="mt-6 text-center">
+                  <Button 
+                    size="lg" 
+                    className="w-full px-12 py-6 text-lg font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all"
+                    onClick={() => {
+                      setShowPriceModal(true)
+                    }}
+                    disabled={!selectedProvince || !selectedDate}
+                  >
+                    ตรวจสอบราคา
+                  </Button>
+                </div>
+              </div>
+              </>
+              )}
             </CardContent>
           </Card>
 
