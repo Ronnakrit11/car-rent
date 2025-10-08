@@ -131,15 +131,15 @@ export default function PaymentPage() {
 
   const handlePayment = async () => {
     if (!paymentMethod || !bookingData) {
-      alert('Please select a payment method')
+      alert('กรุณาเลือกวิธีการชำระเงิน / Please select a payment method')
       return
     }
 
     setIsProcessing(true)
 
     try {
-      // Create booking in database
-      const response = await fetch('/api/bookings', {
+      // Step 1: Create booking in database first
+      const bookingResponse = await fetch('/api/bookings', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -163,17 +163,63 @@ export default function PaymentPage() {
         })
       })
 
-      if (response.ok) {
-        const result = await response.json()
-        // Redirect to thank you page with booking ID
-        router.push(`/thank-you?bookingId=${result.bookingId}`)
-      } else {
+      if (!bookingResponse.ok) {
         throw new Error('Failed to create booking')
       }
+
+      const booking = await bookingResponse.json()
+      const bookingId = booking.bookingId
+
+      // Step 2: Prepare PaySolutions payment
+      const paymentResponse = await fetch('/api/payment/paysolutions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          bookingId: bookingId,
+          refNo: bookingId,
+          customerEmail: bookingData.customerEmail,
+          productDetail: `Car Rental: ${getOriginDisplayName(bookingData.origin)} → ${getDestinationDisplayName(bookingData.destination)} | ${getCarTypeDisplayName(bookingData.carType)}`,
+          total: bookingData.price,
+          customerName: `${bookingData.customerName} ${bookingData.customerSurname}`,
+          paymentChannel: '00' // 00 = Let user choose at payment gateway
+        })
+      })
+
+      if (!paymentResponse.ok) {
+        throw new Error('Failed to prepare payment')
+      }
+
+      const paymentData = await paymentResponse.json()
+
+      // Step 3: Create form and submit to PaySolutions
+      const form = document.createElement('form')
+      form.method = 'POST'
+      form.action = paymentData.paymentUrl
+
+      // Add all payment parameters as hidden inputs
+      Object.keys(paymentData.paymentData).forEach(key => {
+        const input = document.createElement('input')
+        input.type = 'hidden'
+        input.name = key
+        input.value = paymentData.paymentData[key]
+        form.appendChild(input)
+      })
+
+      // Add return URL parameter
+      const returnUrl = document.createElement('input')
+      returnUrl.type = 'hidden'
+      returnUrl.name = 'returnurl'
+      returnUrl.value = `${window.location.origin}/api/payment/callback`
+      form.appendChild(returnUrl)
+
+      document.body.appendChild(form)
+      form.submit()
+
     } catch (error) {
       console.error('Error processing payment:', error)
       alert('เกิดข้อผิดพลาดในการประมวลผลการชำระเงิน กรุณาลองใหม่อีกครั้ง')
-    } finally {
       setIsProcessing(false)
     }
   }
@@ -338,39 +384,27 @@ export default function PaymentPage() {
               <CardTitle className="text-xl font-bold text-gray-900">{t('payment.payment.method')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
+              <div className="mb-4">
+                <p className="text-sm text-gray-600">
+                  เลือกช่องทางการชำระเงินที่ต้องการ จากนั้นคุณจะถูกนำไปยังหน้าชำระเงินของ PaySolutions
+                </p>
+              </div>
+              
               <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
-                {/* PromptPay */}
+                {/* All Payment Methods - Let user choose at PaySolutions gateway */}
                 <div className={`flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                  paymentMethod === 'promptpay' 
-                    ? 'border-green-500 bg-green-50' 
-                    : 'border-gray-200 hover:border-green-300 hover:bg-gray-50'
-                }`}>
-                  <RadioGroupItem value="promptpay" id="promptpay" />
-                  <Label htmlFor="promptpay" className="flex items-center gap-3 cursor-pointer flex-1">
-                    <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
-                      <Smartphone className="h-6 w-6 text-green-600" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-gray-900">{t('payment.method.promptpay')}</p>
-                      <p className="text-sm text-gray-500">Pay via QR Code PromptPay</p>
-                    </div>
-                  </Label>
-                </div>
-
-                {/* Credit/Debit Card */}
-                <div className={`flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                  paymentMethod === 'card' 
+                  paymentMethod === 'all' 
                     ? 'border-blue-500 bg-blue-50' 
                     : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
                 }`}>
-                  <RadioGroupItem value="card" id="card" />
-                  <Label htmlFor="card" className="flex items-center gap-3 cursor-pointer flex-1">
+                  <RadioGroupItem value="all" id="all" />
+                  <Label htmlFor="all" className="flex items-center gap-3 cursor-pointer flex-1">
                     <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
                       <CreditCard className="h-6 w-6 text-blue-600" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">{t('payment.method.credit')}</p>
-                      <p className="text-sm text-gray-500">Pay with credit or debit card</p>
+                      <p className="font-semibold text-gray-900">ช่องทางการชำระเงินทั้งหมด</p>
+                      <p className="text-sm text-gray-500">PromptPay, บัตรเครดิต/เดบิต, ธนาคาร และอื่นๆ</p>
                     </div>
                   </Label>
                 </div>

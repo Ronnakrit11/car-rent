@@ -145,8 +145,8 @@ model Booking {
   totalPrice      Int?
   
   // Payment
-  paymentMethod   String        // promptpay, card
-  paymentStatus   PaymentStatus @default(PAID)
+  paymentMethod   String        // promptpay, card, all
+  paymentStatus   PaymentStatus @default(PENDING)
   paidAt          DateTime?
   
   // Special requests
