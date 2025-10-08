@@ -36,6 +36,7 @@ export default function ThankYouPage() {
   const { t } = useLanguage()
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [notificationSent, setNotificationSent] = useState(false)
 
   useEffect(() => {
     const bookingId = searchParams.get('bookingId')
@@ -48,9 +49,16 @@ export default function ThankYouPage() {
     }
   }, [searchParams])
 
+  // Send notifications when booking is loaded and status is PENDING
+  useEffect(() => {
+    if (bookingData && bookingData.status === 'PENDING' && !notificationSent) {
+      sendNotifications(bookingData)
+    }
+  }, [bookingData, notificationSent])
+
   const fetchBookingDetails = async (bookingId: string) => {
     try {
-      const response = await fetch(`/api/bookings/${bookingId}`)
+      const response = await fetch(`/api/bookings?bookingId=${bookingId}`)
       if (response.ok) {
         const booking = await response.json()
         setBookingData(booking)
@@ -59,6 +67,99 @@ export default function ThankYouPage() {
       console.error('Error fetching booking details:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const sendNotifications = async (booking: BookingData) => {
+    try {
+      console.log('📧 Sending confirmation notifications for booking:', booking.bookingId)
+      
+      // Update booking status to CONFIRMED first
+      const updateResponse = await fetch(`/api/bookings/${booking.bookingId}/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId: booking.bookingId })
+      })
+
+      if (!updateResponse.ok) {
+        console.error('Failed to confirm booking')
+        return
+      }
+
+      // Send email notification
+      try {
+        const emailResponse = await fetch('/api/send-booking-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerEmail: booking.customerEmail,
+            customerName: booking.customerName,
+            customerSurname: booking.customerSurname,
+            bookingId: booking.bookingId,
+            origin: booking.origin,
+            destination: booking.destination,
+            originPlace: booking.originPlace,
+            destinationPlace: booking.destinationPlace,
+            originFlightNumber: booking.originFlightNumber,
+            destinationFlightNumber: booking.destinationFlightNumber,
+            date: booking.date,
+            time: booking.time,
+            carType: booking.carType,
+            price: booking.price,
+            paymentMethod: booking.paymentMethod
+          })
+        })
+
+        if (emailResponse.ok) {
+          console.log('✅ Email sent successfully')
+        } else {
+          console.error('❌ Failed to send email')
+        }
+      } catch (error) {
+        console.error('❌ Error sending email:', error)
+      }
+
+      // Send Telegram notification
+      try {
+        const telegramResponse = await fetch('/api/telegram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bookingId: booking.bookingId,
+            customerName: booking.customerName,
+            customerSurname: booking.customerSurname,
+            customerEmail: booking.customerEmail,
+            customerPhone: booking.customerPhone,
+            origin: booking.origin,
+            destination: booking.destination,
+            originPlace: booking.originPlace,
+            destinationPlace: booking.destinationPlace,
+            originFlightNumber: booking.originFlightNumber,
+            destinationFlightNumber: booking.destinationFlightNumber,
+            date: booking.date,
+            time: booking.time,
+            carType: booking.carType,
+            price: booking.price,
+            paymentMethod: booking.paymentMethod
+          })
+        })
+
+        if (telegramResponse.ok) {
+          console.log('✅ Telegram notification sent successfully')
+        } else {
+          console.error('❌ Failed to send Telegram notification')
+        }
+      } catch (error) {
+        console.error('❌ Error sending Telegram notification:', error)
+      }
+
+      setNotificationSent(true)
+      
+      // Refresh booking data to show updated status
+      fetchBookingDetails(booking.bookingId)
+      
+    } catch (error) {
+      console.error('Error sending notifications:', error)
     }
   }
 
@@ -92,7 +193,10 @@ export default function ThankYouPage() {
 
   const getPaymentMethodDisplayName = (method: string) => {
     switch (method) {
-      case 'promptpay': return t('payment.method.promptpay')
+      case 'promptpay': return 'พร้อมเพย์ (PromptPay)'
+      case 'full': return 'บัตรเครดิต/เดบิต'
+      case 'truewallet': return 'TrueMoney Wallet'
+      case 'alipay': return 'Alipay'
       case 'card': return t('payment.method.credit')
       default: return method
     }
