@@ -173,25 +173,52 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   
+  // Log ALL parameters to see what PaySolutions actually sends
+  const allParams: { [key: string]: string } = {}
+  searchParams.forEach((value, key) => {
+    allParams[key] = value
+  })
+  
+  console.log('=== PaySolutions Return URL - All Parameters ===')
+  console.log(JSON.stringify(allParams, null, 2))
+  
   // PaySolutions may return these parameters in the URL
   const refno = searchParams.get('refno') || searchParams.get('ReferenceNo')
   const status = searchParams.get('status') || searchParams.get('Status')
   const statusName = searchParams.get('StatusName')
-
-  console.log('Payment return:', { refno, status, statusName })
-
-  // Get bookingId from our custom returnurl parameter
   const bookingId = searchParams.get('bookingId')
 
-  // Check if payment was successful
-  // Status: 'CP' = Complete, StatusName: 'COMPLETE'
-  if (status === 'CP' || statusName === 'COMPLETE' || status === 'success' || status === '00') {
+  console.log('Extracted values:', { refno, status, statusName, bookingId })
+
+  // PaySolutions may not send any status on success via GET
+  // The POST callback is more reliable
+  // If we have a bookingId, assume success and let POST callback handle the actual update
+  if (bookingId) {
+    console.log('Redirecting to thank-you page with bookingId:', bookingId)
     return NextResponse.redirect(
       new URL(`/thank-you?bookingId=${bookingId}`, request.url)
     )
-  } else {
+  }
+
+  // If no bookingId but have success indicators
+  if (status === 'CP' || statusName === 'COMPLETE' || status === 'success' || status === '00' || status === '1') {
+    console.log('Success status detected, redirecting to thank-you')
+    return NextResponse.redirect(
+      new URL(`/thank-you?bookingId=${refno || 'unknown'}`, request.url)
+    )
+  }
+  
+  // Only redirect to failed if we have clear failure indicators
+  if (status === 'failed' || status === 'cancelled' || statusName === 'FAILED' || statusName === 'CANCELLED') {
+    console.log('Failure status detected, redirecting to payment-failed')
     return NextResponse.redirect(
       new URL(`/payment-failed?reason=${statusName || status || 'cancelled'}`, request.url)
     )
   }
+
+  // Default: assume success if we got here (user came back from payment gateway)
+  console.log('No clear status, defaulting to thank-you page')
+  return NextResponse.redirect(
+    new URL(`/thank-you?bookingId=${bookingId || refno || 'pending'}`, request.url)
+  )
 }
