@@ -34,26 +34,23 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Prepare payment data
+    // Prepare payment data for PaySolutions
+    // IMPORTANT: PaySolutions requires lowercase field names
     const paymentData = {
-      merchantId,
-      refNo,
-      customerEmail,
-      productDetail: productDetail || 'Car Rental Booking',
-      total: parseFloat(total),
-      // cc: payment channel code
-      // 00 = Let user choose at payment gateway
-      // Other codes for specific channels
-      cc: paymentChannel || '00',
-      // Optional: Add custom fields
-      customField1: bookingId || '',
-      customField2: customerName || '',
+      merchantid: merchantId,
+      refno: refNo,
+      customeremail: customerEmail,
+      productdetail: productDetail || 'Car Rental Booking',
+      total: parseFloat(total).toString(),
+      lang: 'TH', // Language: TH or EN
+      cc: '00', // Currency: 00 = Baht
+      channel: 'full', // Payment channel - let user choose all payment methods at gateway
     }
 
     // Return payment data for form submission
     return NextResponse.json({
       success: true,
-      paymentUrl: 'https://www.thaiepay.com/epaylink/payment.aspx',
+      paymentUrl: 'https://payments.paysolutions.asia/payment',
       paymentData,
       message: 'Payment data prepared successfully'
     })

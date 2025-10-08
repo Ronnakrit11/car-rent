@@ -104,32 +104,89 @@ PAYSOLUTION_MERCHANTID=87147068
 }
 ```
 
-### POST /api/payment/callback
-**Purpose:** Handle payment callback from PaySolutions
+### POST /api/payment/callback (Postback)
+**Purpose:** Handle payment postback from PaySolutions
 
-**Expected Parameters:**
-- `refno`: Reference number (booking ID)
-- `merchantid`: Merchant ID
-- `status`: Payment status ('00' or 'success' = successful)
-- `total`: Payment amount
-- `customField1`: Booking ID
-- `customField2`: Customer name
+**PaySolutions Postback Format:**
+```json
+{
+  "ReferenceNo": "BK1234567890",
+  "OrderNo": "012345666",
+  "MerchantID": "87147068",
+  "ProductDetail": "Car Rental Booking",
+  "Total": 1000.0,
+  "CardType": "V",
+  "CustomerEmail": "customer@email.com",
+  "CurrencyCode": "00",
+  "Status": "CP",
+  "StatusName": "COMPLETE",
+  "PostBackUrl": "https://yourdomain.com/api/payment/callback",
+  "PostBackCompleted": "true",
+  "OrderDateTime": "2024-01-01T10:00:00.000+00:00"
+}
+```
 
-### GET /api/payment/callback
+**Status Codes:**
+- `Status: "CP"` + `StatusName: "COMPLETE"` = Payment successful
+- Other values = Payment failed/cancelled
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Postback processed"
+}
+```
+
+### GET /api/payment/callback (Return URL)
 **Purpose:** Handle user redirect after payment
 
-**Query Parameters:**
-- `refno`: Reference number
-- `status`: Payment status
-- `customField1`: Booking ID
+**Query Parameters (from PaySolutions):**
+- `refno` or `ReferenceNo`: Booking ID
+- `status` or `Status`: Payment status code
+- `StatusName`: Human-readable status (e.g., "COMPLETE")
+
+**Behavior:**
+- If `Status === 'CP'` or `StatusName === 'COMPLETE'` → Redirect to `/thank-you`
+- Otherwise → Redirect to `/payment-failed`
+
+## Payment URL
+
+**Correct URL:** `https://payments.paysolutions.asia/payment`
+
+## Required Parameters
+
+All parameters must be lowercase:
+- `merchantid` - Merchant ID (8 digits): `87147068`
+- `refno` - Reference number (max 12 chars, unique per transaction)
+- `customeremail` - Customer email (max 100 chars)
+- `productdetail` - Product description (max 255 chars)
+- `total` - Total amount as string (e.g., "1000")
+- `channel` - Payment channel (required!)
+- `lang` - Language: `TH` or `EN` (optional)
+- `cc` - Currency code: `00` = Baht (optional)
 
 ## Payment Channels
 
-PaySolutions supports multiple payment channels:
-- **00**: Let user choose at payment gateway (default)
-- **PromptPay**: QR Code payment
-- **Credit/Debit Cards**: Visa, Mastercard, etc.
-- **Internet Banking**: Various Thai banks
+PaySolutions supports multiple payment channels via the `channel` parameter:
+- **full** - Full Payment VISA/Mastercard (default - lets user choose all methods)
+- **amex** - Full Payment American Express
+- **cup** - Full Payment Union Pay
+- **installment** - Installment (minimum 3000 THB)
+- **bill** - Bill Payment
+- **promptpay** - PromptPay QR Code
+- **alipay** - Alipay
+- **wechat** - WeChat Pay
+- **truewallet** - True Money Wallet
+- **ibanking** - Internet Banking (general, minimum 15 THB)
+- **ibanking_kbank** - Kasikorn Bank
+- **ibanking_scb** - SCB Bank
+- **ibanking_ktb** - Krungthai Bank
+- **ibanking_bay** - Krungsri Bank
+- **ibanking_bbl** - Bangkok Bank
+- **ibanking_ttb** - TTB Bank
+
+**Note:** We use `channel: 'full'` to let users choose any payment method at the gateway
 
 ## Database Schema Updates
 
@@ -170,11 +227,43 @@ enum PaymentStatus {
 - Check with PaySolutions for test payment credentials
 - Monitor console logs for callback data
 
-## Callback URL Configuration
+## Callback URL Configuration in PaySolutions Dashboard
 
-You need to configure these URLs in PaySolutions dashboard:
-- **Return URL**: `https://yourdomain.com/api/payment/callback`
-- **Background URL**: `https://yourdomain.com/api/payment/callback` (POST)
+You **MUST** configure these URLs in your PaySolutions merchant dashboard:
+
+1. **Return URL** (where user is redirected after payment):
+   ```
+   https://yourdomain.com/api/payment/callback
+   ```
+   - This is a **GET request**
+   - User sees this URL after completing payment
+   - Our handler redirects to `/thank-you` or `/payment-failed`
+
+2. **Postback URL** (background notification):
+   ```
+   https://yourdomain.com/api/payment/callback
+   ```
+   - This is a **POST request**
+   - PaySolutions sends payment status here in the background
+   - Used to update database (PENDING → PAID)
+   - More reliable than Return URL
+
+**Important:** Both URLs point to the same endpoint, but handle different HTTP methods (GET/POST)
+
+### For Local Testing
+
+If testing on localhost, you need to expose your local server using ngrok or similar:
+
+```bash
+# Install ngrok
+npm install -g ngrok
+
+# Expose localhost:3000
+ngrok http 3000
+
+# Use the ngrok URL in PaySolutions dashboard
+# Example: https://abc123.ngrok-free.app/api/payment/callback
+```
 
 ## Error Handling
 

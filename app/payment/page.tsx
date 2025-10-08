@@ -207,12 +207,8 @@ export default function PaymentPage() {
         form.appendChild(input)
       })
 
-      // Add return URL parameter
-      const returnUrl = document.createElement('input')
-      returnUrl.type = 'hidden'
-      returnUrl.name = 'returnurl'
-      returnUrl.value = `${window.location.origin}/api/payment/callback`
-      form.appendChild(returnUrl)
+      // Note: Return URL and Postback URL are configured in PaySolutions Dashboard
+      // Not sent as form parameters
 
       document.body.appendChild(form)
       form.submit()
