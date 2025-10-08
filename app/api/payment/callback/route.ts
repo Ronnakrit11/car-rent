@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
       Status,
       StatusName,
       Total,
+      ProductDetail,
     } = body
 
     // Verify merchant ID (last 5 digits)
@@ -36,8 +37,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Update booking status based on payment result
-    const bookingId = ReferenceNo // Our booking ID is used as refno
+    // Extract booking ID from ProductDetail
+    // Format: "[BKxxxxxxxxxx] Car Rental Booking"
+    const bookingIdMatch = ProductDetail?.match(/\[(BK\d+)\]/)
+    const bookingId = bookingIdMatch ? bookingIdMatch[1] : null
+    
+    console.log('Extracted bookingId:', bookingId, 'from ProductDetail:', ProductDetail)
 
     if (Status === 'CP' || StatusName === 'COMPLETE') {
       // Payment successful
@@ -101,11 +106,14 @@ export async function GET(request: NextRequest) {
 
   console.log('Payment return:', { refno, status, statusName })
 
+  // Get bookingId from our custom returnurl parameter
+  const bookingId = searchParams.get('bookingId')
+
   // Check if payment was successful
   // Status: 'CP' = Complete, StatusName: 'COMPLETE'
   if (status === 'CP' || statusName === 'COMPLETE' || status === 'success' || status === '00') {
     return NextResponse.redirect(
-      new URL(`/thank-you?bookingId=${refno}`, request.url)
+      new URL(`/thank-you?bookingId=${bookingId}`, request.url)
     )
   } else {
     return NextResponse.redirect(

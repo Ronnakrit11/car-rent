@@ -192,6 +192,12 @@ export default function PaymentPage() {
       }
 
       const paymentData = await paymentResponse.json()
+      
+      console.log('Payment prepared:', {
+        bookingId: paymentData.bookingId,
+        uniqueRefNo: paymentData.uniqueRefNo,
+        paymentUrl: paymentData.paymentUrl
+      })
 
       // Step 3: Create form and submit to PaySolutions
       const form = document.createElement('form')
@@ -207,8 +213,13 @@ export default function PaymentPage() {
         form.appendChild(input)
       })
 
-      // Note: Return URL and Postback URL are configured in PaySolutions Dashboard
-      // Not sent as form parameters
+      // Add custom returnurl with bookingId
+      // Note: Postback URL is configured in PaySolutions Dashboard
+      const returnUrlInput = document.createElement('input')
+      returnUrlInput.type = 'hidden'
+      returnUrlInput.name = 'returnurl'
+      returnUrlInput.value = `${window.location.origin}/api/payment/callback?bookingId=${bookingId}`
+      form.appendChild(returnUrlInput)
 
       document.body.appendChild(form)
       form.submit()
