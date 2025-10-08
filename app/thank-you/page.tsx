@@ -30,6 +30,7 @@ interface BookingData {
   paymentStatus: string
   paidAt?: string
   createdAt: string
+  notificationsSent?: boolean // Track if notifications already sent
 }
 
 export default function ThankYouPage() {
@@ -38,7 +39,6 @@ export default function ThankYouPage() {
   const { t } = useLanguage()
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [notificationSent, setNotificationSent] = useState(false)
 
   useEffect(() => {
     const bookingId = searchParams.get('bookingId')
@@ -51,21 +51,24 @@ export default function ThankYouPage() {
     }
   }, [searchParams])
 
-  // Send notifications when booking is loaded
+  // Send notifications when booking is loaded (only if not already sent)
   useEffect(() => {
-    if (bookingData && !notificationSent) {
-      // Send notifications if status is PENDING (not yet confirmed)
-      // OR if status is CONFIRMED but notifications haven't been sent yet
-      const shouldSendNotifications = 
-        bookingData.status === 'PENDING' || 
-        (bookingData.status === 'CONFIRMED' && bookingData.paymentStatus === 'PAID')
+    if (bookingData && !bookingData.notificationsSent) {
+      // Send notifications only if:
+      // 1. Payment is PAID
+      // 2. Notifications haven't been sent yet (checked from database)
+      const shouldSendNotifications = bookingData.paymentStatus === 'PAID'
       
       if (shouldSendNotifications) {
-        console.log('📧 Triggering notifications for booking:', bookingData.bookingId, 'Status:', bookingData.status)
+        console.log('📧 Triggering notifications for booking:', bookingData.bookingId)
+        console.log('Payment Status:', bookingData.paymentStatus)
+        console.log('Notifications Sent:', bookingData.notificationsSent)
         sendNotifications(bookingData)
       }
+    } else if (bookingData?.notificationsSent) {
+      console.log('ℹ️ Notifications already sent for booking:', bookingData.bookingId)
     }
-  }, [bookingData, notificationSent])
+  }, [bookingData])
 
   const fetchBookingDetails = async (bookingId: string) => {
     try {
@@ -171,10 +174,24 @@ export default function ThankYouPage() {
         console.error('❌ Error sending Telegram notification:', error)
       }
 
-      setNotificationSent(true)
-      
-      // Refresh booking data to show updated status
-      fetchBookingDetails(booking.bookingId)
+      // Mark notifications as sent in database
+      try {
+        console.log('📝 Marking notifications as sent in database...')
+        const markSentResponse = await fetch(`/api/bookings/${booking.bookingId}/mark-notifications-sent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        })
+
+        if (markSentResponse.ok) {
+          console.log('✅ Notifications marked as sent in database')
+          // Refresh booking data to show updated status
+          fetchBookingDetails(booking.bookingId)
+        } else {
+          console.error('❌ Failed to mark notifications as sent')
+        }
+      } catch (error) {
+        console.error('❌ Error marking notifications as sent:', error)
+      }
       
     } catch (error) {
       console.error('Error sending notifications:', error)

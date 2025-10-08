@@ -177,6 +177,9 @@ model Booking {
   paymentStatus   PaymentStatus @default(PENDING)
   paidAt          DateTime?
   
+  // Notifications
+  notificationsSent Boolean      @default(false) // Track if email/telegram sent
+  
   // Special requests
   specialRequests String?
   language        String        @default("th")
