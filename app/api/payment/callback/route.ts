@@ -48,9 +48,11 @@ export async function POST(request: NextRequest) {
       // Payment successful
       if (bookingId) {
         try {
-          await prisma.booking.update({
+          // Update booking status to PAID
+          const booking = await prisma.booking.update({
             where: { bookingId },
             data: {
+              status: 'CONFIRMED',
               paymentStatus: 'PAID',
               paidAt: new Date(),
               updatedAt: new Date(),
@@ -58,6 +60,78 @@ export async function POST(request: NextRequest) {
           })
 
           console.log(`Booking ${bookingId} payment confirmed - Status: ${StatusName}`)
+
+          // Send confirmation email
+          try {
+            console.log('Sending confirmation email to:', booking.customerEmail)
+            
+            const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/send-booking-email`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                customerEmail: booking.customerEmail,
+                customerName: booking.customerName,
+                customerSurname: booking.customerSurname,
+                bookingId: booking.bookingId,
+                origin: booking.origin,
+                destination: booking.destination,
+                originPlace: booking.originPlace,
+                destinationPlace: booking.destinationPlace,
+                originFlightNumber: booking.originFlightNumber,
+                destinationFlightNumber: booking.destinationFlightNumber,
+                date: booking.date,
+                time: booking.time,
+                carType: booking.carType,
+                price: booking.price,
+                paymentMethod: booking.paymentMethod
+              })
+            })
+            
+            if (emailResponse.ok) {
+              console.log('Confirmation email sent successfully')
+            } else {
+              console.error('Failed to send confirmation email:', await emailResponse.text())
+            }
+          } catch (emailError) {
+            console.error('Error sending confirmation email:', emailError)
+          }
+
+          // Send Telegram notification
+          try {
+            console.log('Sending Telegram notification for booking:', booking.bookingId)
+            
+            const telegramResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/telegram`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                bookingId: booking.bookingId,
+                customerName: booking.customerName,
+                customerSurname: booking.customerSurname,
+                customerEmail: booking.customerEmail,
+                customerPhone: booking.customerPhone,
+                origin: booking.origin,
+                destination: booking.destination,
+                originPlace: booking.originPlace,
+                destinationPlace: booking.destinationPlace,
+                originFlightNumber: booking.originFlightNumber,
+                destinationFlightNumber: booking.destinationFlightNumber,
+                date: booking.date,
+                time: booking.time,
+                carType: booking.carType,
+                price: booking.price,
+                paymentMethod: booking.paymentMethod
+              })
+            })
+            
+            if (telegramResponse.ok) {
+              console.log('Telegram notification sent successfully')
+            } else {
+              console.error('Failed to send Telegram notification:', await telegramResponse.text())
+            }
+          } catch (telegramError) {
+            console.error('Error sending Telegram notification:', telegramError)
+          }
+
         } catch (error) {
           console.error('Error updating booking:', error)
         }

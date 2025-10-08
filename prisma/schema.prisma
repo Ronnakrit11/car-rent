@@ -90,7 +90,7 @@ model Car {
 model Booking {
   id            String        @id @default(cuid())
   bookingId     String        @unique // Our custom booking ID like BK1234567890
-  status        BookingStatus @default(CONFIRMED)
+  status        BookingStatus @default(PENDING)
   
   // Customer information
   userId        String?

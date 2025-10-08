@@ -8,7 +8,8 @@ export async function POST(request: NextRequest) {
     // Generate booking ID
     const bookingId = `BK${Date.now()}`
     
-    // Create booking in database
+    // Create booking in database with PENDING payment status
+    // Will be updated to PAID after PaySolutions confirms payment
     const booking = await prisma.booking.create({
       data: {
         bookingId,
@@ -27,12 +28,18 @@ export async function POST(request: NextRequest) {
         carType: bookingData.carType,
         price: bookingData.price,
         paymentMethod: bookingData.paymentMethod,
-        status: 'CONFIRMED',
-        paymentStatus: 'PAID',
-        paidAt: new Date()
+        status: 'PENDING', // Will be updated to CONFIRMED after payment
+        paymentStatus: 'PENDING', // Will be updated to PAID after payment
       }
     })
     
+    console.log('Booking created with PENDING status:', bookingId)
+    console.log('Notifications will be sent after payment confirmation')
+    
+    // NOTE: Email and Telegram notifications are now sent in callback handler
+    // after PaySolutions confirms successful payment
+    
+    /* MOVED TO CALLBACK HANDLER
     // Send confirmation email
     try {
       console.log('Attempting to send confirmation email to:', booking.customerEmail)
@@ -111,6 +118,7 @@ export async function POST(request: NextRequest) {
     } catch (telegramError) {
       console.error('Error sending Telegram notification:', telegramError)
     }
+    */
     
     return NextResponse.json({ 
       success: true, 
