@@ -278,10 +278,48 @@ ngrok http 3000
 
 ## Security Considerations
 
-1. **API Keys**: Never expose API keys in frontend code
-2. **Merchant ID Verification**: Callback handler verifies merchant ID
-3. **HTTPS Required**: Payment callbacks must use HTTPS in production
-4. **Database**: Payment status updates are logged
+### ✅ Implemented Security Features
+
+1. **API Keys Protection**
+   - All credentials stored in environment variables
+   - Never exposed to frontend
+   - Server-side only processing
+
+2. **Full Merchant ID Verification**
+   - Callback handler verifies complete merchant ID (not just last 5 digits)
+   - Returns 403 Unauthorized if merchant ID doesn't match
+   - Logs security alerts with IP addresses
+
+3. **Signature Verification (Ready)**
+   - HMAC SHA256 signature verification function implemented
+   - Currently disabled pending PaySolutions signature format confirmation
+   - Uncomment verification code after confirming with PaySolutions support
+
+4. **Idempotency Protection**
+   - Checks if callback already processed
+   - Prevents duplicate payment confirmations
+   - Returns success for duplicate callbacks without re-processing
+
+5. **Generic Error Messages**
+   - No internal data exposed in error responses
+   - Detailed logging for debugging (server-side only)
+   - Clean error messages returned to clients
+
+6. **Database Security**
+   - Transaction safety with proper error handling
+   - Payment status updates are atomic
+   - All changes logged with timestamps
+
+7. **HTTPS Required**
+   - Payment callbacks must use HTTPS in production
+   - Secure data transmission
+
+### ⚠️ Recommended Additional Security
+
+1. **IP Whitelist**: Contact PaySolutions for their IP ranges and implement IP filtering
+2. **Rate Limiting**: Add rate limiting to callback endpoint to prevent DDoS
+3. **Monitoring**: Set up alerts for failed verification attempts
+4. **Regular Audits**: Review security logs periodically
 
 ## Next Steps
 

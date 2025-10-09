@@ -261,7 +261,9 @@ export default function DashboardPage() {
         throw new Error('Failed to fetch bookings')
       }
       const data = await response.json()
-      setBookings(data)
+      // Filter to show only paid bookings
+      const paidBookings = data.filter((booking: any) => booking.paymentStatus === 'PAID')
+      setBookings(paidBookings)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {

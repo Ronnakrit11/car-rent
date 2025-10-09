@@ -1,5 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import crypto from 'crypto'
+
+/**
+ * Verify PaySolutions callback signature
+ * This prevents unauthorized fake callbacks from updating payment status
+ */
+function verifyPaySolutionsSignature(body: any): boolean {
+  const secretKey = process.env.PAYSOLUTION_SECRETKEY || ''
+  
+  // Extract signature from callback (PaySolutions may send as 'signature', 'Signature', or 'sign')
+  const receivedSignature = body.signature || body.Signature || body.sign
+  
+  if (!receivedSignature) {
+    console.warn('⚠️ No signature received from PaySolutions callback')
+    // NOTE: If PaySolutions doesn't send signature, this check will always fail
+    // Contact PaySolutions support to confirm signature field name and format
+    return false
+  }
+  
+  // Build signature string according to PaySolutions specification
+  // Format may vary - common patterns:
+  // 1. merchantId + refno + status + total
+  // 2. merchantId + orderNo + total + status
+  // TODO: Confirm exact signature format with PaySolutions support
+  const signString = `${body.MerchantID || body.merchantid}${body.ReferenceNo || body.refno}${body.Status || body.status}${body.Total || body.total}`
+  
+  // Generate expected signature using HMAC SHA256
+  const expectedSignature = crypto
+    .createHmac('sha256', secretKey)
+    .update(signString)
+    .digest('hex')
+  
+  const isValid = expectedSignature.toLowerCase() === receivedSignature.toLowerCase()
+  
+  if (!isValid) {
+    console.error('❌ Signature verification FAILED!')
+    console.error('Sign string:', signString)
+    console.error('Expected:', expectedSignature)
+    console.error('Received:', receivedSignature)
+  } else {
+    console.log('✅ Signature verified successfully')
+  }
+  
+  return isValid
+}
 
 // PaySolutions callback handler (Postback URL)
 export async function POST(request: NextRequest) {
@@ -53,15 +98,33 @@ export async function POST(request: NextRequest) {
       ProductDetail
     })
 
-    // Verify merchant ID (last 5 digits)
-    const lastFiveDigits = process.env.PAYSOLUTION_MERCHANTID?.slice(-5) || ''
-    if (MerchantID && !MerchantID.endsWith(lastFiveDigits)) {
-      console.error('Invalid merchant ID:', MerchantID)
+    // SECURITY: Verify merchant ID (full match)
+    const expectedMerchantId = process.env.PAYSOLUTION_MERCHANTID || ''
+    if (!MerchantID || MerchantID !== expectedMerchantId) {
+      console.error('❌ SECURITY ALERT: Invalid merchant ID')
+      console.error('Expected:', expectedMerchantId)
+      console.error('Received:', MerchantID)
+      console.error('Request IP:', request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown')
       return NextResponse.json(
-        { error: 'Invalid merchant ID' },
-        { status: 400 }
+        { error: 'Unauthorized' },
+        { status: 403 }
       )
     }
+    console.log('✅ Merchant ID verified')
+
+    // SECURITY: Verify callback signature
+    // NOTE: Temporarily disabled until PaySolutions confirms signature format
+    // Uncomment after confirming with PaySolutions support
+    /*
+    if (!verifyPaySolutionsSignature(body)) {
+      console.error('❌ SECURITY ALERT: Invalid signature')
+      console.error('Request IP:', request.headers.get('x-forwarded-for') || 'unknown')
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 403 }
+      )
+    }
+    */
 
     // Extract booking ID from ProductDetail
     // Format: "[BKxxxxxxxxxx] Car Rental Booking"
@@ -72,21 +135,45 @@ export async function POST(request: NextRequest) {
     console.log('Extracted bookingId:', bookingId)
     
     if (!bookingId) {
-      console.error('CRITICAL: Could not extract bookingId from ProductDetail')
+      console.error('❌ CRITICAL: Could not extract bookingId from ProductDetail')
       console.error('ProductDetail value:', ProductDetail)
       console.error('All body fields:', Object.keys(body))
+      console.error('Request IP:', request.headers.get('x-forwarded-for') || 'unknown')
+      // SECURITY: Don't expose internal data structure
       return NextResponse.json({
         success: false,
-        error: 'Could not extract bookingId',
-        productDetail: ProductDetail,
-        receivedFields: Object.keys(body)
-      })
+        error: 'Invalid request'
+      }, { status: 400 })
     }
 
     if (Status === 'CP' || StatusName === 'COMPLETE') {
       // Payment successful
       if (bookingId) {
         try {
+          // SECURITY: Check for duplicate callback (Idempotency)
+          const existingBooking = await prisma.booking.findUnique({
+            where: { bookingId }
+          })
+
+          if (!existingBooking) {
+            console.error('❌ Booking not found:', bookingId)
+            return NextResponse.json({
+              success: false,
+              error: 'Booking not found'
+            }, { status: 404 })
+          }
+
+          // If already paid, this is a duplicate callback - just acknowledge it
+          if (existingBooking!.paymentStatus === 'PAID') {
+            console.log('⚠️ Duplicate callback detected - booking already paid:', bookingId)
+            console.log('Original payment time:', existingBooking!.paidAt)
+            return NextResponse.json({
+              success: true,
+              message: 'Already processed',
+              bookingId: existingBooking!.bookingId
+            })
+          }
+
           // Update booking status to PAID and mark that we'll send notifications
           const booking = await prisma.booking.update({
             where: { bookingId },
@@ -104,7 +191,9 @@ export async function POST(request: NextRequest) {
             bookingId: booking.bookingId,
             status: booking.status,
             paymentStatus: booking.paymentStatus,
-            customerEmail: booking.customerEmail
+            paidAt: booking.paidAt,
+            notificationsSent: booking.notificationsSent,
+            updatedAt: booking.updatedAt
           })
 
           // Send confirmation email
@@ -185,6 +274,11 @@ export async function POST(request: NextRequest) {
 
         } catch (error) {
           console.error('❌ Error updating booking or sending notifications:', error)
+          // SECURITY: Don't expose internal error details
+          return NextResponse.json({
+            success: false,
+            error: 'Internal server error'
+          }, { status: 500 })
         }
       } else {
         console.error('⚠️ No bookingId found, skipping notification')
@@ -193,17 +287,39 @@ export async function POST(request: NextRequest) {
       // Payment failed or cancelled
       if (bookingId) {
         try {
-          await prisma.booking.update({
-            where: { bookingId },
-            data: {
-              paymentStatus: 'FAILED',
-              updatedAt: new Date(),
-            }
+          // Check if booking exists first
+          const existingBooking = await prisma.booking.findUnique({
+            where: { bookingId }
           })
-          
-          console.log(`Booking ${bookingId} payment failed - Status: ${StatusName}`)
+
+          if (!existingBooking) {
+            console.error('❌ Booking not found for failed payment:', bookingId)
+            return NextResponse.json({
+              success: false,
+              error: 'Booking not found'
+            }, { status: 404 })
+          }
+
+          // Only update if not already in failed state
+          if (existingBooking!.paymentStatus !== 'FAILED') {
+            await prisma.booking.update({
+              where: { bookingId },
+              data: {
+                paymentStatus: 'FAILED',
+                updatedAt: new Date(),
+              }
+            })
+            console.log(`✅ Booking ${bookingId} payment failed - Status: ${StatusName}`)
+          } else {
+            console.log('⚠️ Duplicate failed callback - already marked as failed')
+          }
         } catch (error) {
-          console.error('Error updating booking:', error)
+          console.error('❌ Error updating failed booking:', error)
+          // SECURITY: Don't expose error details
+          return NextResponse.json({
+            success: false,
+            error: 'Internal server error'
+          }, { status: 500 })
         }
       }
     }
@@ -214,9 +330,11 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('Error processing payment postback:', error)
+    console.error('❌ Error processing payment postback:', error)
+    console.error('Request IP:', request.headers.get('x-forwarded-for') || 'unknown')
+    // SECURITY: Generic error message - don't expose internal details
     return NextResponse.json(
-      { error: 'Failed to process postback' },
+      { error: 'Internal server error' },
       { status: 500 }
     )
   }
