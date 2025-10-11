@@ -194,6 +194,17 @@ const translations = {
     'footer.phone': 'โทรหาเรา',
     'footer.email': 'อีเมล',
     'footer.line': 'ติดต่อผ่าน LINE',
+    
+    // Bottom Navigation
+    'nav.booking': 'ดูการจอง',
+    'nav.home': 'หน้าหลัก',
+    'nav.contact': 'ติดต่อเรา',
+    'nav.booking.check': 'ตรวจสอบการจอง',
+    'nav.booking.id.label': 'กรอกหมายเลขการจอง (Booking ID)',
+    'nav.booking.id.placeholder': 'เช่น BK1234567890',
+    'nav.booking.search': 'ค้นหา',
+    'nav.contact.title': 'ติดต่อเรา',
+    'nav.contact.call': 'โทรหาเรา',
   },
   en: {
     // Header
@@ -372,6 +383,17 @@ const translations = {
     'footer.phone': 'Call Us',
     'footer.email': 'Email',
     'footer.line': 'Contact via LINE',
+    
+    // Bottom Navigation
+    'nav.booking': 'View Booking',
+    'nav.home': 'Home',
+    'nav.contact': 'Contact Us',
+    'nav.booking.check': 'Check Booking',
+    'nav.booking.id.label': 'Enter Booking ID',
+    'nav.booking.id.placeholder': 'e.g. BK1234567890',
+    'nav.booking.search': 'Search',
+    'nav.contact.title': 'Contact Us',
+    'nav.contact.call': 'Call Us',
   },
   ko: {
     // Header
@@ -554,6 +576,17 @@ const translations = {
     'footer.phone': '전화 문의',
     'footer.email': '이메일',
     'footer.line': 'LINE으로 문의',
+    
+    // Bottom Navigation
+    'nav.booking': '예약 확인',
+    'nav.home': '홈',
+    'nav.contact': '문의하기',
+    'nav.booking.check': '예약 확인',
+    'nav.booking.id.label': '예약 번호 입력',
+    'nav.booking.id.placeholder': '예: BK1234567890',
+    'nav.booking.search': '검색',
+    'nav.contact.title': '문의하기',
+    'nav.contact.call': '전화 문의',
   },
   zh: {
     // Header
@@ -736,6 +769,17 @@ const translations = {
     'footer.phone': '致电我们',
     'footer.email': '电子邮件',
     'footer.line': '通过LINE联系',
+    
+    // Bottom Navigation
+    'nav.booking': '查看预订',
+    'nav.home': '首页',
+    'nav.contact': '联系我们',
+    'nav.booking.check': '检查预订',
+    'nav.booking.id.label': '输入预订号',
+    'nav.booking.id.placeholder': '例如 BK1234567890',
+    'nav.booking.search': '搜索',
+    'nav.contact.title': '联系我们',
+    'nav.contact.call': '致电我们',
   },
   hi: {
     // Header
@@ -918,6 +962,17 @@ const translations = {
     'footer.phone': 'हमें कॉल करें',
     'footer.email': 'ईमेल',
     'footer.line': 'LINE के माध्यम से संपर्क करें',
+    
+    // Bottom Navigation
+    'nav.booking': 'बुकिंग देखें',
+    'nav.home': 'होम',
+    'nav.contact': 'संपर्क करें',
+    'nav.booking.check': 'बुकिंग जांचें',
+    'nav.booking.id.label': 'बुकिंग आईडी दर्ज करें',
+    'nav.booking.id.placeholder': 'उदा. BK1234567890',
+    'nav.booking.search': 'खोजें',
+    'nav.contact.title': 'संपर्क करें',
+    'nav.contact.call': 'हमें कॉल करें',
   },
 }
 

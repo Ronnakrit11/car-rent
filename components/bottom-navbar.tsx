@@ -13,10 +13,12 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLanguage } from '@/contexts/language-context'
 
 export function BottomNavbar() {
   const router = useRouter()
   const pathname = usePathname()
+  const { t } = useLanguage()
   const [showBookingDialog, setShowBookingDialog] = useState(false)
   const [showContactDialog, setShowContactDialog] = useState(false)
   const [bookingId, setBookingId] = useState('')
@@ -89,7 +91,7 @@ export function BottomNavbar() {
                 </div>
               </div>
               <span className="text-sm font-bold text-white whitespace-nowrap drop-shadow-md">
-                ดูการจอง
+                {t('nav.booking')}
               </span>
             </button>
 
@@ -113,7 +115,7 @@ export function BottomNavbar() {
                 </div>
               </div>
               <span className="text-sm font-bold text-white mt-2.5 whitespace-nowrap drop-shadow-md">
-                หน้าหลัก
+                {t('nav.home')}
               </span>
             </button>
 
@@ -135,7 +137,7 @@ export function BottomNavbar() {
                 </div>
               </div>
               <span className="text-sm font-bold text-yellow-300 whitespace-nowrap drop-shadow-md">
-                ติดต่อเรา
+                {t('nav.contact')}
               </span>
             </button>
           </div>
@@ -147,17 +149,17 @@ export function BottomNavbar() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-center">
-              ตรวจสอบการจอง
+              {t('nav.booking.check')}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="bookingId" className="text-sm font-medium">
-                กรอกหมายเลขการจอง (Booking ID)
+                {t('nav.booking.id.label')}
               </Label>
               <Input
                 id="bookingId"
-                placeholder="เช่น BK1234567890"
+                placeholder={t('nav.booking.id.placeholder')}
                 value={bookingId}
                 onChange={(e) => setBookingId(e.target.value)}
                 onKeyDown={(e) => {
@@ -177,14 +179,14 @@ export function BottomNavbar() {
                 }}
                 className="flex-1"
               >
-                ยกเลิก
+                {t('common.cancel')}
               </Button>
               <Button
                 onClick={handleViewBooking}
                 disabled={!bookingId.trim()}
                 className="flex-1 bg-blue-600 hover:bg-blue-700"
               >
-                ค้นหา
+                {t('nav.booking.search')}
               </Button>
             </div>
           </div>
@@ -197,7 +199,7 @@ export function BottomNavbar() {
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-center flex items-center justify-center gap-2">
               <Headphones className="h-6 w-6 text-blue-600" />
-              ติดต่อเรา
+              {t('nav.contact.title')}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
@@ -270,7 +272,7 @@ export function BottomNavbar() {
                   <Phone className="h-5 w-5" />
                 </div>
                 <div className="text-left">
-                  <p className="text-xs text-gray-500">โทรหาเรา</p>
+                  <p className="text-xs text-gray-500">{t('nav.contact.call')}</p>
                   <p className="text-lg font-bold tracking-wide">098-888-9999</p>
                 </div>
               </a>
