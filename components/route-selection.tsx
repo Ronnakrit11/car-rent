@@ -149,8 +149,28 @@ const carModels = {
 
 export function RouteSelection() {
   const { bookingData, updateBookingData } = useBooking()
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const router = useRouter()
+  
+  // Helper function to get localized name
+  // Tries to get translation from language context first, then falls back to Thai name from database
+  const getLocalizedName = (item: any) => {
+    if (!item) return ''
+    
+    // If item has a value field, try to get translation using it as a key
+    if (item.value) {
+      const translationKey = `location.${item.value}`
+      const translated = t(translationKey)
+      
+      // If translation exists (not returning the key itself), use it
+      if (translated !== translationKey) {
+        return translated
+      }
+    }
+    
+    // Fallback to Thai name from database
+    return item.name || ''
+  }
   const [routes, setRoutes] = React.useState<Route[]>([])
   const [vehicles, setVehicles] = React.useState<Vehicle[]>([])
   const [loading, setLoading] = React.useState(true)
@@ -452,7 +472,7 @@ export function RouteSelection() {
                             ) : (
                               <MapPin className="h-4 w-4" />
                             )}
-                            <span>{origin.name}</span>
+                            <span>{getLocalizedName(origin)}</span>
                           </div>
                         </SelectItem>
                       ))
@@ -557,7 +577,7 @@ export function RouteSelection() {
                               ) : (
                                 <MapPin className="h-4 w-4" />
                               )}
-                              <span>{dest.name}</span>
+                              <span>{getLocalizedName(dest)}</span>
                             </div>
                           </SelectItem>
                         ))
@@ -746,7 +766,7 @@ export function RouteSelection() {
                         <div className="relative w-full h-32 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
                           {/* Province Name */}
                           <span className="text-2xl font-bold text-white drop-shadow-lg">
-                            {province.name}
+                            {getLocalizedName(province)}
                           </span>
                         </div>
                       </button>

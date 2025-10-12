@@ -40,8 +40,8 @@ model Route {
 
 model Origin {
   id          String   @id @default(cuid())
-  name        String   // Display name (e.g., "สุวรรณภูมิ")
-  value       String   @unique // Unique identifier (e.g., "suvarnabhumi")
+  name        String   // Display name (e.g., "สุวรรณภูมิ") - Thai only, admin will add
+  value       String   @unique // Unique identifier (e.g., "suvarnabhumi") - used for translation key
   icon        String   @default("plane") // plane, map-pin
   active      Boolean  @default(true)
   order       Int      @default(0) // For sorting
@@ -53,8 +53,8 @@ model Origin {
 
 model Destination {
   id          String   @id @default(cuid())
-  name        String   // Display name (e.g., "พัทยา")
-  value       String   // Identifier (e.g., "pattaya")
+  name        String   // Display name (e.g., "พัทยา") - Thai only, admin will add
+  value       String   // Identifier (e.g., "pattaya") - used for translation key
   originValue String   // Which origin this belongs to (e.g., "suvarnabhumi")
   icon        String   @default("map-pin")
   active      Boolean  @default(true)
@@ -255,9 +255,10 @@ enum DriverApplicationStatus {
 
 model Province {
   id          String   @id @default(cuid())
-  name        String   @unique // ชื่อจังหวัด (e.g., "กรุงเทพ")
+  name        String   @unique // ชื่อจังหวัด (e.g., "กรุงเทพ") - Thai only, admin will add
+  value       String?  @unique // Unique identifier (e.g., "bangkok") - used for translation key, optional for backward compatibility
   imageUrl    String   // รูปโฆษณาจังหวัด (Vercel Blob URL)
-  description String   @db.Text // รายละเอียดสถานที่ท่องเที่ยว
+  description String   @db.Text // รายละเอียดสถานที่ท่องเที่ยว (Thai only)
   active      Boolean  @default(true)
   order       Int      @default(0) // สำหรับจัดลำดับการแสดง
   createdAt   DateTime @default(now())
