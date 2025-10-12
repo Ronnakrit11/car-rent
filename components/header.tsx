@@ -19,7 +19,8 @@ export function Header() {
     en: 'ENG',
     ko: '한국어',
     zh: '中文',
-    hi: 'हिन्दी'
+    hi: 'हिन्दी',
+    ja: '日本語'
   }
 
   const handleLanguageChange = (lang: Language) => {
@@ -70,6 +71,9 @@ export function Header() {
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => handleLanguageChange('hi')}>
                   हिन्दी
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleLanguageChange('ja')}>
+                  日本語
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

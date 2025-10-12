@@ -371,7 +371,7 @@ export function RouteSelection() {
                 <span className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
                   <MapPin className="h-4 w-4" />
                 </span>
-                {serviceType === "transfer" ? "รับ-ส่ง" : "1วัน (8 ชม.)"}
+                {serviceType === "transfer" ? t('routes.service.transfer') : t('routes.service.daily')}
               </CardTitle>
               
               {/* Service Type Tabs */}
@@ -389,7 +389,7 @@ export function RouteSelection() {
                       : "text-gray-500 hover:text-gray-700"
                   )}
                 >
-                  รับ-ส่ง
+                  {t('routes.service.transfer')}
                   {serviceType === "transfer" && (
                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
                   )}
@@ -410,7 +410,7 @@ export function RouteSelection() {
                       : "text-gray-500 hover:text-gray-700"
                   )}
                 >
-                  1วัน (8 ชม.)
+                  {t('routes.service.daily')}
                   {serviceType === "daily" && (
                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
                   )}

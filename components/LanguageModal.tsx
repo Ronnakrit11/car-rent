@@ -11,6 +11,7 @@ const languages = [
   { code: 'zh' as Language, name: 'Chinese', flagImage: '/5.png', label: '中文' },
   { code: 'ko' as Language, name: 'Korean', flagImage: '/6.png', label: '한국어' },
   { code: 'hi' as Language, name: 'Hindi', flagImage: '/7.png', label: 'हिंदी' },
+  { code: 'ja' as Language, name: 'Japanese', flagImage: '/japan.png', label: '日本語' },
 ]
 
 export default function LanguageModal() {
@@ -92,8 +93,8 @@ export default function LanguageModal() {
               ))}
             </div>
             
-            {/* Second Row: Chinese, Korean, Hindi */}
-            <div className="grid grid-cols-3 gap-3">
+            {/* Second Row: Chinese, Korean, Hindi, Japanese */}
+            <div className="grid grid-cols-4 gap-3">
               {languages.slice(2).map((lang) => (
                 <button
                   key={lang.code}

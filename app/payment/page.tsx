@@ -396,7 +396,7 @@ export default function PaymentPage() {
             <CardContent className="space-y-5">
               <div className="mb-4">
                 <p className="text-sm text-gray-600">
-                  เลือกช่องทางการชำระเงินที่ต้องการ
+                  {t('payment.select.method')}
                 </p>
               </div>
               
@@ -413,8 +413,8 @@ export default function PaymentPage() {
                       <Smartphone className="h-6 w-6 text-green-600" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">พร้อมเพย์ (PromptPay)</p>
-                      <p className="text-sm text-gray-500">ชำระผ่าน QR Code พร้อมเพย์</p>
+                      <p className="font-semibold text-gray-900">{t('payment.method.promptpay.full')}</p>
+                      <p className="text-sm text-gray-500">{t('payment.method.promptpay.desc')}</p>
                     </div>
                   </Label>
                 </div>
@@ -431,8 +431,8 @@ export default function PaymentPage() {
                       <CreditCard className="h-6 w-6 text-blue-600" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">บัตรเครดิต/เดบิต</p>
-                      <p className="text-sm text-gray-500">Visa, Mastercard, JCB</p>
+                      <p className="font-semibold text-gray-900">{t('payment.method.card')}</p>
+                      <p className="text-sm text-gray-500">{t('payment.method.card.desc')}</p>
                     </div>
                   </Label>
                 </div>
@@ -449,8 +449,8 @@ export default function PaymentPage() {
                       <Smartphone className="h-6 w-6 text-orange-600" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">TrueMoney Wallet</p>
-                      <p className="text-sm text-gray-500">ชำระผ่าน TrueMoney Wallet</p>
+                      <p className="font-semibold text-gray-900">{t('payment.method.truewallet')}</p>
+                      <p className="text-sm text-gray-500">{t('payment.method.truewallet.desc')}</p>
                     </div>
                   </Label>
                 </div>
@@ -467,8 +467,8 @@ export default function PaymentPage() {
                       <CreditCard className="h-6 w-6 text-sky-600" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">Alipay</p>
-                      <p className="text-sm text-gray-500">ชำระผ่าน Alipay</p>
+                      <p className="font-semibold text-gray-900">{t('payment.method.alipay')}</p>
+                      <p className="text-sm text-gray-500">{t('payment.method.alipay.desc')}</p>
                     </div>
                   </Label>
                 </div>
