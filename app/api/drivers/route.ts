@@ -120,6 +120,9 @@ export async function PATCH(request: Request) {
       data: {
         status,
         rejectionReason: status === 'REJECTED' ? rejectionReason : null
+      },
+      include: {
+        cars: true
       }
     });
 

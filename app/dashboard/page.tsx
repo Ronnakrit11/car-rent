@@ -109,9 +109,16 @@ interface DriverApplication {
   phone: string
   lineId: string
   idCardImageUrl: string
-  carImageUrl: string
-  carModel: string
-  carYear: string
+  carImageUrl?: string
+  carModel?: string
+  carYear?: string
+  cars?: Array<{
+    id: string
+    carImageUrl: string
+    carType: string
+    carModel: string
+    carYear: string
+  }>
   status: 'PENDING' | 'APPROVED' | 'REJECTED' 
   rejectionReason?: string | null
   createdAt: string
@@ -293,7 +300,8 @@ export default function DashboardPage() {
       const response = await fetch('/api/drivers')
       if (response.ok) {
         const data = await response.json()
-        setDriverApplications(data.filter((application: any) => application.status === 'PENDING'))
+        // Fetch all driver applications (no filter) so both PENDING and APPROVED are available
+        setDriverApplications(data)
       }
     } catch (error) {
       console.error('Error fetching driver applications:', error)
