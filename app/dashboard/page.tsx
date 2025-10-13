@@ -753,6 +753,29 @@ export default function DashboardPage() {
     }
   }
 
+  // ฟังก์ชันแปลงชื่อต้นทาง/ปลายทางเป็นภาษาไทย
+  const getLocationDisplayName = (locationKey: string) => {
+    const locationMap: { [key: string]: string } = {
+      // สนามบิน
+      'suvarnabhumi': 'สนามบินสุวรรณภูมิ',
+      'donmueang': 'สนามบินดอนเมือง',
+      'suvarnabhumi-donmueang': 'สนามบินสุวรรณภูมิ/ดอนเมือง',
+      
+      // จังหวัด/เมือง
+      'pattaya': 'พัทยา',
+      'banphe-huahin': 'ท่าเรือบ้านเพ / หัวหิน',
+      'banphe-port': 'ท่าเรือบ้านเพ',
+      'in-city': 'ในเมือง (กรุงเทพฯ)',
+      
+      // พื้นที่
+      'samutprakarn-thonglor-sukhumvit': 'สมุทรปราการ / ทองหล่อ / สุขุมวิท',
+      'donmueang-jaengwattana-bangkhen-charoennakorn': 'ดอนเมือง / แจ้งวัฒนะ / บางเขน / เจริญนคร',
+      'pattaya-jaengwattana-bangkhen-charoennakorn': 'พัทยา / แจ้งวัฒนะ / บางเขน / เจริญนคร',
+    }
+    
+    return locationMap[locationKey] || locationKey
+  }
+
   const getPaymentMethodDisplayName = (method: string) => {
     switch (method) {
       case 'promptpay': return 'พร้อมเพย์'
@@ -1718,6 +1741,52 @@ export default function DashboardPage() {
                               </Badge>
                             </div>
 
+                            {/* เส้นทาง */}
+                            {(booking.origin || booking.destination) && (
+                              <div className="mb-4 p-4 bg-indigo-50 rounded-lg border border-indigo-200">
+                                <p className="text-xs text-gray-600 font-semibold mb-3">📍 เส้นทาง</p>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                  {booking.origin && (
+                                    <div className="flex items-start gap-2">
+                                      <div className="flex-shrink-0 mt-1">
+                                        <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs font-bold">
+                                          A
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <p className="text-xs text-gray-500">ต้นทาง</p>
+                                        <p className="font-semibold text-gray-900 text-sm">
+                                          {getLocationDisplayName(booking.origin)}
+                                        </p>
+                                        {booking.originPlace && (
+                                          <p className="text-xs text-gray-600 mt-0.5">{booking.originPlace}</p>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                  
+                                  {booking.destination && (
+                                    <div className="flex items-start gap-2">
+                                      <div className="flex-shrink-0 mt-1">
+                                        <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs font-bold">
+                                          B
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <p className="text-xs text-gray-500">ปลายทาง</p>
+                                        <p className="font-semibold text-gray-900 text-sm">
+                                          {getLocationDisplayName(booking.destination)}
+                                        </p>
+                                        {booking.destinationPlace && (
+                                          <p className="text-xs text-gray-600 mt-0.5">{booking.destinationPlace}</p>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 p-4 bg-blue-50 rounded-lg">
                               <div>
                                 <p className="text-xs text-gray-600 font-semibold mb-2">ข้อมูลงาน</p>
@@ -1748,8 +1817,14 @@ export default function DashboardPage() {
                             </div>
 
                             {booking.pickupLocation && (
+                              <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg mb-3">
+                                <span className="font-semibold">จุดรับลูกค้า:</span> {booking.pickupLocation}
+                              </div>
+                            )}
+
+                            {booking.dropoffLocation && (
                               <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
-                                <span className="font-semibold">จุดรับ:</span> {booking.pickupLocation}
+                                <span className="font-semibold">จุดส่งลูกค้า:</span> {booking.dropoffLocation}
                               </div>
                             )}
                           </div>
