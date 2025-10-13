@@ -145,7 +145,14 @@ export async function GET(request: NextRequest) {
       const booking = await prisma.booking.findUnique({
         where: {
           bookingId: bookingId
-        }
+        },
+        include: {
+          driver: {
+            include: {
+              cars: true
+            }
+          }
+        } as any
       })
       if (!booking) {
         return NextResponse.json(
@@ -159,7 +166,14 @@ export async function GET(request: NextRequest) {
       const bookings = await prisma.booking.findMany({
         orderBy: {
           createdAt: 'desc'
-        }
+        },
+        include: {
+          driver: {
+            include: {
+              cars: true
+            }
+          }
+        } as any
       })
       return NextResponse.json(bookings)
     }

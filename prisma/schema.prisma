@@ -144,6 +144,10 @@ model Booking {
   carId         String?
   car           Car?          @relation(fields: [carId], references: [id])
   
+  // Driver assignment
+  driverId      String?
+  driver        DriverApplication? @relation(fields: [driverId], references: [id])
+  
   // Trip details
   date          String        // Date as string for simplicity
   time          String        // Time as string
@@ -224,6 +228,8 @@ model DriverApplication {
   rejectionReason String?                   // Optional reason for rejection
   
   cars            DriverCar[]               // Multiple cars
+  availability    DriverAvailability[]      // Daily availability confirmations
+  bookings        Booking[]                 // Assigned bookings/jobs
   
   createdAt       DateTime                  @default(now())
   updatedAt       DateTime                  @updatedAt
@@ -251,6 +257,22 @@ enum DriverApplicationStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+model DriverAvailability {
+  id                    String              @id @default(cuid())
+  driverApplicationId   String
+  driverApplication     DriverApplication   @relation(fields: [driverApplicationId], references: [id], onDelete: Cascade)
+  
+  date                  String              // วันที่ที่ยืนยันสำหรับ (format: YYYY-MM-DD)
+  isAvailable           Boolean             // true = ว่าง, false = ไม่ว่าง
+  confirmedAt           DateTime            @default(now()) // เวลาที่ยืนยัน
+  
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@unique([driverApplicationId, date])
+  @@map("driver_availability")
 }
 
 model Province {

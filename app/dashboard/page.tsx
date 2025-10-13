@@ -30,7 +30,9 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  MapPinned
+  MapPinned,
+  ClipboardList,
+  Phone
 } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
@@ -90,6 +92,19 @@ interface Booking {
   }
   car: {
     name: string
+  } | null
+  driverId?: string | null
+  driver?: {
+    id: string
+    firstName: string
+    lastName: string
+    phone: string
+    cars?: Array<{
+      id: string
+      carType: string
+      carModel: string
+      carYear: string
+    }>
   } | null
 }
 
@@ -154,6 +169,13 @@ export default function DashboardPage() {
   const [showApplicationDialog, setShowApplicationDialog] = useState(false)
   const [showRejectDialog, setShowRejectDialog] = useState(false)
   const [rejectionReason, setRejectionReason] = useState('')
+  
+  // Job assignment states
+  const [showDriverSelectionModal, setShowDriverSelectionModal] = useState(false)
+  const [selectedBookingForAssignment, setSelectedBookingForAssignment] = useState<any | null>(null)
+  const [availableDrivers, setAvailableDrivers] = useState<DriverApplication[]>([])
+  const [loadingDrivers, setLoadingDrivers] = useState(false)
+  const [assigningDriver, setAssigningDriver] = useState(false)
   
   // Filter and search states
   const [searchQuery, setSearchQuery] = useState('')
@@ -455,6 +477,97 @@ export default function DashboardPage() {
     }
   }
 
+  const convertBookingDateToYYYYMMDD = (dateString: string) => {
+    try {
+      // Check if it's Thai date format like "30/9/2568" or "14/10/2025"
+      if (dateString.includes('/')) {
+        const parts = dateString.split('/')
+        if (parts.length === 3) {
+          const day = parts[0].padStart(2, '0')
+          const month = parts[1].padStart(2, '0')
+          let year = parts[2]
+          // Convert Buddhist year to Christian year if needed
+          if (parseInt(year) > 2500) {
+            year = String(parseInt(year) - 543)
+          }
+          return `${year}-${month}-${day}`
+        }
+      }
+      // If already in YYYY-MM-DD format or ISO format
+      if (dateString.includes('-')) {
+        const datePart = dateString.split('T')[0] // Handle ISO datetime
+        return datePart
+      }
+      return dateString
+    } catch (e) {
+      console.error('Error converting date:', dateString, e)
+      return dateString
+    }
+  }
+
+  const handleOpenDriverSelection = async (booking: any) => {
+    setSelectedBookingForAssignment(booking)
+    setShowDriverSelectionModal(true)
+    
+    // Convert booking date to YYYY-MM-DD format
+    const bookingDate = booking.date || booking.pickupDate
+    const formattedDate = convertBookingDateToYYYYMMDD(bookingDate)
+    
+    console.log('Original booking date:', bookingDate)
+    console.log('Formatted date for API:', formattedDate)
+    
+    // ดึงคนขับที่ว่างสำหรับวันนั้น
+    setLoadingDrivers(true)
+    try {
+      const response = await fetch(`/api/available-drivers?date=${formattedDate}`)
+      if (response.ok) {
+        const data = await response.json()
+        console.log('Available drivers:', data)
+        setAvailableDrivers(data.availableDrivers || [])
+      } else {
+        const errorData = await response.json()
+        console.error('API error:', errorData)
+        alert('ไม่สามารถดึงข้อมูลคนขับได้: ' + (errorData.error || 'Unknown error'))
+      }
+    } catch (error) {
+      console.error('Error fetching available drivers:', error)
+      alert('เกิดข้อผิดพลาดในการดึงข้อมูลคนขับ')
+    } finally {
+      setLoadingDrivers(false)
+    }
+  }
+
+  const handleAssignDriver = async (driverId: string) => {
+    if (!selectedBookingForAssignment) return
+
+    setAssigningDriver(true)
+    try {
+      // TODO: สร้าง API endpoint สำหรับจ่ายงาน
+      const response = await fetch('/api/assign-job', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: selectedBookingForAssignment.id,
+          driverId: driverId
+        })
+      })
+
+      if (response.ok) {
+        alert('จ่ายงานสำเร็จ!')
+        setShowDriverSelectionModal(false)
+        setSelectedBookingForAssignment(null)
+        fetchBookings() // Refresh bookings
+      } else {
+        alert('เกิดข้อผิดพลาดในการจ่ายงาน')
+      }
+    } catch (error) {
+      console.error('Error assigning driver:', error)
+      alert('เกิดข้อผิดพลาดในการจ่ายงาน')
+    } finally {
+      setAssigningDriver(false)
+    }
+  }
+
   const handleAddRoute = async () => {
     try {
       const response = await fetch('/api/routes', {
@@ -581,6 +694,8 @@ export default function DashboardPage() {
     { name: 'เส้นทาง', icon: Route },
     { name: 'สถานที่ท่องเที่ยว', icon: MapPinned },
     { name: 'การจอง', icon: Calendar },
+    { name: 'จ่ายงาน', icon: ClipboardList },
+    { name: 'ประวัติการจ่ายงาน', icon: CheckCircle },
     { name: 'คนขับ', icon: Users },
     { name: 'คำขอสมัคร', icon: UserPlus }
   ]
@@ -755,6 +870,56 @@ export default function DashboardPage() {
     }
     
     return matchesSearch && matchesDate
+  })
+
+  // Filter bookings for job assignment (tomorrow's bookings only)
+  const tomorrowBookings = bookings.filter((booking: any) => {
+    try {
+      // Get tomorrow's date (GMT+7)
+      const today = new Date()
+      const tomorrow = new Date(today)
+      tomorrow.setDate(tomorrow.getDate() + 1)
+      
+      const tomorrowYear = tomorrow.getFullYear()
+      const tomorrowMonth = String(tomorrow.getMonth() + 1).padStart(2, '0')
+      const tomorrowDay = String(tomorrow.getDate()).padStart(2, '0')
+      const tomorrowDateStr = `${tomorrowYear}-${tomorrowMonth}-${tomorrowDay}`
+      
+      // Check booking.date field (Thai date format like "30/9/2568" or "14/10/2025")
+      if (booking.date) {
+        if (booking.date.includes('/')) {
+          const parts = booking.date.split('/')
+          if (parts.length === 3) {
+            const day = parts[0].padStart(2, '0')
+            const month = parts[1].padStart(2, '0')
+            let year = parts[2]
+            // Convert Buddhist year to Christian year if needed
+            if (parseInt(year) > 2500) {
+              year = String(parseInt(year) - 543)
+            }
+            const bookingDateStr = `${year}-${month}-${day}`
+            return bookingDateStr === tomorrowDateStr
+          }
+        } else {
+          // ISO format
+          const bookingDateStr = new Date(booking.date).toISOString().split('T')[0]
+          return bookingDateStr === tomorrowDateStr
+        }
+      }
+      
+      // Check booking.pickupDate field
+      if (booking.pickupDate) {
+        const pickupDateStr = convertToThaiDateString(booking.pickupDate)
+        if (pickupDateStr) {
+          return pickupDateStr === tomorrowDateStr
+        }
+      }
+      
+      return false
+    } catch (e) {
+      console.error('Error filtering tomorrow bookings:', e)
+      return false
+    }
   })
 
   // Calculate statistics
@@ -1247,6 +1412,320 @@ export default function DashboardPage() {
             </div>
           )}
 
+          {activeTab === 'จ่ายงาน' && (
+            <div>
+              {/* Statistics Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">งานวันพรุ่งนี้</CardTitle>
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      <ClipboardList className="h-5 w-5 text-blue-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {tomorrowBookings.length}
+                    </div>
+                    <p className="text-sm text-gray-600">รายการจองวันพรุ่งนี้</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-yellow-50 to-amber-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">รอจ่ายงาน</CardTitle>
+                    <div className="p-2 bg-yellow-100 rounded-lg">
+                      <Clock className="h-5 w-5 text-yellow-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {tomorrowBookings.filter(b => b.status === 'confirmed' || b.status === 'pending').length}
+                    </div>
+                    <p className="text-sm text-gray-600">งานที่ยังไม่ได้จ่าย</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">จ่ายงานแล้ว</CardTitle>
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {tomorrowBookings.filter(b => b.status === 'assigned').length}
+                    </div>
+                    <p className="text-sm text-gray-600">งานที่จ่ายให้คนขับแล้ว</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Job Assignment List */}
+              <Card className="border-0 shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-t-lg">
+                  <div className="flex justify-between items-center">
+                    <CardTitle className="text-xl font-semibold text-gray-800">รายการจ่ายงาน - วันพรุ่งนี้</CardTitle>
+                    <Button 
+                      onClick={fetchBookings} 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex items-center gap-2 border-gray-300 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600"
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      รีเฟรช
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {loading ? (
+                    <div className="text-center py-8">
+                      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                      <p>Loading jobs...</p>
+                    </div>
+                  ) : tomorrowBookings.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      <ClipboardList className="h-16 w-16 mx-auto mb-4 opacity-30" />
+                      <p className="text-lg font-medium">ไม่มีงานวันพรุ่งนี้</p>
+                      <p className="text-sm text-gray-400 mt-2">งานจะปรากฏที่นี่เมื่อมีการจองสำหรับวันพรุ่งนี้</p>
+                    </div>
+                  ) : (
+                    <div className="p-6 space-y-4">
+                      {tomorrowBookings.map((booking: any) => (
+                        <div 
+                          key={booking.id} 
+                          className="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-md transition-all duration-200 hover:border-blue-200"
+                        >
+                          <div className="flex justify-between items-start mb-4">
+                            <div>
+                              <h3 className="font-bold text-xl text-gray-800">
+                                {booking.bookingNumber || booking.bookingId}
+                              </h3>
+                              <p className="text-sm text-gray-500 mt-1">
+                                {booking.customerName} {booking.customerSurname || ''}
+                              </p>
+                            </div>
+                            <Badge 
+                              className={
+                                booking.status === 'assigned'
+                                  ? 'bg-green-100 text-green-700 hover:bg-green-100'
+                                  : 'bg-yellow-100 text-yellow-700 hover:bg-yellow-100'
+                              }
+                            >
+                              {booking.status === 'assigned' ? 'จ่ายงานแล้ว' : 'รอจ่ายงาน'}
+                            </Badge>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-4">
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
+                                <Car className="h-4 w-4 text-blue-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs text-gray-500">ประเภทรถ</p>
+                                <p className="font-medium text-gray-900">
+                                  {getCarTypeDisplayName(booking.carType || '')}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center">
+                                <CalendarIcon className="h-4 w-4 text-purple-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs text-gray-500">วันที่รับ</p>
+                                <p className="font-medium text-gray-900">{booking.date || booking.pickupDate}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center">
+                                <DollarSign className="h-4 w-4 text-orange-600" />
+                              </div>
+                              <div>
+                                <p className="text-xs text-gray-500">ราคา</p>
+                                <p className="font-medium text-gray-900">{formatCurrency(booking.price || 0)}</p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                // View booking details
+                                alert(`Booking ID: ${booking.bookingNumber || booking.bookingId}`)
+                              }}
+                              className="flex items-center gap-2"
+                            >
+                              <Eye className="h-4 w-4" />
+                              ดูรายละเอียด
+                            </Button>
+                            {booking.status !== 'assigned' && (
+                              <Button
+                                size="sm"
+                                className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+                                onClick={() => handleOpenDriverSelection(booking)}
+                              >
+                                <UserPlus className="h-4 w-4" />
+                                จ่ายงานให้คนขับ
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'ประวัติการจ่ายงาน' && (
+            <div>
+              {/* Statistics Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">งานที่จ่ายแล้วทั้งหมด</CardTitle>
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {bookings.filter(b => b.driverId !== null).length}
+                    </div>
+                    <p className="text-sm text-gray-600">งานที่มอบหมายแล้ว</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">งานวันนี้</CardTitle>
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      <Calendar className="h-5 w-5 text-blue-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {bookings.filter(b => b.driverId !== null && b.date === convertToThaiDateString(new Date())).length}
+                    </div>
+                    <p className="text-sm text-gray-600">งานที่จ่ายวันนี้</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg bg-gradient-to-br from-purple-50 to-pink-50">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-700">คนขับทั้งหมด</CardTitle>
+                    <div className="p-2 bg-purple-100 rounded-lg">
+                      <Users className="h-5 w-5 text-purple-600" />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 mb-1">
+                      {new Set(bookings.filter(b => b.driverId !== null).map(b => b.driverId)).size}
+                    </div>
+                    <p className="text-sm text-gray-600">คนขับที่ได้รับงาน</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Job History List */}
+              <Card className="border-0 shadow-lg">
+                <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-t-lg">
+                  <div className="flex justify-between items-center">
+                    <CardTitle className="text-xl font-semibold text-gray-800">ประวัติการจ่ายงาน</CardTitle>
+                    <Button 
+                      onClick={fetchBookings} 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex items-center gap-2 border-gray-300 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600"
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      รีเฟรช
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {loading ? (
+                    <div className="text-center py-8">
+                      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                      <p>Loading...</p>
+                    </div>
+                  ) : bookings.filter(b => b.driverId !== null).length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      <ClipboardList className="h-16 w-16 mx-auto mb-4 opacity-30" />
+                      <p className="text-lg font-medium">ยังไม่มีประวัติการจ่ายงาน</p>
+                      <p className="text-sm text-gray-400 mt-2">เมื่อคุณจ่ายงานให้คนขับ ประวัติจะแสดงที่นี่</p>
+                    </div>
+                  ) : (
+                    <div className="p-6 space-y-4">
+                      {bookings
+                        .filter((b: any) => b.driverId !== null)
+                        .map((booking: any) => (
+                          <div
+                            key={booking.id}
+                            className="p-6 border border-gray-200 rounded-xl hover:border-green-300 hover:bg-green-50 transition-all"
+                          >
+                            <div className="flex justify-between items-start mb-4">
+                              <div>
+                                <h3 className="text-lg font-bold text-gray-900">
+                                  {booking.bookingNumber || booking.bookingId}
+                                </h3>
+                                <p className="text-sm text-gray-600 mt-1">
+                                  ลูกค้า: {booking.customerName} {booking.customerSurname}
+                                </p>
+                              </div>
+                              <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+                                จ่ายงานแล้ว
+                              </Badge>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 p-4 bg-blue-50 rounded-lg">
+                              <div>
+                                <p className="text-xs text-gray-600 font-semibold mb-2">ข้อมูลงาน</p>
+                                <div className="space-y-1 text-sm">
+                                  <p><span className="font-semibold">วันที่:</span> {booking.date}</p>
+                                  <p><span className="font-semibold">เวลา:</span> {booking.time}</p>
+                                  <p><span className="font-semibold">รถ:</span> {getCarTypeDisplayName(booking.carType)}</p>
+                                  <p><span className="font-semibold">ราคา:</span> {formatCurrency(booking.price)}</p>
+                                </div>
+                              </div>
+                              
+                              {booking.driver && (
+                                <div>
+                                  <p className="text-xs text-gray-600 font-semibold mb-2">คนขับที่ได้รับมอบหมาย</p>
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-lg font-bold">
+                                      {booking.driver.firstName.charAt(0)}{booking.driver.lastName.charAt(0)}
+                                    </div>
+                                    <div>
+                                      <p className="font-semibold text-gray-900">
+                                        {booking.driver.firstName} {booking.driver.lastName}
+                                      </p>
+                                      <p className="text-sm text-gray-600">{booking.driver.phone}</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            {booking.pickupLocation && (
+                              <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                                <span className="font-semibold">จุดรับ:</span> {booking.pickupLocation}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
           {activeTab === 'คนขับ' && (
             <div>
               {/* Statistics Card */}
@@ -1730,6 +2209,98 @@ export default function DashboardPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Driver Selection Modal */}
+      <Dialog open={showDriverSelectionModal} onOpenChange={setShowDriverSelectionModal}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-gray-900">
+              เลือกคนขับสำหรับงาน
+            </DialogTitle>
+            {selectedBookingForAssignment && (
+              <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <p className="text-sm text-gray-600 mb-2">ข้อมูลการจอง</p>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <span className="font-semibold">Booking ID:</span> {selectedBookingForAssignment.bookingNumber || selectedBookingForAssignment.bookingId}
+                  </div>
+                  <div>
+                    <span className="font-semibold">ลูกค้า:</span> {selectedBookingForAssignment.customerName}
+                  </div>
+                  <div>
+                    <span className="font-semibold">วันที่รับ:</span> {selectedBookingForAssignment.date || selectedBookingForAssignment.pickupDate}
+                  </div>
+                  <div>
+                    <span className="font-semibold">รถ:</span> {getCarTypeDisplayName(selectedBookingForAssignment.carType || '')}
+                  </div>
+                </div>
+              </div>
+            )}
+          </DialogHeader>
+
+          <div className="mt-6">
+            {loadingDrivers ? (
+              <div className="text-center py-12">
+                <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                <p className="text-gray-600">กำลังโหลดรายชื่อคนขับ...</p>
+              </div>
+            ) : availableDrivers.length === 0 ? (
+              <div className="text-center py-12">
+                <Users className="h-16 w-16 mx-auto mb-4 text-gray-300" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">ไม่มีคนขับว่างในวันนี้</h3>
+                <p className="text-gray-600">ไม่มีคนขับที่ยืนยันสถานะว่างสำหรับวันที่เลือก</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-gray-600 mb-4">
+                  คนขับที่ว่าง ({availableDrivers.length} คน)
+                </p>
+                {availableDrivers.map((driver) => (
+                  <div
+                    key={driver.id}
+                    className="p-4 border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition-all"
+                  >
+                    <div className="flex justify-between items-start">
+                      <div className="flex items-center gap-4 flex-1">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-lg font-bold">
+                          {driver.firstName.charAt(0)}{driver.lastName.charAt(0)}
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-bold text-gray-900">
+                            {driver.firstName} {driver.lastName}
+                          </h4>
+                          <p className="text-sm text-gray-600 flex items-center gap-2 mt-1">
+                            <Phone className="h-3 w-3" />
+                            {driver.phone}
+                          </p>
+                          {driver.cars && driver.cars.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {driver.cars.map((car: any) => (
+                                <Badge key={car.id} variant="outline" className="text-xs">
+                                  <Car className="h-3 w-3 mr-1" />
+                                  {car.carType.toUpperCase()} - {car.carModel} ({car.carYear})
+                                </Badge>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() => handleAssignDriver(driver.id)}
+                        disabled={assigningDriver}
+                        className="bg-green-600 hover:bg-green-700"
+                      >
+                        {assigningDriver ? 'กำลังจ่ายงาน...' : 'เลือก'}
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Car Selection Modal */}
       <Dialog open={showCarModal} onOpenChange={setShowCarModal}>
