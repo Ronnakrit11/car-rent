@@ -166,6 +166,29 @@ export default function DriverDashboardPage() {
     }
   }
 
+  // ฟังก์ชันแปลงชื่อต้นทาง/ปลายทางเป็นภาษาไทย
+  const getLocationDisplayName = (locationKey: string) => {
+    const locationMap: { [key: string]: string } = {
+      // สนามบิน
+      'suvarnabhumi': 'สนามบินสุวรรณภูมิ',
+      'donmueang': 'สนามบินดอนเมือง',
+      'suvarnabhumi-donmueang': 'สนามบินสุวรรณภูมิ/ดอนเมือง',
+      
+      // จังหวัด/เมือง
+      'pattaya': 'พัทยา',
+      'banphe-huahin': 'ท่าเรือบ้านเพ / หัวหิน',
+      'banphe-port': 'ท่าเรือบ้านเพ',
+      'in-city': 'ในเมือง (กรุงเทพฯ)',
+      
+      // พื้นที่
+      'samutprakarn-thonglor-sukhumvit': 'สมุทรปราการ / ทองหล่อ / สุขุมวิท',
+      'donmueang-jaengwattana-bangkhen-charoennakorn': 'ดอนเมือง / แจ้งวัฒนะ / บางเขน / เจริญนคร',
+      'pattaya-jaengwattana-bangkhen-charoennakorn': 'พัทยา / แจ้งวัฒนะ / บางเขน / เจริญนคร',
+    }
+    
+    return locationMap[locationKey] || locationKey
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -669,14 +692,45 @@ export default function DriverDashboardPage() {
 
                           {(job.origin || job.destination) && (
                             <div className="mb-4 p-4 bg-indigo-50 rounded-lg border border-indigo-200">
-                              <p className="text-xs text-gray-600 font-semibold mb-2">เส้นทาง</p>
-                              <div className="flex items-center gap-2 text-sm">
-                                <MapPin className="h-4 w-4 text-indigo-600 flex-shrink-0" />
-                                <div>
-                                  <span className="font-semibold">{job.originPlace || job.origin}</span>
-                                  <span className="mx-2 text-gray-400">→</span>
-                                  <span className="font-semibold">{job.destinationPlace || job.destination}</span>
-                                </div>
+                              <p className="text-xs text-gray-600 font-semibold mb-2">📍 เส้นทาง</p>
+                              <div className="space-y-2">
+                                {job.origin && (
+                                  <div className="flex items-start gap-2">
+                                    <div className="flex-shrink-0 mt-1">
+                                      <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs font-bold">
+                                        A
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-gray-500">ต้นทาง</p>
+                                      <p className="font-semibold text-gray-900">
+                                        {getLocationDisplayName(job.origin)}
+                                      </p>
+                                      {job.originPlace && (
+                                        <p className="text-sm text-gray-600 mt-0.5">{job.originPlace}</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                                
+                                {job.destination && (
+                                  <div className="flex items-start gap-2">
+                                    <div className="flex-shrink-0 mt-1">
+                                      <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs font-bold">
+                                        B
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-gray-500">ปลายทาง</p>
+                                      <p className="font-semibold text-gray-900">
+                                        {getLocationDisplayName(job.destination)}
+                                      </p>
+                                      {job.destinationPlace && (
+                                        <p className="text-sm text-gray-600 mt-0.5">{job.destinationPlace}</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           )}

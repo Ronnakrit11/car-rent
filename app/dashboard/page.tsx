@@ -872,9 +872,14 @@ export default function DashboardPage() {
     return matchesSearch && matchesDate
   })
 
-  // Filter bookings for job assignment (tomorrow's bookings only)
+  // Filter bookings for job assignment (tomorrow's bookings only, and NOT yet assigned to driver)
   const tomorrowBookings = bookings.filter((booking: any) => {
     try {
+      // ถ้าจ่ายงานให้คนขับแล้ว (มี driverId) ให้ซ่อนออกจากรายการ
+      if (booking.driverId) {
+        return false
+      }
+      
       // Get tomorrow's date (GMT+7)
       const today = new Date()
       const tomorrow = new Date(today)
@@ -1440,7 +1445,7 @@ export default function DashboardPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-3xl font-bold text-gray-900 mb-1">
-                      {tomorrowBookings.filter(b => b.status === 'confirmed' || b.status === 'pending').length}
+                      {tomorrowBookings.length}
                     </div>
                     <p className="text-sm text-gray-600">งานที่ยังไม่ได้จ่าย</p>
                   </CardContent>
@@ -1448,14 +1453,44 @@ export default function DashboardPage() {
 
                 <Card className="border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                    <CardTitle className="text-base font-semibold text-gray-700">จ่ายงานแล้ว</CardTitle>
+                    <CardTitle className="text-base font-semibold text-gray-700">จ่ายงานแล้ว (วันพรุ่งนี้)</CardTitle>
                     <div className="p-2 bg-green-100 rounded-lg">
                       <CheckCircle className="h-5 w-5 text-green-600" />
                     </div>
                   </CardHeader>
                   <CardContent>
                     <div className="text-3xl font-bold text-gray-900 mb-1">
-                      {tomorrowBookings.filter(b => b.status === 'assigned').length}
+                      {bookings.filter(b => {
+                        // นับงานวันพรุ่งนี้ที่จ่ายแล้ว
+                        if (!b.driverId) return false
+                        
+                        try {
+                          const today = new Date()
+                          const tomorrow = new Date(today)
+                          tomorrow.setDate(tomorrow.getDate() + 1)
+                          const tomorrowDateStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`
+                          
+                          if (b.date) {
+                            if (b.date.includes('/')) {
+                              const parts = b.date.split('/')
+                              if (parts.length === 3) {
+                                const day = parts[0].padStart(2, '0')
+                                const month = parts[1].padStart(2, '0')
+                                let year = parts[2]
+                                if (parseInt(year) > 2500) {
+                                  year = String(parseInt(year) - 543)
+                                }
+                                return `${year}-${month}-${day}` === tomorrowDateStr
+                              }
+                            } else {
+                              return new Date(b.date).toISOString().split('T')[0] === tomorrowDateStr
+                            }
+                          }
+                          return false
+                        } catch (e) {
+                          return false
+                        }
+                      }).length}
                     </div>
                     <p className="text-sm text-gray-600">งานที่จ่ายให้คนขับแล้ว</p>
                   </CardContent>
