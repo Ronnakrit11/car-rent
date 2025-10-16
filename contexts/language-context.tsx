@@ -80,6 +80,9 @@ const translations = {
     'location.suvarnabhumi-donmueang': 'สุวรรณภูมิ ดอนเมือง',
     'location.banphe-port': 'ท่าเรือบ้านเพ',
     'location.in-city': 'ในเมือง',
+    'location.airport.donmueang': 'สนามบินดอนเมือง',
+    'location.airport.suvarnabhumi': 'สนามบินสุวรรณภูมิ',
+    'location.airport.select': 'เลือกสนามบิน',
     
     // Thai Provinces (77 provinces)
     'location.bangkok': 'กรุงเทพมหานคร',
@@ -359,6 +362,9 @@ const translations = {
     'location.suvarnabhumi-donmueang': 'Suvarnabhumi Don Mueang',
     'location.banphe-port': 'Ban Phe Port',
     'location.in-city': 'In City',
+    'location.airport.donmueang': 'Don Mueang Airport',
+    'location.airport.suvarnabhumi': 'Suvarnabhumi Airport',
+    'location.airport.select': 'Select Airport',
     
     // Thai Provinces (77 provinces)
     'location.bangkok': 'Bangkok',
@@ -646,6 +652,9 @@ const translations = {
     'location.suvarnabhumi-donmueang': '수완나품 돈므앙',
     'location.banphe-port': '반페항',
     'location.in-city': '시내',
+    'location.airport.donmueang': '돈뮠앙 공항',
+    'location.airport.suvarnabhumi': '수완나품 공항',
+    'location.airport.select': '공항 선택',
     
     // Thai Provinces (77 provinces)
     'location.bangkok': '방콕',
@@ -1212,6 +1221,9 @@ const translations = {
     'location.suvarnabhumi-donmueang': 'सुवर्णभूमि डॉन मुआंग',
     'location.banphe-port': 'बान फे पोर्ट',
     'location.in-city': 'शहर में',
+    'location.airport.donmueang': 'डॉन मुआंग हवाई अड्डा',
+    'location.airport.suvarnabhumi': 'सुवर्णभूमि हवाई अड्डा',
+    'location.airport.select': 'हवाई अड्डा चुनें',
     
     // Thai Provinces (77 provinces)
     'location.bangkok': 'बैंकॉक',
@@ -1495,6 +1507,9 @@ const translations = {
     'location.suvarnabhumi-donmueang': 'スワンナプーム ドンムアン',
     'location.banphe-port': 'バンペー港',
     'location.in-city': '市内',
+    'location.airport.donmueang': 'ドンムアン空港',
+    'location.airport.suvarnabhumi': 'スワンナプーム空港',
+    'location.airport.select': '空港を選択',
     
     // Thai Provinces (77 provinces)
     'location.bangkok': 'バンコク',

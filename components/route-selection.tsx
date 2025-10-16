@@ -536,19 +536,19 @@ export function RouteSelection() {
                   {originType === "airport" && selectedOrigin === "bangkok" ? (
                     <Select value={originPlace} onValueChange={setOriginPlace}>
                       <SelectTrigger className="w-full text-base h-10">
-                        <SelectValue placeholder="เลือกสนามบิน" />
+                        <SelectValue placeholder={t('location.airport.select')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="สนามบินดอนเมือง">
+                        <SelectItem value={t('location.airport.donmueang')}>
                           <div className="flex items-center gap-2">
                             <Plane className="h-4 w-4" />
-                            <span>สนามบินดอนเมือง</span>
+                            <span>{t('location.airport.donmueang')}</span>
                           </div>
                         </SelectItem>
-                        <SelectItem value="สนามบินสุวรรณภูมิ">
+                        <SelectItem value={t('location.airport.suvarnabhumi')}>
                           <div className="flex items-center gap-2">
                             <Plane className="h-4 w-4" />
-                            <span>สนามบินสุวรรณภูมิ</span>
+                            <span>{t('location.airport.suvarnabhumi')}</span>
                           </div>
                         </SelectItem>
                       </SelectContent>
@@ -673,19 +673,19 @@ export function RouteSelection() {
                   {destType === "airport" && selectedDestination === "bangkok" ? (
                     <Select value={destinationPlace} onValueChange={setDestinationPlace}>
                       <SelectTrigger className="w-full text-base h-10">
-                        <SelectValue placeholder="เลือกสนามบิน" />
+                        <SelectValue placeholder={t('location.airport.select')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="สนามบินดอนเมือง">
+                        <SelectItem value={t('location.airport.donmueang')}>
                           <div className="flex items-center gap-2">
                             <Plane className="h-4 w-4" />
-                            <span>สนามบินดอนเมือง</span>
+                            <span>{t('location.airport.donmueang')}</span>
                           </div>
                         </SelectItem>
-                        <SelectItem value="สนามบินสุวรรณภูมิ">
+                        <SelectItem value={t('location.airport.suvarnabhumi')}>
                           <div className="flex items-center gap-2">
                             <Plane className="h-4 w-4" />
-                            <span>สนามบินสุวรรณภูมิ</span>
+                            <span>{t('location.airport.suvarnabhumi')}</span>
                           </div>
                         </SelectItem>
                       </SelectContent>
