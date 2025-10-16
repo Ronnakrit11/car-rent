@@ -69,9 +69,9 @@ export default function LanguageModal() {
               เลือกภาษาของคุณ
             </h2>
             
-            {/* First Row: Thai and English */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              {languages.slice(0, 2).map((lang) => (
+            {/* First Row: Thai, English, Chinese */}
+            <div className="grid grid-cols-3 gap-4 mb-4">
+              {languages.slice(0, 3).map((lang) => (
                 <button
                   key={lang.code}
                   onClick={() => handleLanguageSelect(lang.code)}
@@ -93,24 +93,24 @@ export default function LanguageModal() {
               ))}
             </div>
             
-            {/* Second Row: Chinese, Korean, Hindi, Japanese */}
-            <div className="grid grid-cols-4 gap-3">
-              {languages.slice(2).map((lang) => (
+            {/* Second Row: Korean, Hindi, Japanese */}
+            <div className="grid grid-cols-3 gap-4">
+              {languages.slice(3).map((lang) => (
                 <button
                   key={lang.code}
                   onClick={() => handleLanguageSelect(lang.code)}
-                  className="flex flex-col items-center p-3 rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 group"
+                  className="flex flex-col items-center p-4 rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 group"
                 >
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center mb-2 group-hover:scale-110 transition-transform shadow-md">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden flex items-center justify-center mb-2 group-hover:scale-110 transition-transform shadow-md">
                     <Image
                       src={lang.flagImage}
                       alt={lang.name}
-                      width={80}
-                      height={80}
+                      width={96}
+                      height={96}
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <span className="text-xs sm:text-sm font-semibold text-gray-700">
+                  <span className="text-sm sm:text-base font-semibold text-gray-700">
                     {lang.label}
                   </span>
                 </button>
