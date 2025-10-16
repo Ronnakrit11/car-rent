@@ -136,7 +136,7 @@ export function BottomNavbar() {
                   />
                 </div>
               </div>
-              <span className="text-sm font-bold text-yellow-300 whitespace-nowrap drop-shadow-md">
+              <span className="text-sm font-bold text-white whitespace-nowrap drop-shadow-md">
                 {t('nav.contact')}
               </span>
             </button>

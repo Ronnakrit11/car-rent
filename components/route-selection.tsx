@@ -245,9 +245,9 @@ export function RouteSelection() {
     fetchData()
   }, [])
 
-  // Auto-fill airport names when selecting airport type
+  // Auto-fill airport names when selecting airport type (except for Bangkok which uses dropdown)
   React.useEffect(() => {
-    if (originType === "airport" && selectedOrigin) {
+    if (originType === "airport" && selectedOrigin && selectedOrigin !== "bangkok") {
       switch (selectedOrigin) {
         case "suvarnabhumi":
           setOriginPlace("สนามบินสุวรรณภูมิ")
@@ -266,11 +266,14 @@ export function RouteSelection() {
       if (originPlace.includes("สนามบิน")) {
         setOriginPlace("")
       }
+    } else if (originType === "airport" && selectedOrigin === "bangkok" && !originPlace) {
+      // Clear the field when switching to Bangkok airport mode to show dropdown
+      setOriginPlace("")
     }
   }, [originType, selectedOrigin])
 
   React.useEffect(() => {
-    if (destType === "airport" && selectedDestination) {
+    if (destType === "airport" && selectedDestination && selectedDestination !== "bangkok") {
       switch (selectedDestination) {
         case "suvarnabhumi":
           setDestinationPlace("สนามบินสุวรรณภูมิ")
@@ -289,6 +292,9 @@ export function RouteSelection() {
       if (destinationPlace.includes("สนามบิน")) {
         setDestinationPlace("")
       }
+    } else if (destType === "airport" && selectedDestination === "bangkok" && !destinationPlace) {
+      // Clear the field when switching to Bangkok airport mode to show dropdown
+      setDestinationPlace("")
     }
   }, [destType, selectedDestination])
 
@@ -526,12 +532,35 @@ export function RouteSelection() {
                 
                 {/* Place Input */}
                 <div className="mt-3 space-y-3">
-                  <Input
-                    placeholder={t('location.search.placeholder')}
-                    value={originPlace}
-                    onChange={(e) => setOriginPlace(e.target.value)}
-                    className="w-full text-base h-10"
-                  />
+                  {/* Show airport dropdown for Bangkok when airport is selected */}
+                  {originType === "airport" && selectedOrigin === "bangkok" ? (
+                    <Select value={originPlace} onValueChange={setOriginPlace}>
+                      <SelectTrigger className="w-full text-base h-10">
+                        <SelectValue placeholder="เลือกสนามบิน" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="สนามบินดอนเมือง">
+                          <div className="flex items-center gap-2">
+                            <Plane className="h-4 w-4" />
+                            <span>สนามบินดอนเมือง</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="สนามบินสุวรรณภูมิ">
+                          <div className="flex items-center gap-2">
+                            <Plane className="h-4 w-4" />
+                            <span>สนามบินสุวรรณภูมิ</span>
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Input
+                      placeholder={t('location.search.placeholder')}
+                      value={originPlace}
+                      onChange={(e) => setOriginPlace(e.target.value)}
+                      className="w-full text-base h-10"
+                    />
+                  )}
                   {originType === "airport" && (
                     <Input
                       placeholder={t('datetime.flight')}
@@ -640,12 +669,43 @@ export function RouteSelection() {
                 
                 {/* Destination Place Input */}
                 <div className="mt-3 space-y-3">
-                  <Input
-                    placeholder={t('location.search.placeholder')}
-                    value={destinationPlace}
-                    onChange={(e) => setDestinationPlace(e.target.value)}
-                    className="w-full text-base h-10"
-                  />
+                  {/* Show airport dropdown for Bangkok when airport is selected */}
+                  {destType === "airport" && selectedDestination === "bangkok" ? (
+                    <Select value={destinationPlace} onValueChange={setDestinationPlace}>
+                      <SelectTrigger className="w-full text-base h-10">
+                        <SelectValue placeholder="เลือกสนามบิน" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="สนามบินดอนเมือง">
+                          <div className="flex items-center gap-2">
+                            <Plane className="h-4 w-4" />
+                            <span>สนามบินดอนเมือง</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="สนามบินสุวรรณภูมิ">
+                          <div className="flex items-center gap-2">
+                            <Plane className="h-4 w-4" />
+                            <span>สนามบินสุวรรณภูมิ</span>
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Input
+                      placeholder={t('location.search.placeholder')}
+                      value={destinationPlace}
+                      onChange={(e) => setDestinationPlace(e.target.value)}
+                      className="w-full text-base h-10"
+                    />
+                  )}
+                  {destType === "airport" && (
+                    <Input
+                      placeholder={t('datetime.flight')}
+                      value={destinationFlightNumber}
+                      onChange={(e) => setDestinationFlightNumber(e.target.value)}
+                      className="w-full text-base h-10"
+                    />
+                  )}
                 </div>
 
                 {/* Selected Route Preview */}
@@ -1044,7 +1104,7 @@ export function RouteSelection() {
                   window.open('https://lin.ee/F4f3Xss', '_blank')
                 }}
               >
-                ติดต่อเราหน่ะดี
+                ติดต่อเรา
               </Button>
             </div>
           )}
