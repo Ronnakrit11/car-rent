@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -23,11 +23,13 @@ import Image from "next/image"
 
 export function Header() {
   const router = useRouter()
+  const pathname = usePathname()
   const { language, setLanguage, t } = useLanguage()
   const [showMobileMenu, setShowMobileMenu] = useState(false)
   const [showBookingDialog, setShowBookingDialog] = useState(false)
   const [showContactDialog, setShowContactDialog] = useState(false)
   const [bookingId, setBookingId] = useState('')
+  const [activeNav, setActiveNav] = useState('home')
 
   const languageLabels = {
     th: 'ไทย',
@@ -52,13 +54,26 @@ export function Header() {
   }
 
   const handleContactUs = () => {
+    setActiveNav('contact')
     setShowContactDialog(true)
     setShowMobileMenu(false)
   }
 
   const handleGoHome = () => {
+    setActiveNav('home')
     router.push('/')
     setShowMobileMenu(false)
+  }
+
+  const handleShowBookingDialog = () => {
+    setActiveNav('booking')
+    setShowBookingDialog(true)
+  }
+
+  const handleAboutUs = () => {
+    setActiveNav('about')
+    // Navigate to about page or open about dialog
+    // For now, we'll just set the active state
   }
 
   return (
@@ -77,6 +92,42 @@ export function Header() {
                   priority
                 />
               </div>
+              
+              {/* Desktop Navigation Menu - Large screens only */}
+              <nav className="hidden lg:flex items-center space-x-6">
+                <button
+                  onClick={handleGoHome}
+                  className={`text-base font-medium transition-colors hover:text-yellow-300 ${
+                    activeNav === 'home' ? 'text-yellow-400' : 'text-white'
+                  }`}
+                >
+                  {t('nav.home')}
+                </button>
+                <button
+                  onClick={handleShowBookingDialog}
+                  className={`text-base font-medium transition-colors hover:text-yellow-300 ${
+                    activeNav === 'booking' ? 'text-yellow-400' : 'text-white'
+                  }`}
+                >
+                  {t('nav.booking')}
+                </button>
+                <button
+                  onClick={handleAboutUs}
+                  className={`text-base font-medium transition-colors hover:text-yellow-300 ${
+                    activeNav === 'about' ? 'text-yellow-400' : 'text-white'
+                  }`}
+                >
+                  {t('nav.about')}
+                </button>
+                <button
+                  onClick={handleContactUs}
+                  className={`text-base font-medium transition-colors hover:text-yellow-300 ${
+                    activeNav === 'contact' ? 'text-yellow-400' : 'text-white'
+                  }`}
+                >
+                  {t('nav.contact')}
+                </button>
+              </nav>
             </div>
             <div className="flex items-center space-x-4">
               {/* Language Selector */}
@@ -114,8 +165,8 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* Hamburger Menu - Desktop Only (lg and up) */}
-              <div className="hidden lg:block">
+              {/* Hamburger Menu - Mobile/Tablet Only (hidden on lg) */}
+              <div className="lg:hidden">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button

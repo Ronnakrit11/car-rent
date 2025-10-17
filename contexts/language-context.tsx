@@ -291,6 +291,7 @@ const translations = {
     // Bottom Navigation
     'nav.booking': 'ดูการจอง',
     'nav.home': 'หน้าหลัก',
+    'nav.about': 'เกี่ยวกับเรา',
     'nav.contact': 'ติดต่อเรา',
     'nav.booking.check': 'ตรวจสอบการจอง',
     'nav.booking.id.label': 'กรอกหมายเลขการจอง (Booking ID)',
@@ -573,6 +574,7 @@ const translations = {
     // Bottom Navigation
     'nav.booking': 'View Booking',
     'nav.home': 'Home',
+    'nav.about': 'About Us',
     'nav.contact': 'Contact Us',
     'nav.booking.check': 'Check Booking',
     'nav.booking.id.label': 'Enter Booking ID',
@@ -859,6 +861,7 @@ const translations = {
     // Bottom Navigation
     'nav.booking': '예약 확인',
     'nav.home': '홈',
+    'nav.about': '회사 소개',
     'nav.contact': '문의하기',
     'nav.booking.check': '예약 확인',
     'nav.booking.id.label': '예약 번호 입력',
@@ -1142,6 +1145,7 @@ const translations = {
     // Bottom Navigation
     'nav.booking': '查看预订',
     'nav.home': '首页',
+    'nav.about': '关于我们',
     'nav.contact': '联系我们',
     'nav.booking.check': '检查预订',
     'nav.booking.id.label': '输入预订号',
@@ -1428,6 +1432,7 @@ const translations = {
     // Bottom Navigation
     'nav.booking': 'बुकिंग देखें',
     'nav.home': 'होम',
+    'nav.about': 'हमारे बारे में',
     'nav.contact': 'संपर्क करें',
     'nav.booking.check': 'बुकिंग जांचें',
     'nav.booking.id.label': 'बुकिंग आईडी दर्ज करें',
@@ -1714,6 +1719,7 @@ const translations = {
     // Bottom Navigation
     'nav.booking': '予約確認',
     'nav.home': 'ホーム',
+    'nav.about': '会社概要',
     'nav.contact': 'お問い合わせ',
     'nav.booking.check': '予約確認',
     'nav.booking.id.label': '予約番号を入力',
