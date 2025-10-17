@@ -196,6 +196,7 @@ export function RouteSelection() {
   const [destinationPlace, setDestinationPlace] = React.useState("")
   const [originFlightNumber, setOriginFlightNumber] = React.useState("")
   const [destinationFlightNumber, setDestinationFlightNumber] = React.useState("")
+  const [originRoomNumber, setOriginRoomNumber] = React.useState("")
   const [serviceType, setServiceType] = React.useState<"transfer" | "daily">("transfer")
   const [selectedProvince, setSelectedProvince] = React.useState("")
 
@@ -569,6 +570,14 @@ export function RouteSelection() {
                       className="w-full text-base h-10"
                     />
                   )}
+                  {originType === "hotel" && (
+                    <Input
+                      placeholder="เลขห้อง (ถ้ามี)"
+                      value={originRoomNumber}
+                      onChange={(e) => setOriginRoomNumber(e.target.value)}
+                      className="w-full text-base h-10"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -695,14 +704,6 @@ export function RouteSelection() {
                       placeholder={t('location.search.placeholder')}
                       value={destinationPlace}
                       onChange={(e) => setDestinationPlace(e.target.value)}
-                      className="w-full text-base h-10"
-                    />
-                  )}
-                  {destType === "airport" && (
-                    <Input
-                      placeholder={t('datetime.flight')}
-                      value={destinationFlightNumber}
-                      onChange={(e) => setDestinationFlightNumber(e.target.value)}
                       className="w-full text-base h-10"
                     />
                   )}
@@ -1042,6 +1043,7 @@ export function RouteSelection() {
                     destinationPlace: destinationPlace,
                     originFlightNumber: originFlightNumber,
                     destinationFlightNumber: destinationFlightNumber,
+                    originRoomNumber: originRoomNumber,
                     date: selectedDate ? selectedDate.toLocaleDateString('th-TH') : '',
                     time: selectedTime,
                     carType: selectedCarType,

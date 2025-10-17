@@ -709,6 +709,9 @@ export default function DriverDashboardPage() {
                                       {job.originPlace && (
                                         <p className="text-sm text-gray-600 mt-0.5">{job.originPlace}</p>
                                       )}
+                                      {job.originRoomNumber && (
+                                        <p className="text-sm text-gray-600 mt-0.5">🏨 ห้อง: {job.originRoomNumber}</p>
+                                      )}
                                     </div>
                                   </div>
                                 )}
@@ -756,7 +759,7 @@ export default function DriverDashboardPage() {
                             </div>
                           )}
 
-                          {(job.originFlightNumber || job.destinationFlightNumber) && (
+                          {(job.originFlightNumber || job.destinationFlightNumber || job.originRoomNumber) && (
                             <div className="mt-3 flex items-center gap-4 text-sm text-gray-600">
                               {job.originFlightNumber && (
                                 <div className="flex items-center gap-2">
@@ -768,6 +771,12 @@ export default function DriverDashboardPage() {
                                 <div className="flex items-center gap-2">
                                   <span className="font-semibold">เที่ยวบินปลายทาง:</span>
                                   <span>{job.destinationFlightNumber}</span>
+                                </div>
+                              )}
+                              {job.originRoomNumber && (
+                                <div className="flex items-center gap-2">
+                                  <span className="font-semibold">🏨 เลขห้อง:</span>
+                                  <span>{job.originRoomNumber}</span>
                                 </div>
                               )}
                             </div>

@@ -1239,6 +1239,11 @@ export default function DashboardPage() {
                               ✈️ เลขไฟลท์ปลายทาง: {booking.destinationFlightNumber}
                             </p>
                           )}
+                          {booking.originRoomNumber && (
+                            <p className="text-gray-600 text-sm">
+                              🏨 เลขห้อง: {booking.originRoomNumber}
+                            </p>
+                          )}
                           <p className="text-gray-600">
                             รถ: {getCarTypeDisplayName(booking.carType)}
                           </p>

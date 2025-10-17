@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
 • จาก: ${getOriginDisplayName(bookingData.origin)}
 ${bookingData.originPlace ? `• 📍 สถานที่ต้นทาง: ${bookingData.originPlace}` : ''}
 ${bookingData.originFlightNumber ? `• ✈️ เลขไฟลท์ต้นทาง: ${bookingData.originFlightNumber}` : ''}
+${bookingData.originRoomNumber ? `• 🏨 เลขห้อง: ${bookingData.originRoomNumber}` : ''}
 • ไป: ${getDestinationDisplayName(bookingData.destination)}
 ${bookingData.destinationPlace ? `• 📍 สถานที่ปลายทาง: ${bookingData.destinationPlace}` : ''}
 ${bookingData.destinationFlightNumber ? `• ✈️ เลขไฟลท์ปลายทาง: ${bookingData.destinationFlightNumber}` : ''}

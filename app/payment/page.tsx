@@ -18,6 +18,7 @@ interface BookingData {
   destinationPlace: string
   originFlightNumber: string
   destinationFlightNumber: string
+  originRoomNumber: string
   date: string
   time: string
   carType: string
@@ -91,6 +92,7 @@ export default function PaymentPage() {
     const destinationPlace = searchParams.get('destinationPlace') || ''
     const originFlightNumber = searchParams.get('originFlightNumber') || ''
     const destinationFlightNumber = searchParams.get('destinationFlightNumber') || ''
+    const originRoomNumber = searchParams.get('originRoomNumber') || ''
     const date = searchParams.get('date') || ''
     const time = searchParams.get('time') || ''
     const carType = searchParams.get('carType') || ''
@@ -108,6 +110,7 @@ export default function PaymentPage() {
         destinationPlace,
         originFlightNumber,
         destinationFlightNumber,
+        originRoomNumber,
         date,
         time,
         carType,
@@ -154,6 +157,7 @@ export default function PaymentPage() {
           destinationPlace: bookingData.destinationPlace,
           originFlightNumber: bookingData.originFlightNumber,
           destinationFlightNumber: bookingData.destinationFlightNumber,
+          originRoomNumber: bookingData.originRoomNumber,
           date: bookingData.date,
           time: bookingData.time,
           carType: bookingData.carType,

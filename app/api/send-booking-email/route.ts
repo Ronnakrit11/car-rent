@@ -67,6 +67,7 @@ function generateBookingEmailHTML(bookingData: any) {
     destinationPlace,
     originFlightNumber,
     destinationFlightNumber,
+    originRoomNumber,
     carType,
     date,
     time,
@@ -251,6 +252,12 @@ function generateBookingEmailHTML(bookingData: any) {
           <div class="detail-row">
             <span class="detail-label">✈️ เลขไฟลท์ปลายทาง:</span>
             <span class="detail-value">${escapeHtml(destinationFlightNumber)}</span>
+          </div>
+          ` : ''}
+          ${originRoomNumber ? `
+          <div class="detail-row">
+            <span class="detail-label">🏨 เลขห้อง:</span>
+            <span class="detail-value">${escapeHtml(originRoomNumber)}</span>
           </div>
           ` : ''}
           <div class="detail-row">

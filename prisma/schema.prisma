@@ -135,6 +135,7 @@ model Booking {
   destinationPlace String?    // Specific place name from Google Places API (optional)
   originFlightNumber String?  // Flight number for origin (if airport)
   destinationFlightNumber String? // Flight number for destination (if airport)
+  originRoomNumber String?    // Room number for origin (if hotel)
   
   // Route and vehicle selection (optional for backward compatibility)
   routeId       String?

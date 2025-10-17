@@ -23,6 +23,7 @@ export async function POST(request: NextRequest) {
         destinationPlace: bookingData.destinationPlace || null,
         originFlightNumber: bookingData.originFlightNumber || null,
         destinationFlightNumber: bookingData.destinationFlightNumber || null,
+        originRoomNumber: bookingData.originRoomNumber || null,
         date: bookingData.date,
         time: bookingData.time,
         carType: bookingData.carType,

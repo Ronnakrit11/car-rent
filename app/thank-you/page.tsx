@@ -17,6 +17,7 @@ interface BookingData {
   destinationPlace?: string
   originFlightNumber?: string
   destinationFlightNumber?: string
+  originRoomNumber?: string
   date: string
   time: string
   carType: string
@@ -320,6 +321,11 @@ export default function ThankYouPage() {
                   {bookingData.destinationFlightNumber && (
                     <p className="text-xs text-gray-500 mt-1">
                       ✈️ เลขไฟลท์ปลายทาง: {bookingData.destinationFlightNumber}
+                    </p>
+                  )}
+                  {bookingData.originRoomNumber && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      🏨 เลขห้อง: {bookingData.originRoomNumber}
                     </p>
                   )}
                 </div>
