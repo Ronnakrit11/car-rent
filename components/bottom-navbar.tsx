@@ -79,12 +79,12 @@ export function BottomNavbar() {
               className="flex flex-col items-center gap-1 transition-all hover:scale-105"
             >
               <div className="p-3 rounded-full bg-white shadow-md">
-                <div className="relative h-8 w-8">
+                <div className="relative h-10 w-10">
                   <Image
                     src="/icon01.png"
                     alt="Booking"
-                    width={32}
-                    height={32}
+                    width={40}
+                    height={40}
                     className="object-contain"
                     style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
                   />
@@ -102,12 +102,12 @@ export function BottomNavbar() {
             >
               <div className="p-1.5 rounded-full shadow-xl" style={{ background: '#ffca39' }}>
                 <div className="p-4 rounded-full bg-white">
-                  <div className="relative h-10 w-10">
+                  <div className="relative h-12 w-12">
                     <Image
                       src="/icon02.png"
                       alt="Home"
-                      width={60}
-                      height={60}
+                      width={52}
+                      height={52}
                       className="object-contain"
                       style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
                     />
@@ -125,12 +125,12 @@ export function BottomNavbar() {
               className="flex flex-col items-center gap-1 transition-all hover:scale-105"
             >
               <div className="p-3 rounded-full bg-white shadow-md">
-                <div className="relative h-8 w-8">
+                <div className="relative h-10 w-10">
                   <Image
                     src="/icon03.png"
                     alt="Contact"
-                    width={32}
-                    height={32}
+                    width={40}
+                    height={40}
                     className="object-contain"
                     style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
                   />
