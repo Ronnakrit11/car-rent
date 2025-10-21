@@ -42,7 +42,7 @@ export function BottomNavbar() {
       {/* Bottom Navigation Bar - Mobile & Tablet Only */}
       <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden pb-safe">
         {/* Curved Background */}
-        <div className="relative h-32">
+        <div className="relative h-36">
           {/* SVG Curved Shape */}
           <svg 
             className="w-full h-full absolute bottom-0" 
@@ -102,12 +102,12 @@ export function BottomNavbar() {
             >
               <div className="p-1.5 rounded-full shadow-xl" style={{ background: '#ffca39' }}>
                 <div className="p-4 rounded-full bg-white">
-                  <div className="relative h-14 w-14">
+                  <div className="relative h-16 w-16">
                     <Image
                       src="/icon02.png"
                       alt="Home"
-                      width={72}
-                      height={72}
+                      width={64}
+                      height={64}
                       className="object-contain"
                       style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
                     />
@@ -288,7 +288,7 @@ export function BottomNavbar() {
       </Dialog>
 
       {/* Spacer for content - Mobile & Tablet Only */}
-      <div className="h-32 lg:hidden" />
+      <div className="h-36 lg:hidden" />
     </>
   )
 }
