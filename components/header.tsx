@@ -78,7 +78,7 @@ export function Header() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#2B8FE5] shadow-md">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-[#0092fa] shadow-md">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center space-x-8">
@@ -239,7 +239,10 @@ export function Header() {
               <Button
                 onClick={handleViewBooking}
                 disabled={!bookingId.trim()}
-                className="flex-1 bg-blue-600 hover:bg-blue-700"
+                className="flex-1"
+                style={{ backgroundColor: '#0092fa' }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#0077cc'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#0092fa'}
               >
                 {t('nav.booking.search')}
               </Button>
@@ -253,7 +256,7 @@ export function Header() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-center flex items-center justify-center gap-2">
-              <Headphones className="h-6 w-6 text-blue-600" />
+              <Headphones className="h-6 w-6" style={{ color: '#0092fa' }} />
               {t('nav.contact.title')}
             </DialogTitle>
           </DialogHeader>
@@ -321,9 +324,12 @@ export function Header() {
             <div className="mt-4 p-4 bg-gray-50 rounded-xl">
               <a
                 href="tel:+66988889999"
-                className="flex items-center justify-center gap-3 text-gray-800 hover:text-blue-600 transition-colors group"
+                className="flex items-center justify-center gap-3 text-gray-800 transition-colors group"
+                style={{ '--hover-color': '#0092fa' } as React.CSSProperties}
+                onMouseEnter={(e) => e.currentTarget.style.color = '#0092fa'}
+                onMouseLeave={(e) => e.currentTarget.style.color = '#374151'}
               >
-                <div className="p-2 bg-white rounded-full group-hover:bg-blue-50 transition-colors">
+                <div className="p-2 bg-white rounded-full transition-colors" style={{ '--hover-bg': '#e0f2ff' } as React.CSSProperties}>
                   <Phone className="h-5 w-5" />
                 </div>
                 <div className="text-left">

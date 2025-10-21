@@ -151,7 +151,7 @@ function generateBookingEmailHTML(bookingData: any) {
         }
         .price-summary {
           background-color: #fff3e0;
-          border: 2px solid #ff9800;
+          border: 2px solid #ffca39;
         }
         .total-price {
           font-size: 24px;
@@ -182,7 +182,7 @@ function generateBookingEmailHTML(bookingData: any) {
         }
         .important-notes {
           background-color: #fff3e0;
-          border-left-color: #ff9800;
+          border-left-color: #ffca39;
           margin-top: 30px;
         }
         .footer {
