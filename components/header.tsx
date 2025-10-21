@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Globe, Menu, Home, BookOpen, Headphones, Phone } from "lucide-react"
+import { Globe, Menu, Home, BookOpen, Headphones, Phone, Info } from "lucide-react"
 import { useLanguage, Language } from "@/contexts/language-context"
 import Image from "next/image"
 
@@ -186,6 +186,10 @@ export function Header() {
                     <DropdownMenuItem onClick={() => setShowBookingDialog(true)} className="cursor-pointer">
                       <BookOpen className="h-4 w-4 mr-2" />
                       {t('nav.booking')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleAboutUs} className="cursor-pointer">
+                      <Info className="h-4 w-4 mr-2" />
+                      {t('nav.about')}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleContactUs} className="cursor-pointer">
                       <Headphones className="h-4 w-4 mr-2" />
