@@ -106,8 +106,8 @@ export function BottomNavbar() {
                     <Image
                       src="/icon02.png"
                       alt="Home"
-                      width={64}
-                      height={64}
+                      width={80}
+                      height={80}
                       className="object-contain"
                       style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
                     />
