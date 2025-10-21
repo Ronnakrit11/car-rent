@@ -102,12 +102,12 @@ export function BottomNavbar() {
             >
               <div className="p-1.5 rounded-full shadow-xl" style={{ background: '#ffca39' }}>
                 <div className="p-4 rounded-full bg-white">
-                  <div className="relative h-12 w-12">
+                  <div className="relative h-14 w-14">
                     <Image
                       src="/icon02.png"
                       alt="Home"
-                      width={52}
-                      height={52}
+                      width={72}
+                      height={72}
                       className="object-contain"
                       style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(96%) saturate(2155%) hue-rotate(197deg) brightness(93%) contrast(93%)' }}
                     />
