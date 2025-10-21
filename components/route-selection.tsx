@@ -34,6 +34,7 @@ import { Label } from "@/components/ui/label"
 import { useBooking } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
 import { useRouter } from 'next/navigation'
+import { GooglePlacesAutocomplete } from "@/components/google-places-autocomplete"
 
 interface Route {
   id: string
@@ -556,10 +557,10 @@ export function RouteSelection() {
                       </SelectContent>
                     </Select>
                   ) : (
-                    <Input
+                    <GooglePlacesAutocomplete
                       placeholder={t('location.search.placeholder')}
                       value={originPlace}
-                      onChange={(e) => setOriginPlace(e.target.value)}
+                      onChange={setOriginPlace}
                       className="w-full text-base h-10"
                     />
                   )}
@@ -701,10 +702,10 @@ export function RouteSelection() {
                       </SelectContent>
                     </Select>
                   ) : (
-                    <Input
+                    <GooglePlacesAutocomplete
                       placeholder={t('location.search.placeholder')}
                       value={destinationPlace}
-                      onChange={(e) => setDestinationPlace(e.target.value)}
+                      onChange={setDestinationPlace}
                       className="w-full text-base h-10"
                     />
                   )}
