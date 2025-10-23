@@ -32,7 +32,8 @@ import {
   Clock,
   MapPinned,
   ClipboardList,
-  Phone
+  Phone,
+  FileText
 } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
@@ -41,6 +42,8 @@ import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Textarea } from "@/components/ui/textarea"
+import { TiptapEditor } from "@/components/tiptap-editor"
 import { 
   Dialog,
   DialogContent,
@@ -163,6 +166,21 @@ export default function DashboardPage() {
   })
   const [uploading, setUploading] = useState(false)
   const [editingProvince, setEditingProvince] = useState<string | null>(null)
+  
+  // Article states
+  const [articles, setArticles] = useState<any[]>([])
+  const [articlesLoading, setArticlesLoading] = useState(false)
+  const [articleForm, setArticleForm] = useState({
+    id: '',
+    title: '',
+    description: '',
+    slug: '',
+    coverImage: '',
+    content: '',
+    published: false
+  })
+  const [editingArticle, setEditingArticle] = useState<string | null>(null)
+  const [showArticleDialog, setShowArticleDialog] = useState(false)
   
   // Driver application states
   const [selectedApplication, setSelectedApplication] = useState<DriverApplication | null>(null)
@@ -435,6 +453,118 @@ export default function DashboardPage() {
     setEditingProvince(null)
   }
 
+  const fetchArticles = async () => {
+    try {
+      setArticlesLoading(true)
+      const response = await fetch('/api/articles?includeUnpublished=true')
+      if (response.ok) {
+        const data = await response.json()
+        setArticles(data)
+      }
+    } catch (error) {
+      console.error('Error fetching articles:', error)
+    } finally {
+      setArticlesLoading(false)
+    }
+  }
+
+  const handleCoverImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      setUploading(true)
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setArticleForm({ ...articleForm, coverImage: data.url })
+        alert('อัพโหลดรูปปกสำเร็จ!')
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      alert('เกิดข้อผิดพลาดในการอัพโหลดรูปภาพ')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const handleSaveArticle = async () => {
+    if (!articleForm.title || !articleForm.description || !articleForm.slug || !articleForm.coverImage || !articleForm.content) {
+      alert('กรุณากรอกข้อมูลให้ครบถ้วน')
+      return
+    }
+
+    try {
+      const url = '/api/articles'
+      const method = editingArticle ? 'PUT' : 'POST'
+      
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(articleForm)
+      })
+
+      if (response.ok) {
+        fetchArticles()
+        setArticleForm({ id: '', title: '', description: '', slug: '', coverImage: '', content: '', published: false })
+        setEditingArticle(null)
+        setShowArticleDialog(false)
+        alert(editingArticle ? 'แก้ไขบทความสำเร็จ' : 'เพิ่มบทความสำเร็จ')
+      } else {
+        const error = await response.json()
+        alert(error.error || 'เกิดข้อผิดพลาด')
+      }
+    } catch (error) {
+      console.error('Error saving article:', error)
+      alert('เกิดข้อผิดพลาด')
+    }
+  }
+
+  const handleEditArticle = (article: any) => {
+    setArticleForm({
+      id: article.id,
+      title: article.title,
+      description: article.description,
+      slug: article.slug,
+      coverImage: article.coverImage,
+      content: article.content,
+      published: article.published
+    })
+    setEditingArticle(article.id)
+    setShowArticleDialog(true)
+  }
+
+  const handleDeleteArticle = async (id: string) => {
+    if (!confirm('คุณต้องการลบบทความนี้ใช่หรือไม่?')) return
+
+    try {
+      const response = await fetch(`/api/articles?id=${id}`, {
+        method: 'DELETE'
+      })
+
+      if (response.ok) {
+        fetchArticles()
+        alert('ลบบทความสำเร็จ')
+      }
+    } catch (error) {
+      console.error('Error deleting article:', error)
+      alert('เกิดข้อผิดพลาด')
+    }
+  }
+
+  const handleCancelArticleEdit = () => {
+    setArticleForm({ id: '', title: '', description: '', slug: '', coverImage: '', content: '', published: false })
+    setEditingArticle(null)
+    setShowArticleDialog(false)
+  }
+
   const handleApproveApplication = async (id: string) => {
     try {
       const response = await fetch('/api/drivers', {
@@ -697,7 +827,8 @@ export default function DashboardPage() {
     { name: 'จ่ายงาน', icon: ClipboardList },
     { name: 'ประวัติการจ่ายงาน', icon: CheckCircle },
     { name: 'คนขับ', icon: Users },
-    { name: 'คำขอสมัคร', icon: UserPlus }
+    { name: 'คำขอสมัคร', icon: UserPlus },
+    { name: 'บทความ', icon: FileText }
   ]
 
   const formatCurrency = (amount: number) => {
@@ -992,6 +1123,9 @@ export default function DashboardPage() {
                   }
                   if (item.name === 'คนขับ' && driverApplications.length === 0) {
                     fetchDriverApplications()
+                  }
+                  if (item.name === 'บทความ' && articles.length === 0) {
+                    fetchArticles()
                   }
                 }}
                 className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-50 transition-colors ${
@@ -2162,6 +2296,74 @@ export default function DashboardPage() {
               </Card>
             </div>
           )}
+
+          {activeTab === 'บทความ' && (
+            <div>
+              <Card>
+                <CardHeader>
+                  <div className="flex justify-between items-center">
+                    <CardTitle>จัดการบทความ</CardTitle>
+                    <Button onClick={() => {
+                      setArticleForm({ id: '', title: '', description: '', slug: '', coverImage: '', content: '', published: false })
+                      setEditingArticle(null)
+                      setShowArticleDialog(true)
+                    }}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      เพิ่มบทความ
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {articlesLoading ? (
+                    <div className="text-center py-8">
+                      <RefreshCw className="h-8 w-8 animate-spin mx-auto text-gray-400" />
+                      <p className="text-gray-500 mt-2">กำลังโหลดข้อมูล...</p>
+                    </div>
+                  ) : articles.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      ยังไม่มีบทความ
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {articles.map((article: any) => (
+                        <div key={article.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                          <div className="flex gap-4">
+                            <img 
+                              src={article.coverImage} 
+                              alt={article.title}
+                              className="w-32 h-32 object-cover rounded-lg"
+                            />
+                            <div className="flex-1">
+                              <div className="flex justify-between items-start mb-2">
+                                <div>
+                                  <h3 className="font-semibold text-lg">{article.title}</h3>
+                                  <p className="text-sm text-gray-500">{article.slug}</p>
+                                </div>
+                                <Badge variant={article.published ? 'default' : 'secondary'}>
+                                  {article.published ? 'เผยแพร่แล้ว' : 'แบบร่าง'}
+                                </Badge>
+                              </div>
+                              <p className="text-gray-600 text-sm mb-3 line-clamp-2">{article.description}</p>
+                              <div className="flex gap-2">
+                                <Button size="sm" variant="outline" onClick={() => handleEditArticle(article)}>
+                                  <Edit className="h-4 w-4 mr-1" />
+                                  แก้ไข
+                                </Button>
+                                <Button size="sm" variant="destructive" onClick={() => handleDeleteArticle(article.id)}>
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  ลบ
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </div>
       </div>
 
@@ -3095,6 +3297,94 @@ export default function DashboardPage() {
                 }}
               >
                 ปิด
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Article Create/Edit Dialog */}
+      <Dialog open={showArticleDialog} onOpenChange={setShowArticleDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingArticle ? 'แก้ไขบทความ' : 'เพิ่มบทความใหม่'}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>ชื่อบทความ</Label>
+              <Input
+                value={articleForm.title}
+                onChange={(e) => setArticleForm({ ...articleForm, title: e.target.value })}
+                placeholder="กรอกชื่อบทความ"
+              />
+            </div>
+
+            <div>
+              <Label>คำอธิบาย</Label>
+              <Textarea
+                value={articleForm.description}
+                onChange={(e) => setArticleForm({ ...articleForm, description: e.target.value })}
+                placeholder="คำอธิบายสั้นๆ ของบทความ"
+                rows={3}
+              />
+            </div>
+
+            <div>
+              <Label>Slug (URL)</Label>
+              <Input
+                value={articleForm.slug}
+                onChange={(e) => setArticleForm({ ...articleForm, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
+                placeholder="my-article-url"
+              />
+              <p className="text-xs text-gray-500 mt-1">จะถูกใช้เป็น URL: /articles/{articleForm.slug || 'slug'}</p>
+            </div>
+
+            <div>
+              <Label>รูบปกบทความ</Label>
+              <div className="flex gap-2 items-start">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverImageUpload}
+                  disabled={uploading}
+                />
+                {uploading && <RefreshCw className="h-5 w-5 animate-spin text-gray-400" />}
+              </div>
+              {articleForm.coverImage && (
+                <img 
+                  src={articleForm.coverImage} 
+                  alt="Cover preview" 
+                  className="mt-2 w-full h-48 object-cover rounded-lg"
+                />
+              )}
+            </div>
+
+            <div>
+              <Label>เนื้อหาบทความ</Label>
+              <TiptapEditor 
+                content={articleForm.content}
+                onChange={(content) => setArticleForm({ ...articleForm, content })}
+              />
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="published"
+                checked={articleForm.published}
+                onCheckedChange={(checked) => setArticleForm({ ...articleForm, published: checked as boolean })}
+              />
+              <Label htmlFor="published" className="cursor-pointer">
+                เผยแพร่บทความทันที
+              </Label>
+            </div>
+
+            <div className="flex gap-2 justify-end pt-4">
+              <Button variant="outline" onClick={handleCancelArticleEdit}>
+                ยกเลิก
+              </Button>
+              <Button onClick={handleSaveArticle}>
+                <Save className="h-4 w-4 mr-2" />
+                {editingArticle ? 'บันทึก' : 'เพิ่มบทความ'}
               </Button>
             </div>
           </div>

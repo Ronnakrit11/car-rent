@@ -289,3 +289,18 @@ model Province {
 
   @@map("provinces")
 }
+
+model Article {
+  id          String   @id @default(cuid())
+  title       String   // ชื่อบทความ
+  description String   @db.Text // คำอธิบายบทความ
+  slug        String   @unique // URL slug (e.g., "my-article")
+  coverImage  String   // URL รูปปกบทความ (Vercel Blob)
+  content     String   @db.Text // เนื้อหาบทความ (HTML from Tiptap)
+  published   Boolean  @default(false) // สถานะการเผยแพร่
+  views       Int      @default(0) // จำนวนการเข้าชม
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("articles")
+}

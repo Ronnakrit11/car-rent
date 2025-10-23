@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Globe, Menu, Home, BookOpen, Headphones, Phone, Info } from "lucide-react"
+import { Globe, Menu, Home, BookOpen, Headphones, Phone, Info, FileText } from "lucide-react"
 import { useLanguage, Language } from "@/contexts/language-context"
 import Image from "next/image"
 
@@ -76,6 +76,12 @@ export function Header() {
     // For now, we'll just set the active state
   }
 
+  const handleArticles = () => {
+    setActiveNav('articles')
+    router.push('/articles')
+    setShowMobileMenu(false)
+  }
+
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#0092fa] shadow-md">
@@ -118,6 +124,14 @@ export function Header() {
                   }`}
                 >
                   {t('nav.about')}
+                </button>
+                <button
+                  onClick={handleArticles}
+                  className={`text-base font-medium transition-colors hover:text-yellow-300 ${
+                    activeNav === 'articles' ? 'text-yellow-400' : 'text-white'
+                  }`}
+                >
+                  {t('nav.articles')}
                 </button>
                 <button
                   onClick={handleContactUs}
@@ -190,6 +204,10 @@ export function Header() {
                     <DropdownMenuItem onClick={handleAboutUs} className="cursor-pointer">
                       <Info className="h-4 w-4 mr-2" />
                       {t('nav.about')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleArticles} className="cursor-pointer">
+                      <FileText className="h-4 w-4 mr-2" />
+                      {t('nav.articles')}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleContactUs} className="cursor-pointer">
                       <Headphones className="h-4 w-4 mr-2" />
