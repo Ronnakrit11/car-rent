@@ -279,7 +279,7 @@ export function BottomNavbar() {
                 </div>
                 <div className="text-left">
                   <p className="text-xs text-gray-500">{t('nav.contact.call')}</p>
-                  <p className="text-lg font-bold tracking-wide">098-888-9999</p>
+                  <p className="text-lg font-bold tracking-wide">098-281-25379</p>
                 </div>
               </a>
             </div>

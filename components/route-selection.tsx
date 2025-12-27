@@ -793,6 +793,27 @@ export function RouteSelection() {
                   {t('routes.check.price')}
                 </Button>
               </div>
+
+              {/* Tour & Travel Contact Section */}
+              <div className="mt-8 flex items-center justify-center gap-4 p-4 bg-gray-50 rounded-xl">
+                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                  </svg>
+                </div>
+                <div className="text-left">
+                  <h3 className="font-semibold text-gray-900">Tour & Travel in Thailand</h3>
+                  <a href="tel:0982812537" className="text-blue-600 hover:text-blue-700 font-medium">
+                    098 2812537
+                  </a>
+                  <button 
+                    onClick={() => setShowContactModal(true)}
+                    className="block text-blue-500 hover:text-blue-600 text-sm font-medium mt-1"
+                  >
+                    Book Now
+                  </button>
+                </div>
+              </div>
               </>
               ) : (
                 <>
@@ -1200,7 +1221,7 @@ export function RouteSelection() {
                 className="flex items-center justify-center gap-2 text-2xl font-bold text-gray-900 hover:text-blue-600 transition-colors"
               >
                 <Phone className="h-6 w-6" />
-                098-888-9999
+                098-281-25379
               </a>
             </div>
           </div>
