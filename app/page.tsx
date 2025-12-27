@@ -7,6 +7,7 @@ import { Footer } from "@/components/footer"
 import { BookingProvider } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
 import { BannerCarousel } from "@/components/banner-carousel"
+import { HomeArticles } from "@/components/home-articles"
 
 export default function HomePage() {
   const { t } = useLanguage()
@@ -28,10 +29,8 @@ export default function HomePage() {
           {/* Step 1: Route/Package Selection */}
           <RouteSelection />
 
-        
-        
-
-      
+          {/* Articles Section */}
+          <HomeArticles />
 
         </main>
         <Footer />
