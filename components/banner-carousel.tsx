@@ -4,14 +4,44 @@ import React, { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-const banners = [
-  { id: 1, src: '/11.png', alt: 'GoodTrip Ads & Promotion' },
-  { id: 2, src: '/11.png', alt: 'GoodTrip Banner 2' },
-  { id: 3, src: '/11.png', alt: 'GoodTrip Banner 3' },
+interface Banner {
+  id: string
+  title: string
+  imageUrl: string
+  linkUrl?: string | null
+  active: boolean
+  order: number
+}
+
+// Default banners as fallback
+const defaultBanners = [
+  { id: '1', title: 'GoodTrip Ads & Promotion', imageUrl: '/11.png', linkUrl: null, active: true, order: 0 },
 ]
 
 export function BannerCarousel() {
+  const [banners, setBanners] = useState<Banner[]>(defaultBanners)
   const [currentIndex, setCurrentIndex] = useState(0)
+  const [loading, setLoading] = useState(true)
+
+  // Fetch banners from API
+  useEffect(() => {
+    const fetchBanners = async () => {
+      try {
+        const response = await fetch('/api/banners')
+        if (response.ok) {
+          const data = await response.json()
+          if (data.length > 0) {
+            setBanners(data)
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching banners:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchBanners()
+  }, [])
 
   const goToNext = useCallback(() => {
     setCurrentIndex((prevIndex) => (prevIndex + 1) % banners.length)
@@ -46,13 +76,26 @@ export function BannerCarousel() {
                 index === currentIndex ? 'opacity-100' : 'opacity-0'
               }`}
             >
-              <Image
-                src={banner.src}
-                alt={banner.alt}
-                fill
-                className="object-cover"
-                priority={index === 0}
-              />
+              {banner.linkUrl ? (
+                <a 
+                  href={banner.linkUrl} 
+                  target={banner.linkUrl.startsWith('http') ? '_blank' : '_self'}
+                  rel={banner.linkUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className="block w-full h-full cursor-pointer"
+                >
+                  <img
+                    src={banner.imageUrl}
+                    alt={banner.title}
+                    className="w-full h-full object-cover"
+                  />
+                </a>
+              ) : (
+                <img
+                  src={banner.imageUrl}
+                  alt={banner.title}
+                  className="w-full h-full object-cover"
+                />
+              )}
             </div>
           ))}
         </div>

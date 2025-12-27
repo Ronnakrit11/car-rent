@@ -304,3 +304,16 @@ model Article {
 
   @@map("articles")
 }
+
+model Banner {
+  id          String   @id @default(cuid())
+  title       String   // ชื่อแบนเนอร์ (สำหรับ admin)
+  imageUrl    String   // URL รูปแบนเนอร์ (Vercel Blob)
+  linkUrl     String?  // URL ที่จะไปเมื่อคลิก (optional)
+  active      Boolean  @default(true) // สถานะการแสดง
+  order       Int      @default(0) // ลำดับการแสดง
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("banners")
+}

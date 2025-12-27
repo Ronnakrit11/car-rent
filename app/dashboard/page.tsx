@@ -182,6 +182,20 @@ export default function DashboardPage() {
   const [editingArticle, setEditingArticle] = useState<string | null>(null)
   const [showArticleDialog, setShowArticleDialog] = useState(false)
   
+  // Banner states
+  const [banners, setBanners] = useState<any[]>([])
+  const [bannersLoading, setBannersLoading] = useState(false)
+  const [bannerForm, setBannerForm] = useState({
+    id: '',
+    title: '',
+    imageUrl: '',
+    linkUrl: '',
+    active: true,
+    order: 0
+  })
+  const [editingBanner, setEditingBanner] = useState<string | null>(null)
+  const [bannerUploading, setBannerUploading] = useState(false)
+  
   // Driver application states
   const [selectedApplication, setSelectedApplication] = useState<DriverApplication | null>(null)
   const [showApplicationDialog, setShowApplicationDialog] = useState(false)
@@ -451,6 +465,118 @@ export default function DashboardPage() {
   const handleCancelProvinceEdit = () => {
     setProvinceForm({ id: '', name: '', imageUrl: '', description: '' })
     setEditingProvince(null)
+  }
+
+  // Banner functions
+  const fetchBanners = async () => {
+    try {
+      setBannersLoading(true)
+      const response = await fetch('/api/banners?includeInactive=true')
+      if (response.ok) {
+        const data = await response.json()
+        setBanners(data)
+      }
+    } catch (error) {
+      console.error('Error fetching banners:', error)
+    } finally {
+      setBannersLoading(false)
+    }
+  }
+
+  const handleBannerImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      setBannerUploading(true)
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setBannerForm({ ...bannerForm, imageUrl: data.url })
+        alert('อัพโหลดรูปแบนเนอร์สำเร็จ!')
+      } else {
+        const error = await response.json()
+        alert('เกิดข้อผิดพลาด: ' + (error.details || error.error))
+      }
+    } catch (error) {
+      console.error('Error uploading banner image:', error)
+      alert('เกิดข้อผิดพลาดในการอัพโหลดรูปภาพ')
+    } finally {
+      setBannerUploading(false)
+    }
+  }
+
+  const handleSaveBanner = async () => {
+    if (!bannerForm.title || !bannerForm.imageUrl) {
+      alert('กรุณากรอกชื่อและอัพโหลดรูปภาพ')
+      return
+    }
+
+    try {
+      const url = '/api/banners'
+      const method = editingBanner ? 'PUT' : 'POST'
+      
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bannerForm)
+      })
+
+      if (response.ok) {
+        fetchBanners()
+        setBannerForm({ id: '', title: '', imageUrl: '', linkUrl: '', active: true, order: 0 })
+        setEditingBanner(null)
+        alert(editingBanner ? 'แก้ไขแบนเนอร์สำเร็จ' : 'เพิ่มแบนเนอร์สำเร็จ')
+      } else {
+        const error = await response.json()
+        alert(error.error || 'เกิดข้อผิดพลาด')
+      }
+    } catch (error) {
+      console.error('Error saving banner:', error)
+      alert('เกิดข้อผิดพลาด')
+    }
+  }
+
+  const handleEditBanner = (banner: any) => {
+    setBannerForm({
+      id: banner.id,
+      title: banner.title,
+      imageUrl: banner.imageUrl,
+      linkUrl: banner.linkUrl || '',
+      active: banner.active,
+      order: banner.order
+    })
+    setEditingBanner(banner.id)
+  }
+
+  const handleDeleteBanner = async (id: string) => {
+    if (!confirm('คุณต้องการลบแบนเนอร์นี้ใช่หรือไม่?')) return
+
+    try {
+      const response = await fetch(`/api/banners?id=${id}`, {
+        method: 'DELETE'
+      })
+
+      if (response.ok) {
+        fetchBanners()
+        alert('ลบแบนเนอร์สำเร็จ')
+      }
+    } catch (error) {
+      console.error('Error deleting banner:', error)
+      alert('เกิดข้อผิดพลาด')
+    }
+  }
+
+  const handleCancelBannerEdit = () => {
+    setBannerForm({ id: '', title: '', imageUrl: '', linkUrl: '', active: true, order: 0 })
+    setEditingBanner(null)
   }
 
   const fetchArticles = async () => {
@@ -821,6 +947,7 @@ export default function DashboardPage() {
   }
 
   const menuItems = [
+    { name: 'แบนเนอร์', icon: Eye },
     { name: 'เส้นทาง', icon: Route },
     { name: 'สถานที่ท่องเที่ยว', icon: MapPinned },
     { name: 'การจอง', icon: Calendar },
@@ -1127,6 +1254,9 @@ export default function DashboardPage() {
                   if (item.name === 'บทความ' && articles.length === 0) {
                     fetchArticles()
                   }
+                  if (item.name === 'แบนเนอร์' && banners.length === 0) {
+                    fetchBanners()
+                  }
                 }}
                 className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-50 transition-colors ${
                   activeTab === item.name 
@@ -1407,6 +1537,186 @@ export default function DashboardPage() {
           )}
 
           {activeTab === 'เส้นทาง' && <RouteManagement />}
+
+          {activeTab === 'แบนเนอร์' && (
+            <div>
+              <Card>
+                <CardHeader>
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Eye className="h-5 w-5" />
+                      จัดการแบนเนอร์หน้าแรก
+                    </CardTitle>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      เพิ่ม แก้ไข และจัดการแบนเนอร์ที่แสดงบนหน้าแรก
+                    </p>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {/* Add/Edit Banner Form */}
+                    <div className="border rounded-lg p-4 bg-gray-50">
+                      <h3 className="font-semibold mb-4">
+                        {editingBanner ? 'แก้ไขแบนเนอร์' : 'เพิ่มแบนเนอร์ใหม่'}
+                      </h3>
+                      <div className="space-y-4">
+                        <div>
+                          <Label htmlFor="banner-title">ชื่อแบนเนอร์ (สำหรับ admin)</Label>
+                          <Input 
+                            id="banner-title" 
+                            placeholder="เช่น โปรโมชั่นปีใหม่" 
+                            value={bannerForm.title}
+                            onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
+                            className="mt-1"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="banner-image">รูปแบนเนอร์ (แนะนำ 1200x400 px หรืออัตราส่วน 3:1)</Label>
+                          <div className="mt-2 space-y-2">
+                            <Input 
+                              type="file"
+                              accept="image/*"
+                              onChange={handleBannerImageUpload}
+                              disabled={bannerUploading}
+                              className="cursor-pointer"
+                            />
+                            {bannerUploading && (
+                              <p className="text-sm text-blue-500">กำลังอัพโหลด...</p>
+                            )}
+                            {bannerForm.imageUrl && (
+                              <div className="mt-2">
+                                <img 
+                                  src={bannerForm.imageUrl} 
+                                  alt="Preview" 
+                                  className="w-full max-w-md h-32 object-cover rounded-lg border"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="banner-link">ลิงก์เมื่อคลิก (ไม่บังคับ)</Label>
+                          <Input 
+                            id="banner-link" 
+                            placeholder="เช่น /promotions หรือ https://example.com" 
+                            value={bannerForm.linkUrl}
+                            onChange={(e) => setBannerForm({ ...bannerForm, linkUrl: e.target.value })}
+                            className="mt-1"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="banner-order">ลำดับการแสดง</Label>
+                          <Input 
+                            id="banner-order" 
+                            type="number"
+                            placeholder="0" 
+                            value={bannerForm.order}
+                            onChange={(e) => setBannerForm({ ...bannerForm, order: parseInt(e.target.value) || 0 })}
+                            className="mt-1 w-24"
+                          />
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Checkbox 
+                            id="banner-active"
+                            checked={bannerForm.active}
+                            onCheckedChange={(checked) => setBannerForm({ ...bannerForm, active: checked as boolean })}
+                          />
+                          <Label htmlFor="banner-active">เปิดใช้งาน</Label>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <Button onClick={handleSaveBanner} className="bg-blue-600 hover:bg-blue-700">
+                            <Save className="h-4 w-4 mr-2" />
+                            {editingBanner ? 'บันทึกการแก้ไข' : 'เพิ่มแบนเนอร์'}
+                          </Button>
+                          {editingBanner && (
+                            <Button variant="outline" onClick={handleCancelBannerEdit}>
+                              ยกเลิก
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Banner List */}
+                    <div>
+                      <div className="flex justify-between items-center mb-4">
+                        <h3 className="font-semibold">รายการแบนเนอร์</h3>
+                        <Button variant="outline" size="sm" onClick={fetchBanners}>
+                          <RefreshCw className="h-4 w-4 mr-2" />
+                          รีเฟรช
+                        </Button>
+                      </div>
+                      
+                      {bannersLoading ? (
+                        <div className="text-center py-8">
+                          <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                          <p className="text-gray-500">กำลังโหลด...</p>
+                        </div>
+                      ) : banners.length === 0 ? (
+                        <div className="text-center py-8 text-gray-500">
+                          ยังไม่มีแบนเนอร์ กรุณาเพิ่มแบนเนอร์ใหม่
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {banners.map((banner) => (
+                            <div key={banner.id} className="border rounded-lg overflow-hidden bg-white shadow-sm">
+                              <div className="aspect-[3/1] relative">
+                                <img 
+                                  src={banner.imageUrl} 
+                                  alt={banner.title}
+                                  className="w-full h-full object-cover"
+                                />
+                                {!banner.active && (
+                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                    <span className="text-white font-semibold">ปิดใช้งาน</span>
+                                  </div>
+                                )}
+                              </div>
+                              <div className="p-3">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h4 className="font-medium">{banner.title}</h4>
+                                  <Badge variant={banner.active ? "default" : "secondary"}>
+                                    {banner.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                                  </Badge>
+                                </div>
+                                <p className="text-sm text-gray-500 mb-2">ลำดับ: {banner.order}</p>
+                                {banner.linkUrl && (
+                                  <p className="text-sm text-blue-500 truncate mb-2">{banner.linkUrl}</p>
+                                )}
+                                <div className="flex gap-2">
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    onClick={() => handleEditBanner(banner)}
+                                  >
+                                    <Edit className="h-4 w-4 mr-1" />
+                                    แก้ไข
+                                  </Button>
+                                  <Button 
+                                    size="sm" 
+                                    variant="destructive"
+                                    onClick={() => handleDeleteBanner(banner.id)}
+                                  >
+                                    <Trash2 className="h-4 w-4 mr-1" />
+                                    ลบ
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
           {activeTab === 'สถานที่ท่องเที่ยว' && (
             <div>
