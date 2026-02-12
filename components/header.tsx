@@ -72,8 +72,8 @@ export function Header() {
 
   const handleAboutUs = () => {
     setActiveNav('about')
-    // Navigate to about page or open about dialog
-    // For now, we'll just set the active state
+    router.push('/about')
+    setShowMobileMenu(false)
   }
 
   const handleArticles = () => {
@@ -88,7 +88,7 @@ export function Header() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center space-x-8">
-              <div className="flex items-center">
+              <button onClick={handleGoHome} className="flex items-center cursor-pointer">
                 <Image
                   src="/logo.png"
                   alt="Goodtriptaxi"
@@ -97,7 +97,7 @@ export function Header() {
                   className="h-32 w-auto"
                   priority
                 />
-              </div>
+              </button>
               
               {/* Desktop Navigation Menu - Large screens only */}
               <nav className="hidden lg:flex items-center space-x-6">

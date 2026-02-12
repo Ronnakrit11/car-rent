@@ -467,10 +467,10 @@ export function RouteSelection() {
                   </SelectTrigger>
                   <SelectContent>
                     {originsLoading ? (
-                      <div className="p-2 text-center text-sm text-gray-500">กำลังโหลด...</div>
+                      <div className="p-2 text-center text-sm text-gray-500">{t('common.loading')}</div>
                     ) : apiOrigins.length === 0 ? (
                       <div className="p-2 text-center text-sm text-gray-500">
-                        ยังไม่มีข้อมูลต้นทาง
+                        {t('routes.select.origin')}
                       </div>
                     ) : (
                       apiOrigins.map((origin) => (
@@ -597,14 +597,14 @@ export function RouteSelection() {
                   </SelectTrigger>
                   <SelectContent>
                     {originsLoading ? (
-                      <div className="p-2 text-center text-sm text-gray-500">กำลังโหลด...</div>
+                      <div className="p-2 text-center text-sm text-gray-500">{t('common.loading')}</div>
                     ) : !selectedOrigin ? (
                       <div className="p-2 text-center text-sm text-gray-500">
-                        กรุณาเลือกต้นทางก่อน
+                        {t('routes.select.origin.first')}
                       </div>
                     ) : apiDestinations.filter(d => d.originValue === selectedOrigin).length === 0 ? (
                       <div className="p-2 text-center text-sm text-gray-500">
-                        ยังไม่มีข้อมูลปลายทางสำหรับต้นทางนี้
+                        {t('routes.no.destinations')}
                       </div>
                     ) : (
                       apiDestinations
@@ -763,13 +763,15 @@ export function RouteSelection() {
                       <SelectValue placeholder={t('routes.select.time')} />
                     </SelectTrigger>
                     <SelectContent>
-                      {Array.from({ length: 24 }, (_, i) => {
-                        const hour = i.toString().padStart(2, '0')
+                      {Array.from({ length: 48 }, (_, i) => {
+                        const hour = Math.floor(i / 2).toString().padStart(2, '0')
+                        const minute = (i % 2 === 0) ? '00' : '30'
+                        const timeValue = `${hour}:${minute}`
                         return (
-                          <SelectItem key={`${hour}:00`} value={`${hour}:00`}>
+                          <SelectItem key={timeValue} value={timeValue}>
                             <div className="flex items-center gap-2">
                               <Clock className="h-4 w-4" />
-                              {hour}:00
+                              {timeValue}
                             </div>
                           </SelectItem>
                         )
@@ -810,7 +812,7 @@ export function RouteSelection() {
                     onClick={() => setShowContactModal(true)}
                     className="block text-blue-500 hover:text-blue-600 text-sm font-medium mt-1"
                   >
-                    Book Now
+                    {t('routes.book.now')}
                   </button>
                 </div>
               </div>
@@ -820,17 +822,17 @@ export function RouteSelection() {
               {/* Daily Mode: Province Selection */}
               <div className="space-y-4">
                 <div className="text-center mb-4">
-                  <h3 className="text-lg font-semibold text-gray-800">เลือกจังหวัด</h3>
-                  <p className="text-sm text-gray-600">บริการรถเช่าแบบรายวัน (8 ชั่วโมง)</p>
+                  <h3 className="text-lg font-semibold text-gray-800">{t('routes.province.select')}</h3>
+                  <p className="text-sm text-gray-600">{t('routes.daily.service')}</p>
                 </div>
 
                 {/* Province Grid */}
                 {provincesLoading ? (
-                  <div className="text-center py-8 text-gray-500">กำลังโหลด...</div>
+                  <div className="text-center py-8 text-gray-500">{t('common.loading')}</div>
                 ) : provinces.length === 0 ? (
                   <div className="text-center py-8 text-gray-500">
-                    <p>ยังไม่มีจังหวัด</p>
-                    <p className="text-sm">กรุณาเพิ่มจังหวัดใน Dashboard</p>
+                    <p>{t('routes.no.provinces')}</p>
+                    <p className="text-sm">{t('routes.add.provinces')}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
@@ -846,10 +848,19 @@ export function RouteSelection() {
                           "hover:scale-105 hover:shadow-lg border-gray-300 hover:border-blue-400"
                         )}
                       >
-                        {/* Province Card - No Background Image */}
+                        {/* Province Card with Background Image */}
                         <div className="relative w-full h-32 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                          {province.imageUrl && (
+                            <img 
+                              src={province.imageUrl} 
+                              alt={province.name}
+                              className="absolute inset-0 w-full h-full object-cover"
+                            />
+                          )}
+                          {/* Dark overlay for text readability */}
+                          <div className="absolute inset-0 bg-black/30" />
                           {/* Province Name */}
-                          <span className="text-2xl font-bold text-white drop-shadow-lg">
+                          <span className="relative z-10 text-2xl font-bold text-white drop-shadow-lg">
                             {getLocalizedName(province)}
                           </span>
                         </div>
@@ -865,7 +876,7 @@ export function RouteSelection() {
                     className="px-12 py-6 text-lg font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all"
                     onClick={() => setShowContactModal(true)}
                   >
-                    ติดต่อเจ้าหน้าที่
+                    {t('routes.contact.staff')}
                   </Button>
                 </div>
               </div>
@@ -882,7 +893,7 @@ export function RouteSelection() {
         <DialogContent className="max-w-2xl mx-auto max-h-[90vh] overflow-y-auto rounded-2xl border shadow-xl">
           <DialogHeader>
             <DialogTitle className="text-center text-blue-600 font-bold text-base sm:text-lg">
-              เลือกประเภทรถ: {apiOrigins.find(o => o.value === selectedOrigin)?.name} → {apiDestinations.find(d => d.value === selectedDestination)?.name}
+              {t('routes.select.vehicle.type')}: {getOriginDisplayName(selectedOrigin)} → {getDestinationDisplayName(selectedDestination)}
             </DialogTitle>
           </DialogHeader>
           
@@ -908,8 +919,8 @@ export function RouteSelection() {
                     <div className="flex-1">
                       <h3 className="font-bold text-lg">SEDAN</h3>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>👤 3 คน</span>
-                        <span>🧳 2 ใบ</span>
+                        <span>👤 3 {t('car.persons')}</span>
+                        <span>🧳 2 {t('car.bags')}</span>
                       </div>
                     </div>
                     <div className="text-right">
@@ -936,8 +947,8 @@ export function RouteSelection() {
                     <div className="flex-1">
                       <h3 className="font-bold text-lg">INNOVA</h3>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>👤 7 คน</span>
-                        <span>🧳 4 ใบ</span>
+                        <span>👤 7 {t('car.persons')}</span>
+                        <span>🧳 4 {t('car.bags')}</span>
                       </div>
                     </div>
                     <div className="text-right">
@@ -964,8 +975,8 @@ export function RouteSelection() {
                     <div className="flex-1">
                       <h3 className="font-bold text-lg">FORTUNER</h3>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>👤 7 คน</span>
-                        <span>🧳 5 ใบ</span>
+                        <span>👤 7 {t('car.persons')}</span>
+                        <span>🧳 5 {t('car.bags')}</span>
                       </div>
                     </div>
                     <div className="text-right">
@@ -992,8 +1003,8 @@ export function RouteSelection() {
                     <div className="flex-1">
                       <h3 className="font-bold text-lg">VAN</h3>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>👤 9 คน</span>
-                        <span>🧳 8 ใบ</span>
+                        <span>👤 9 {t('car.persons')}</span>
+                        <span>🧳 8 {t('car.bags')}</span>
                       </div>
                     </div>
                     <div className="text-right">
@@ -1003,7 +1014,7 @@ export function RouteSelection() {
                 </div>
               </>
             ) : (
-              <div className="text-center text-gray-500 py-8">กรุณาเลือกต้นทางและปลายทาง</div>
+              <div className="text-center text-gray-500 py-8">{t('routes.select.origin.destination')}</div>
             )}
 
             {/* Customer Contact Section */}
@@ -1103,7 +1114,7 @@ export function RouteSelection() {
         <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto rounded-2xl border shadow-xl">
           <DialogHeader>
             <DialogTitle className="text-center text-blue-600 font-bold text-lg">
-              รูปโฆษณาจังหวัด
+              {t('routes.province.ad')}
             </DialogTitle>
           </DialogHeader>
 
@@ -1126,7 +1137,7 @@ export function RouteSelection() {
 
               {/* Province Details */}
               <div className="bg-gray-100 rounded-lg p-4">
-                <h3 className="font-semibold text-lg mb-2">รายละเอียด สถานที่เที่ยว</h3>
+                <h3 className="font-semibold text-lg mb-2">{t('routes.province.details')}</h3>
                 <p className="text-sm text-gray-700 whitespace-pre-line">
                   {selectedProvinceData.description}
                 </p>
@@ -1140,7 +1151,7 @@ export function RouteSelection() {
                   setShowContactModal(true)
                 }}
               >
-                ติดต่อเจ้าหน้าที่
+                {t('routes.contact.staff')}
               </Button>
             </div>
           )}
@@ -1153,7 +1164,7 @@ export function RouteSelection() {
           <DialogHeader>
             <DialogTitle className="text-center text-blue-600 font-bold text-xl flex items-center justify-center gap-2">
               <Phone className="h-6 w-6" />
-              ติดต่อเรา
+              {t('routes.contact.us')}
             </DialogTitle>
           </DialogHeader>
 
@@ -1215,7 +1226,7 @@ export function RouteSelection() {
 
             {/* Phone Number */}
             <div className="mt-6 p-4 bg-gray-100 rounded-xl">
-              <p className="text-center text-sm text-gray-600 mb-2">โทรสาธร</p>
+              <p className="text-center text-sm text-gray-600 mb-2">{t('routes.call.us')}</p>
               <a 
                 href="tel:0988889999"
                 className="flex items-center justify-center gap-2 text-2xl font-bold text-gray-900 hover:text-blue-600 transition-colors"

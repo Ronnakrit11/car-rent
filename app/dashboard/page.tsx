@@ -33,7 +33,8 @@ import {
   MapPinned,
   ClipboardList,
   Phone,
-  FileText
+  FileText,
+  Info
 } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
@@ -182,6 +183,24 @@ export default function DashboardPage() {
   const [editingArticle, setEditingArticle] = useState<string | null>(null)
   const [showArticleDialog, setShowArticleDialog] = useState(false)
   
+  // About page states
+  const [aboutData, setAboutData] = useState<any>(null)
+  const [aboutLoading, setAboutLoading] = useState(false)
+  const [aboutForm, setAboutForm] = useState({
+    id: '',
+    title: '',
+    subtitle: '',
+    content: '',
+    heroImage: '',
+    mission: '',
+    vision: '',
+    phone: '',
+    email: '',
+    lineId: '',
+    address: ''
+  })
+  const [aboutImageUploading, setAboutImageUploading] = useState(false)
+
   // Banner states
   const [banners, setBanners] = useState<any[]>([])
   const [bannersLoading, setBannersLoading] = useState(false)
@@ -579,6 +598,92 @@ export default function DashboardPage() {
     setEditingBanner(null)
   }
 
+  // About page functions
+  const fetchAboutData = async () => {
+    try {
+      setAboutLoading(true)
+      const response = await fetch('/api/about')
+      if (response.ok) {
+        const data = await response.json()
+        setAboutData(data)
+        setAboutForm({
+          id: data.id,
+          title: data.title || '',
+          subtitle: data.subtitle || '',
+          content: data.content || '',
+          heroImage: data.heroImage || '',
+          mission: data.mission || '',
+          vision: data.vision || '',
+          phone: data.phone || '',
+          email: data.email || '',
+          lineId: data.lineId || '',
+          address: data.address || ''
+        })
+      }
+    } catch (error) {
+      console.error('Error fetching about data:', error)
+    } finally {
+      setAboutLoading(false)
+    }
+  }
+
+  const handleAboutImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      setAboutImageUploading(true)
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setAboutForm({ ...aboutForm, heroImage: data.url })
+        alert('อัพโหลดรูปภาพสำเร็จ!')
+      } else {
+        const error = await response.json()
+        alert('เกิดข้อผิดพลาด: ' + (error.details || error.error))
+      }
+    } catch (error) {
+      console.error('Error uploading about image:', error)
+      alert('เกิดข้อผิดพลาดในการอัพโหลดรูปภาพ')
+    } finally {
+      setAboutImageUploading(false)
+    }
+  }
+
+  const handleSaveAbout = async () => {
+    if (!aboutForm.content) {
+      alert('กรุณากรอกเนื้อหาหลัก')
+      return
+    }
+
+    try {
+      const response = await fetch('/api/about', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(aboutForm)
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setAboutData(data)
+        alert('บันทึกข้อมูลเกี่ยวกับเราสำเร็จ!')
+      } else {
+        const error = await response.json()
+        alert(error.error || 'เกิดข้อผิดพลาด')
+      }
+    } catch (error) {
+      console.error('Error saving about data:', error)
+      alert('เกิดข้อผิดพลาด')
+    }
+  }
+
   const fetchArticles = async () => {
     try {
       setArticlesLoading(true)
@@ -955,7 +1060,8 @@ export default function DashboardPage() {
     { name: 'ประวัติการจ่ายงาน', icon: CheckCircle },
     { name: 'คนขับ', icon: Users },
     { name: 'คำขอสมัคร', icon: UserPlus },
-    { name: 'บทความ', icon: FileText }
+    { name: 'บทความ', icon: FileText },
+    { name: 'เกี่ยวกับเรา', icon: Info }
   ]
 
   const formatCurrency = (amount: number) => {
@@ -1256,6 +1362,9 @@ export default function DashboardPage() {
                   }
                   if (item.name === 'แบนเนอร์' && banners.length === 0) {
                     fetchBanners()
+                  }
+                  if (item.name === 'เกี่ยวกับเรา' && !aboutData) {
+                    fetchAboutData()
                   }
                 }}
                 className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-50 transition-colors ${
@@ -2668,6 +2777,176 @@ export default function DashboardPage() {
                           </div>
                         </div>
                       ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'เกี่ยวกับเรา' && (
+            <div>
+              <Card>
+                <CardHeader>
+                  <div className="flex justify-between items-center">
+                    <CardTitle>จัดการหน้าเกี่ยวกับเรา</CardTitle>
+                    <Button onClick={handleSaveAbout}>
+                      <Save className="h-4 w-4 mr-2" />
+                      บันทึก
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {aboutLoading ? (
+                    <div className="text-center py-8">
+                      <RefreshCw className="h-8 w-8 animate-spin mx-auto text-gray-400" />
+                      <p className="text-gray-500 mt-2">กำลังโหลดข้อมูล...</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      {/* Title & Subtitle */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-sm font-semibold">หัวข้อหลัก</Label>
+                          <Input
+                            value={aboutForm.title}
+                            onChange={(e) => setAboutForm({ ...aboutForm, title: e.target.value })}
+                            placeholder="เกี่ยวกับเรา"
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-semibold">หัวข้อรอง</Label>
+                          <Input
+                            value={aboutForm.subtitle}
+                            onChange={(e) => setAboutForm({ ...aboutForm, subtitle: e.target.value })}
+                            placeholder="GoodTrip Taxi Service"
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Hero Image */}
+                      <div>
+                        <Label className="text-sm font-semibold">รูปภาพหลัก (Hero Image)</Label>
+                        <div className="flex gap-2 items-start mt-1">
+                          <Input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleAboutImageUpload}
+                            disabled={aboutImageUploading}
+                          />
+                          {aboutImageUploading && <RefreshCw className="h-5 w-5 animate-spin text-gray-400" />}
+                        </div>
+                        {aboutForm.heroImage && (
+                          <div className="mt-2 relative">
+                            <img 
+                              src={aboutForm.heroImage} 
+                              alt="Hero preview" 
+                              className="w-full h-48 object-cover rounded-lg"
+                            />
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              className="absolute top-2 right-2"
+                              onClick={() => setAboutForm({ ...aboutForm, heroImage: '' })}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Main Content */}
+                      <div>
+                        <Label className="text-sm font-semibold">เนื้อหาหลัก</Label>
+                        <div className="mt-1">
+                          <TiptapEditor 
+                            content={aboutForm.content}
+                            onChange={(content) => setAboutForm({ ...aboutForm, content })}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Mission & Vision */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-sm font-semibold">พันธกิจ (Mission)</Label>
+                          <Textarea
+                            value={aboutForm.mission}
+                            onChange={(e) => setAboutForm({ ...aboutForm, mission: e.target.value })}
+                            placeholder="พันธกิจขององค์กร..."
+                            rows={4}
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-semibold">วิสัยทัศน์ (Vision)</Label>
+                          <Textarea
+                            value={aboutForm.vision}
+                            onChange={(e) => setAboutForm({ ...aboutForm, vision: e.target.value })}
+                            placeholder="วิสัยทัศน์ขององค์กร..."
+                            rows={4}
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Contact Information */}
+                      <div>
+                        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                          <Phone className="h-5 w-5" />
+                          ข้อมูลติดต่อ
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label className="text-sm font-semibold">เบอร์โทรศัพท์</Label>
+                            <Input
+                              value={aboutForm.phone}
+                              onChange={(e) => setAboutForm({ ...aboutForm, phone: e.target.value })}
+                              placeholder="098-281-2537"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-sm font-semibold">อีเมล</Label>
+                            <Input
+                              value={aboutForm.email}
+                              onChange={(e) => setAboutForm({ ...aboutForm, email: e.target.value })}
+                              placeholder="goodtriptaxiservice@gmail.com"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-sm font-semibold">LINE ID</Label>
+                            <Input
+                              value={aboutForm.lineId}
+                              onChange={(e) => setAboutForm({ ...aboutForm, lineId: e.target.value })}
+                              placeholder="@goodtrip"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-sm font-semibold">ที่อยู่</Label>
+                            <Textarea
+                              value={aboutForm.address}
+                              onChange={(e) => setAboutForm({ ...aboutForm, address: e.target.value })}
+                              placeholder="ที่อยู่บริษัท..."
+                              rows={3}
+                              className="mt-1"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Preview Link */}
+                      <div className="pt-4 border-t flex justify-between items-center">
+                        <p className="text-sm text-gray-500">ดูตัวอย่างหน้าเกี่ยวกับเราที่ <a href="/about" target="_blank" className="text-blue-600 hover:underline">/about</a></p>
+                        <Button onClick={handleSaveAbout}>
+                          <Save className="h-4 w-4 mr-2" />
+                          บันทึกข้อมูล
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </CardContent>

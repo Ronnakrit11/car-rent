@@ -317,3 +317,21 @@ model Banner {
 
   @@map("banners")
 }
+
+model AboutPage {
+  id          String   @id @default(cuid())
+  title       String   @default("เกี่ยวกับเรา") // หัวข้อหลัก
+  subtitle    String?  // หัวข้อรอง
+  content     String   @db.Text // เนื้อหาหลัก (HTML from Tiptap)
+  heroImage   String?  // รูปภาพหลัก (Vercel Blob URL)
+  mission     String?  @db.Text // พันธกิจ
+  vision      String?  @db.Text // วิสัยทัศน์
+  phone       String?  // เบอร์โทร
+  email       String?  // อีเมล
+  lineId      String?  // LINE ID
+  address     String?  @db.Text // ที่อยู่
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("about_pages")
+}
