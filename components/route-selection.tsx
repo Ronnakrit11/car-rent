@@ -34,7 +34,7 @@ import { Label } from "@/components/ui/label"
 import { useBooking } from "@/contexts/booking-context"
 import { useLanguage } from "@/contexts/language-context"
 import { useRouter } from 'next/navigation'
-import { GooglePlacesAutocomplete } from "@/components/google-places-autocomplete"
+import { GooglePlacesAutocomplete, PlaceSelection } from "@/components/google-places-autocomplete"
 
 interface Route {
   id: string
@@ -201,6 +201,18 @@ export function RouteSelection() {
   const [serviceType, setServiceType] = React.useState<"transfer" | "daily">("transfer")
   const [selectedProvince, setSelectedProvince] = React.useState("")
 
+  // Distance-based pricing states
+  const [originPlaceId, setOriginPlaceId] = React.useState("")
+  const [destinationPlaceId, setDestinationPlaceId] = React.useState("")
+  const [distanceInfo, setDistanceInfo] = React.useState<{
+    distanceKm: number
+    distanceText: string
+    durationText: string
+  } | null>(null)
+  const [calculatedPrice, setCalculatedPrice] = React.useState<number>(0)
+  const [ratePerKm, setRatePerKm] = React.useState<number>(15)
+  const [distanceLoading, setDistanceLoading] = React.useState(false)
+
   // API Data
   const [apiOrigins, setApiOrigins] = React.useState<any[]>([])
   const [apiDestinations, setApiDestinations] = React.useState<any[]>([])
@@ -358,9 +370,8 @@ export function RouteSelection() {
   }, [])
 
 
-  // Fetch dynamic prices when route changes
+  // Fetch dynamic prices when route changes (fallback)
   React.useEffect(() => {
-    // Fetch prices for ANY selected origin and destination
     if (selectedOrigin && selectedDestination) {
       fetchDynamicPrices()
     }
@@ -375,6 +386,37 @@ export function RouteSelection() {
       }
     } catch (error) {
       console.error('Error fetching dynamic prices:', error)
+    }
+  }
+
+  // Calculate distance when both place IDs are set
+  React.useEffect(() => {
+    if (originPlaceId && destinationPlaceId) {
+      fetchDistancePrice()
+    } else {
+      setDistanceInfo(null)
+      setCalculatedPrice(0)
+    }
+  }, [originPlaceId, destinationPlaceId])
+
+  const fetchDistancePrice = async () => {
+    if (!originPlaceId || !destinationPlaceId) return
+
+    setDistanceLoading(true)
+    try {
+      const response = await fetch(
+        `/api/calculate-distance?originPlaceId=${originPlaceId}&destinationPlaceId=${destinationPlaceId}`
+      )
+      if (response.ok) {
+        const data = await response.json()
+        setDistanceInfo(data.distance)
+        setCalculatedPrice(data.calculatedPrice)
+        setRatePerKm(data.ratePerKm)
+      }
+    } catch (error) {
+      console.error('Error calculating distance:', error)
+    } finally {
+      setDistanceLoading(false)
     }
   }
 
@@ -560,7 +602,15 @@ export function RouteSelection() {
                     <GooglePlacesAutocomplete
                       placeholder={t('location.search.placeholder')}
                       value={originPlace}
-                      onChange={setOriginPlace}
+                      onChange={(val) => {
+                        setOriginPlace(val)
+                        // Clear placeId when user types manually
+                        if (originPlaceId) setOriginPlaceId("")
+                      }}
+                      onPlaceSelect={(place) => {
+                        setOriginPlace(place.address)
+                        setOriginPlaceId(place.placeId)
+                      }}
                       className="w-full text-base h-10"
                     />
                   )}
@@ -705,7 +755,15 @@ export function RouteSelection() {
                     <GooglePlacesAutocomplete
                       placeholder={t('location.search.placeholder')}
                       value={destinationPlace}
-                      onChange={setDestinationPlace}
+                      onChange={(val) => {
+                        setDestinationPlace(val)
+                        // Clear placeId when user types manually
+                        if (destinationPlaceId) setDestinationPlaceId("")
+                      }}
+                      onPlaceSelect={(place) => {
+                        setDestinationPlace(place.address)
+                        setDestinationPlaceId(place.placeId)
+                      }}
                       className="w-full text-base h-10"
                     />
                   )}
@@ -718,6 +776,33 @@ export function RouteSelection() {
                     <span className="font-semibold text-blue-900">
                       {getOriginDisplayName(selectedOrigin)} → {getDestinationDisplayName(selectedDestination)}
                     </span>
+                  </div>
+                )}
+
+                {/* Distance & Price Info */}
+                {distanceLoading && (
+                  <div className="mt-3 flex items-center justify-center gap-2 text-sm text-gray-500">
+                    <div className="animate-spin h-4 w-4 border-2 border-gray-300 border-t-blue-600 rounded-full"></div>
+                    <span>กำลังคำนวณระยะทาง...</span>
+                  </div>
+                )}
+                {distanceInfo && !distanceLoading && (
+                  <div className="mt-3 rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                          <MapPin className="h-5 w-5 text-green-600" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium text-green-800">ระยะทาง: {distanceInfo.distanceText}</div>
+                          <div className="text-xs text-green-600">เวลาเดินทางโดยประมาณ: {distanceInfo.durationText}</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xl font-bold text-green-700">{calculatedPrice.toLocaleString()} ฿</div>
+                        <div className="text-xs text-green-500">{ratePerKm} ฿/กม.</div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -898,120 +983,62 @@ export function RouteSelection() {
           </DialogHeader>
           
           <div className="space-y-4">
-            {/* Show all 4 car types with dynamic prices */}
+            {/* Distance-based price summary */}
+            {distanceInfo && calculatedPrice > 0 ? (
+              <div className="rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 p-4 mb-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm font-medium text-green-800">ระยะทาง: {distanceInfo.distanceText}</div>
+                    <div className="text-xs text-green-600">เวลาเดินทาง: {distanceInfo.durationText} | อัตรา: {ratePerKm} ฿/กม.</div>
+                  </div>
+                  <div className="text-2xl font-bold text-green-700">{calculatedPrice.toLocaleString()} ฿</div>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl bg-yellow-50 border border-yellow-200 p-4 mb-4 text-center text-sm text-yellow-700">
+                กรุณาเลือกสถานที่ต้นทางและปลายทางจาก Google Maps เพื่อคำนวณราคา
+              </div>
+            )}
+
+            {/* Car type selection (same price for all) */}
             {selectedOrigin && selectedDestination ? (
               <>
-                {/* Sedan */}
-                <div 
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    selectedCarType === "sedan" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
-                  }`}
-                  onClick={() => setSelectedCarType("sedan")}
-                >
-                  <div className="flex items-center gap-4">
-                    <input 
-                      type="radio" 
-                      checked={selectedCarType === "sedan"}
-                      onChange={() => setSelectedCarType("sedan")}
-                      className="w-5 h-5"
-                    />
-                    <img src="/camry2.png" alt="Sedan" className="w-24 h-20 object-contain" />
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg">SEDAN</h3>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>👤 3 {t('car.persons')}</span>
-                        <span>🧳 2 {t('car.bags')}</span>
+                {[
+                  { id: 'sedan', name: 'SEDAN', image: '/camry2.png', persons: 3, bags: 2 },
+                  { id: 'innova', name: 'INNOVA', image: '/innova.png', persons: 7, bags: 4 },
+                  { id: 'fortuner', name: 'FORTUNER', image: '/fortune.png', persons: 7, bags: 5 },
+                  { id: 'van', name: 'VAN', image: '/van.png', persons: 9, bags: 8 },
+                ].map((car) => (
+                  <div
+                    key={car.id}
+                    className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                      selectedCarType === car.id ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
+                    }`}
+                    onClick={() => setSelectedCarType(car.id)}
+                  >
+                    <div className="flex items-center gap-4">
+                      <input
+                        type="radio"
+                        checked={selectedCarType === car.id}
+                        onChange={() => setSelectedCarType(car.id)}
+                        className="w-5 h-5"
+                      />
+                      <img src={car.image} alt={car.name} className="w-24 h-20 object-contain" />
+                      <div className="flex-1">
+                        <h3 className="font-bold text-lg">{car.name}</h3>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <span>👤 {car.persons} {t('car.persons')}</span>
+                          <span>🧳 {car.bags} {t('car.bags')}</span>
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xl font-bold text-blue-600">{dynamicPrices.sedan.toLocaleString()} ฿</div>
+                      {distanceInfo && calculatedPrice > 0 && (
+                        <div className="text-right">
+                          <div className="text-xl font-bold text-blue-600">{calculatedPrice.toLocaleString()} ฿</div>
+                        </div>
+                      )}
                     </div>
                   </div>
-                </div>
-
-                {/* Innova */}
-                <div 
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    selectedCarType === "innova" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
-                  }`}
-                  onClick={() => setSelectedCarType("innova")}
-                >
-                  <div className="flex items-center gap-4">
-                    <input 
-                      type="radio" 
-                      checked={selectedCarType === "innova"}
-                      onChange={() => setSelectedCarType("innova")}
-                      className="w-5 h-5"
-                    />
-                    <img src="/innova.png" alt="Innova" className="w-24 h-20 object-contain" />
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg">INNOVA</h3>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>👤 7 {t('car.persons')}</span>
-                        <span>🧳 4 {t('car.bags')}</span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xl font-bold text-blue-600">{dynamicPrices.innova.toLocaleString()} ฿</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Fortuner */}
-                <div 
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    selectedCarType === "fortuner" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
-                  }`}
-                  onClick={() => setSelectedCarType("fortuner")}
-                >
-                  <div className="flex items-center gap-4">
-                    <input 
-                      type="radio" 
-                      checked={selectedCarType === "fortuner"}
-                      onChange={() => setSelectedCarType("fortuner")}
-                      className="w-5 h-5"
-                    />
-                    <img src="/fortune.png" alt="Fortuner" className="w-24 h-20 object-contain" />
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg">FORTUNER</h3>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>👤 7 {t('car.persons')}</span>
-                        <span>🧳 5 {t('car.bags')}</span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xl font-bold text-blue-600">{dynamicPrices.fortuner.toLocaleString()} ฿</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Van */}
-                <div 
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    selectedCarType === "van" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
-                  }`}
-                  onClick={() => setSelectedCarType("van")}
-                >
-                  <div className="flex items-center gap-4">
-                    <input 
-                      type="radio" 
-                      checked={selectedCarType === "van"}
-                      onChange={() => setSelectedCarType("van")}
-                      className="w-5 h-5"
-                    />
-                    <img src="/van.png" alt="Van" className="w-24 h-20 object-contain" />
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg">VAN</h3>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>👤 9 {t('car.persons')}</span>
-                        <span>🧳 8 {t('car.bags')}</span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xl font-bold text-blue-600">{dynamicPrices.van.toLocaleString()} ฿</div>
-                    </div>
-                  </div>
-                </div>
+                ))}
               </>
             ) : (
               <div className="text-center text-gray-500 py-8">{t('routes.select.origin.destination')}</div>
@@ -1073,12 +1100,12 @@ export function RouteSelection() {
             <div className="pt-4 sm:pt-6">
               <Button 
                 className="w-full py-2 sm:py-3 text-base sm:text-lg font-semibold"
-                disabled={!selectedCarType || !customerInfo.name || !customerInfo.surname || !customerInfo.tel || !customerInfo.email}
+                disabled={!selectedCarType || !customerInfo.name || !customerInfo.surname || !customerInfo.tel || !customerInfo.email || calculatedPrice <= 0}
                 onClick={() => {
                   setShowPriceModal(false)
                   
-                  // Get the selected car price
-                  const selectedPrice = dynamicPrices[selectedCarType as keyof typeof dynamicPrices] || 0
+                  // Use distance-based calculated price
+                  const selectedPrice = calculatedPrice > 0 ? calculatedPrice : 0
                   
                   // Navigate to payment page with booking data
                   const paymentParams = new URLSearchParams({
@@ -1093,6 +1120,9 @@ export function RouteSelection() {
                     time: selectedTime,
                     carType: selectedCarType,
                     price: selectedPrice.toString(),
+                    distanceKm: distanceInfo?.distanceKm?.toString() || '',
+                    distanceText: distanceInfo?.distanceText || '',
+                    durationText: distanceInfo?.durationText || '',
                     customerName: customerInfo.name,
                     customerSurname: customerInfo.surname,
                     customerPhone: customerInfo.tel,

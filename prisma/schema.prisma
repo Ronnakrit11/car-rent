@@ -318,6 +318,16 @@ model Banner {
   @@map("banners")
 }
 
+model PricingConfig {
+  id          String   @id @default(cuid())
+  ratePerKm   Float    @default(15) // บาท/กม. - อัตราค่าบริการต่อกิโลเมตร
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("pricing_configs")
+}
+
 model AboutPage {
   id          String   @id @default(cuid())
   title       String   @default("เกี่ยวกับเรา") // หัวข้อหลัก

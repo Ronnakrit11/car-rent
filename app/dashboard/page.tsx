@@ -168,6 +168,12 @@ export default function DashboardPage() {
   const [uploading, setUploading] = useState(false)
   const [editingProvince, setEditingProvince] = useState<string | null>(null)
   
+  // Pricing config states
+  const [pricingConfig, setPricingConfig] = useState<{ ratePerKm: number }>({ ratePerKm: 15 })
+  const [pricingConfigLoading, setPricingConfigLoading] = useState(false)
+  const [editingRatePerKm, setEditingRatePerKm] = useState<number>(15)
+  const [pricingConfigSaving, setPricingConfigSaving] = useState(false)
+
   // Article states
   const [articles, setArticles] = useState<any[]>([])
   const [articlesLoading, setArticlesLoading] = useState(false)
@@ -395,6 +401,43 @@ export default function DashboardPage() {
       console.error('Error fetching provinces:', error)
     } finally {
       setProvincesLoading(false)
+    }
+  }
+
+  const fetchPricingConfig = async () => {
+    try {
+      setPricingConfigLoading(true)
+      const response = await fetch('/api/pricing-config')
+      if (response.ok) {
+        const data = await response.json()
+        setPricingConfig(data)
+        setEditingRatePerKm(data.ratePerKm)
+      }
+    } catch (error) {
+      console.error('Error fetching pricing config:', error)
+    } finally {
+      setPricingConfigLoading(false)
+    }
+  }
+
+  const savePricingConfig = async () => {
+    try {
+      setPricingConfigSaving(true)
+      const response = await fetch('/api/pricing-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ratePerKm: editingRatePerKm })
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setPricingConfig(data.config)
+        alert('บันทึกอัตราค่าบริการสำเร็จ!')
+      }
+    } catch (error) {
+      console.error('Error saving pricing config:', error)
+      alert('เกิดข้อผิดพลาดในการบันทึก')
+    } finally {
+      setPricingConfigSaving(false)
     }
   }
 
@@ -1054,6 +1097,7 @@ export default function DashboardPage() {
   const menuItems = [
     { name: 'แบนเนอร์', icon: Eye },
     { name: 'เส้นทาง', icon: Route },
+    { name: 'ตั้งค่าราคา', icon: DollarSign },
     { name: 'สถานที่ท่องเที่ยว', icon: MapPinned },
     { name: 'การจอง', icon: Calendar },
     { name: 'จ่ายงาน', icon: ClipboardList },
@@ -1366,6 +1410,9 @@ export default function DashboardPage() {
                   if (item.name === 'เกี่ยวกับเรา' && !aboutData) {
                     fetchAboutData()
                   }
+                  if (item.name === 'ตั้งค่าราคา') {
+                    fetchPricingConfig()
+                  }
                 }}
                 className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-50 transition-colors ${
                   activeTab === item.name 
@@ -1646,6 +1693,103 @@ export default function DashboardPage() {
           )}
 
           {activeTab === 'เส้นทาง' && <RouteManagement />}
+
+          {activeTab === 'ตั้งค่าราคา' && (
+            <div>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <DollarSign className="h-5 w-5" />
+                    ตั้งค่าอัตราค่าบริการ (บาท/กม.)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {pricingConfigLoading ? (
+                    <div className="text-center py-8 text-gray-500">กำลังโหลด...</div>
+                  ) : (
+                    <div className="space-y-6">
+                      {/* Current rate display */}
+                      <div className="rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 p-6">
+                        <div className="text-center">
+                          <p className="text-sm text-green-600 mb-2">อัตราค่าบริการปัจจุบัน</p>
+                          <div className="text-5xl font-bold text-green-700">{pricingConfig.ratePerKm}</div>
+                          <p className="text-lg text-green-600 mt-1">บาท / กิโลเมตร</p>
+                        </div>
+                      </div>
+
+                      {/* How it works */}
+                      <div className="rounded-xl bg-blue-50 border border-blue-200 p-4">
+                        <h4 className="font-semibold text-blue-800 mb-2">วิธีคำนวณราคา</h4>
+                        <p className="text-sm text-blue-700">
+                          ราคา = ระยะทาง (กม.) × อัตราค่าบริการ (บาท/กม.)
+                        </p>
+                        <p className="text-xs text-blue-500 mt-2">
+                          ระบบจะคำนวณระยะทางอัตโนมัติจาก Google Maps เมื่อลูกค้าเลือกสถานที่ต้นทางและปลายทาง
+                        </p>
+                      </div>
+
+                      {/* Example calculation */}
+                      <div className="rounded-xl bg-gray-50 border border-gray-200 p-4">
+                        <h4 className="font-semibold text-gray-700 mb-3">ตัวอย่างการคำนวณ</h4>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">สุวรรณภูมิ → พัทยา (~120 กม.)</span>
+                            <span className="font-bold">{Math.round(120 * editingRatePerKm).toLocaleString()} ฿</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">ดอนเมือง → หัวหิน (~200 กม.)</span>
+                            <span className="font-bold">{Math.round(200 * editingRatePerKm).toLocaleString()} ฿</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">กรุงเทพ → เชียงใหม่ (~700 กม.)</span>
+                            <span className="font-bold">{Math.round(700 * editingRatePerKm).toLocaleString()} ฿</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Edit rate */}
+                      <div className="border-t pt-6">
+                        <h4 className="font-semibold text-gray-800 mb-4">เปลี่ยนอัตราค่าบริการ</h4>
+                        <div className="flex items-center gap-4">
+                          <div className="flex-1">
+                            <Label htmlFor="rate-per-km" className="text-sm font-medium mb-1 block">อัตราค่าบริการ (บาท/กม.)</Label>
+                            <Input
+                              id="rate-per-km"
+                              type="number"
+                              min="0"
+                              step="0.5"
+                              value={editingRatePerKm}
+                              onChange={(e) => setEditingRatePerKm(parseFloat(e.target.value) || 0)}
+                              className="text-lg font-bold"
+                            />
+                          </div>
+                          <div className="pt-6">
+                            <Button
+                              onClick={savePricingConfig}
+                              disabled={pricingConfigSaving || editingRatePerKm === pricingConfig.ratePerKm}
+                              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                            >
+                              {pricingConfigSaving ? (
+                                <div className="flex items-center gap-2">
+                                  <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></div>
+                                  กำลังบันทึก...
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-2">
+                                  <Save className="h-4 w-4" />
+                                  บันทึก
+                                </div>
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
           {activeTab === 'แบนเนอร์' && (
             <div>

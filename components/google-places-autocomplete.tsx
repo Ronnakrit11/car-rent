@@ -5,9 +5,16 @@ import { Input } from '@/components/ui/input'
 import { searchPlaces, PlaceResult } from '@/lib/google-places'
 import { cn } from '@/lib/utils'
 
+export interface PlaceSelection {
+  address: string
+  placeId: string
+  name: string
+}
+
 interface GooglePlacesAutocompleteProps {
   value: string
   onChange: (value: string) => void
+  onPlaceSelect?: (place: PlaceSelection) => void
   placeholder?: string
   className?: string
   disabled?: boolean
@@ -16,6 +23,7 @@ interface GooglePlacesAutocompleteProps {
 export function GooglePlacesAutocomplete({
   value,
   onChange,
+  onPlaceSelect,
   placeholder,
   className,
   disabled = false,
@@ -63,6 +71,13 @@ export function GooglePlacesAutocomplete({
 
   const handleSelect = (place: PlaceResult) => {
     onChange(place.formatted_address)
+    if (onPlaceSelect) {
+      onPlaceSelect({
+        address: place.formatted_address,
+        placeId: place.place_id,
+        name: place.name,
+      })
+    }
     setShowDropdown(false)
     setPredictions([])
   }
