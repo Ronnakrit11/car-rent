@@ -1,17 +1,17 @@
-import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 // GET - ดึงสถานะความพร้อมของ driver สำหรับวันพรุ่งนี้
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const driverId = searchParams.get('driverId');
-    const date = searchParams.get('date'); // YYYY-MM-DD format
+    const driverId = searchParams.get("driverId");
+    const date = searchParams.get("date"); // YYYY-MM-DD format
 
     if (!driverId) {
       return NextResponse.json(
-        { error: 'Driver ID is required' },
-        { status: 400 }
+        { error: "Driver ID is required" },
+        { status: 400 },
       );
     }
 
@@ -21,8 +21,8 @@ export async function GET(request: Request) {
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const year = tomorrow.getFullYear();
-      const month = String(tomorrow.getMonth() + 1).padStart(2, '0');
-      const day = String(tomorrow.getDate()).padStart(2, '0');
+      const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+      const day = String(tomorrow.getDate()).padStart(2, "0");
       targetDate = `${year}-${month}-${day}`;
     }
 
@@ -31,21 +31,21 @@ export async function GET(request: Request) {
       where: {
         driverApplicationId_date: {
           driverApplicationId: driverId,
-          date: targetDate
-        }
-      }
+          date: targetDate,
+        },
+      },
     });
 
     return NextResponse.json({
       date: targetDate,
       availability: availability || null,
-      hasConfirmed: !!availability
+      hasConfirmed: !!availability,
     });
   } catch (error) {
-    console.error('Fetch availability error:', error);
+    console.error("Fetch availability error:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch availability' },
-      { status: 500 }
+      { error: "Failed to fetch availability" },
+      { status: 500 },
     );
   }
 }
@@ -54,12 +54,12 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { driverId, isAvailable } = body;
+    const { driverId, isAvailable, pickupOrigin } = body;
 
-    if (!driverId || typeof isAvailable !== 'boolean') {
+    if (!driverId || typeof isAvailable !== "boolean") {
       return NextResponse.json(
-        { error: 'Driver ID and availability status are required' },
-        { status: 400 }
+        { error: "Driver ID and availability status are required" },
+        { status: 400 },
       );
     }
 
@@ -67,8 +67,8 @@ export async function POST(request: Request) {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const year = tomorrow.getFullYear();
-    const month = String(tomorrow.getMonth() + 1).padStart(2, '0');
-    const day = String(tomorrow.getDate()).padStart(2, '0');
+    const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+    const day = String(tomorrow.getDate()).padStart(2, "0");
     const targetDate = `${year}-${month}-${day}`;
 
     // Upsert availability (create or update)
@@ -76,29 +76,34 @@ export async function POST(request: Request) {
       where: {
         driverApplicationId_date: {
           driverApplicationId: driverId,
-          date: targetDate
-        }
+          date: targetDate,
+        },
       },
       update: {
         isAvailable,
-        confirmedAt: new Date()
+        confirmedAt: new Date(),
+        ...(pickupOrigin !== undefined && { pickupOrigin }),
       },
       create: {
         driverApplicationId: driverId,
         date: targetDate,
-        isAvailable
-      }
+        isAvailable,
+        pickupOrigin: pickupOrigin ?? null,
+      },
     });
 
-    return NextResponse.json({
-      message: 'Availability confirmed successfully',
-      availability
-    }, { status: 200 });
-  } catch (error) {
-    console.error('Confirm availability error:', error);
     return NextResponse.json(
-      { error: 'Failed to confirm availability' },
-      { status: 500 }
+      {
+        message: "Availability confirmed successfully",
+        availability,
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Confirm availability error:", error);
+    return NextResponse.json(
+      { error: "Failed to confirm availability" },
+      { status: 500 },
     );
   }
 }

@@ -268,12 +268,25 @@ model DriverAvailability {
   date                  String              // วันที่ที่ยืนยันสำหรับ (format: YYYY-MM-DD)
   isAvailable           Boolean             // true = ว่าง, false = ไม่ว่าง
   confirmedAt           DateTime            @default(now()) // เวลาที่ยืนยัน
+  pickupOrigin          String?             // ต้นทางที่จะเริ่มรับงาน (e.g., "bangkok", "pattaya")
   
   createdAt             DateTime            @default(now())
   updatedAt             DateTime            @updatedAt
 
   @@unique([driverApplicationId, date])
   @@map("driver_availability")
+}
+
+model PickupOrigin {
+  id          String   @id @default(cuid())
+  name        String   @unique // ชื่อแสดง (e.g., "กรุงเทพ", "พัทยา")
+  value       String   @unique // identifier (e.g., "bangkok", "pattaya")
+  active      Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("pickup_origins")
 }
 
 model Province {
