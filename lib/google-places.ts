@@ -17,6 +17,7 @@ export interface DistanceResult {
   durationText: string;
 }
 
+
 export const calculateDistance = async (
   originPlaceId: string,
   destinationPlaceId: string,
