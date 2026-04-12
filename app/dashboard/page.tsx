@@ -1389,7 +1389,8 @@ export default function DashboardPage() {
     { name: "แบนเนอร์", icon: Eye },
     { name: "เส้นทาง", icon: Route },
     { name: "ตั้งค่าราคา", icon: DollarSign },
-    { name: "รุ่นรถ", icon: Car },
+    { name: "ประเภทรถ", icon: Car, link: "/dashboard/vehicles" },
+    { name: "รุ่นรถ", icon: Car, link: "/dashboard/cars" },
     { name: "ต้นทางรับงาน", icon: MapPin },
     { name: "สถานที่ท่องเที่ยว", icon: MapPinned },
     { name: "การจอง", icon: Calendar },
@@ -1747,6 +1748,11 @@ export default function DashboardPage() {
               <button
                 key={item.name}
                 onClick={() => {
+                  if ((item as any).link) {
+                    router.push((item as any).link);
+                    setSidebarOpen(false);
+                    return;
+                  }
                   setActiveTab(item.name);
                   setSidebarOpen(false);
                   if (item.name === "เส้นทาง" && routes.length === 0) {

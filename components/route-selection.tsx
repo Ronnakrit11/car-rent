@@ -465,7 +465,7 @@ export function RouteSelection() {
     [],
   );
 
-  // Auto-set origin placeId when airport is selected
+  // Auto-set origin placeId when airport type is selected (non-Bangkok airports)
   React.useEffect(() => {
     if (
       originType === "airport" &&
@@ -475,12 +475,10 @@ export function RouteSelection() {
       fetchPlaceId(originPlace).then((id) => {
         if (id) setOriginPlaceId(id);
       });
-    } else if (originType !== "airport") {
-      setOriginPlaceId("");
     }
   }, [originType, originPlace]);
 
-  // Auto-set destination placeId when airport is selected
+  // Auto-set destination placeId when airport type is selected (non-Bangkok airports)
   React.useEffect(() => {
     if (
       destType === "airport" &&
@@ -490,8 +488,6 @@ export function RouteSelection() {
       fetchPlaceId(destinationPlace).then((id) => {
         if (id) setDestinationPlaceId(id);
       });
-    } else if (destType !== "airport") {
-      setDestinationPlaceId("");
     }
   }, [destType, destinationPlace]);
 
