@@ -10,6 +10,7 @@ export interface PlaceResult {
   name: string;
 }
 
+
 export interface DistanceResult {
   distanceKm: number;
   distanceText: string;
