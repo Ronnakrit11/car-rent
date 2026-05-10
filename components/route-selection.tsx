@@ -616,6 +616,12 @@ export function RouteSelection() {
                       onValueChange={(value) => {
                         setSelectedOrigin(value);
                         setSelectedDestination(""); // Clear destination when origin changes
+                        // Auto-check airport checkbox and fill place name if selected origin is an airport
+                        const selectedOriginData = apiOrigins.find((o) => o.value === value);
+                        if (selectedOriginData?.icon === "plane") {
+                          setOriginType("airport");
+                          setOriginPlace(getLocalizedName(selectedOriginData));
+                        }
                       }}
                     >
                       <SelectTrigger className="w-full">
