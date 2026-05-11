@@ -967,7 +967,7 @@ export function RouteSelection() {
                           </div>
                           <div className="text-right">
                             <div className="text-xl font-bold text-green-700">
-                              {calculatedPrice.toLocaleString()}
+                              {calculatedPrice.toLocaleString()} ฿
                             </div>
                           </div>
                         </div>
