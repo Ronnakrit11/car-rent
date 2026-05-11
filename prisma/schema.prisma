@@ -91,6 +91,7 @@ model Vehicle {
   luggage     Int
   pricePerDay Int
   surcharge   Int    @default(0) // ค่าบวกเพิ่มรุ่นรถ (บาท)
+  commission  Int    @default(0) // ค่า commission (บาท)
   active      Boolean @default(true)
 
   cars     Car[]

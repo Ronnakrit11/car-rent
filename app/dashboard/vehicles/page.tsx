@@ -43,6 +43,7 @@ const emptyForm = {
   luggage: 0,
   pricePerDay: 0,
   surcharge: 0,
+  commission: 0,
 };
 
 export default function VehiclesPage() {
@@ -83,6 +84,7 @@ export default function VehiclesPage() {
       luggage: v.luggage,
       pricePerDay: v.pricePerDay,
       surcharge: v.surcharge ?? 0,
+      commission: v.commission ?? 0,
     });
     setEditingId(v.id);
     setShowDialog(true);
@@ -231,6 +233,15 @@ export default function VehiclesPage() {
                           {(v.surcharge ?? 0).toLocaleString()} ฿
                         </span>
                       </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-2 text-gray-500">
+                          <DollarSign className="h-4 w-4" />
+                          <span>ค่า Commission</span>
+                        </div>
+                        <span className="font-semibold text-purple-600">
+                          {(v.commission ?? 0).toLocaleString()} ฿
+                        </span>
+                      </div>
                       <div className="flex items-center justify-between text-sm border-t pt-2 mt-2">
                         <span className="text-gray-500">รุ่นรถในประเภทนี้</span>
                         <Badge variant="secondary">
@@ -347,19 +358,33 @@ export default function VehiclesPage() {
               />
             </div>
 
-            <div>
-              <Label>ค่าบวกเพิ่มรุ่นรถ (฿)</Label>
-              <p className="text-xs text-gray-500 mt-0.5">จะถูกบวกเพิ่มจากราคาระยะทางเมื่อลูกค้าเลือกรถรุ่นนี้</p>
-              <Input
-                className="mt-1"
-                type="number"
-                min={0}
-                value={form.surcharge}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, surcharge: num(e.target.value) }))
-                }
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>ค่าบวกเพิ่มรุ่นรถ (฿)</Label>
+                <Input
+                  className="mt-1"
+                  type="number"
+                  min={0}
+                  value={form.surcharge}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, surcharge: num(e.target.value) }))
+                  }
+                />
+              </div>
+              <div>
+                <Label>ค่า Commission (฿)</Label>
+                <Input
+                  className="mt-1"
+                  type="number"
+                  min={0}
+                  value={form.commission}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, commission: num(e.target.value) }))
+                  }
+                />
+              </div>
             </div>
+            <p className="text-xs text-gray-500">ราคารวม = ค่าระยะทาง + ค่าบวกเพิ่มรุ่นรถ + ค่า commission</p>
           </div>
 
           <div className="flex gap-2 pt-2">

@@ -40,17 +40,17 @@ export async function GET(request: NextRequest) {
     // Calculate base distance price
     const baseDistancePrice = Math.round(distanceResult.distanceKm * config.ratePerKm)
 
-    // Get all active vehicles with their surcharges
+    // Get all active vehicles with their surcharges and commissions
     const vehicles = await prisma.vehicle.findMany({
       where: { active: true },
-      select: { id: true, type: true, surcharge: true },
+      select: { id: true, type: true, surcharge: true, commission: true },
       orderBy: { type: 'asc' }
     })
 
-    // Build per-vehicle prices: base + surcharge + commission
+    // Build per-vehicle prices: base + surcharge + vehicle commission
     const vehiclePrices: Record<string, number> = {}
     for (const v of vehicles) {
-      vehiclePrices[v.type.toLowerCase()] = baseDistancePrice + (v.surcharge ?? 0) + (config.commission ?? 0)
+      vehiclePrices[v.type.toLowerCase()] = baseDistancePrice + (v.surcharge ?? 0) + (v.commission ?? 0)
     }
 
     return NextResponse.json({

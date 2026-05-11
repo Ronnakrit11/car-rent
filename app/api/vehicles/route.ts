@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { type, passengers, luggage, pricePerDay, surcharge } = body;
+    const { type, passengers, luggage, pricePerDay, surcharge, commission } = body;
 
     if (!type) {
       return NextResponse.json({ error: "type is required" }, { status: 400 });
@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
         luggage: luggage ?? 0,
         pricePerDay: pricePerDay ?? 0,
         surcharge: surcharge ?? 0,
+        commission: commission ?? 0,
         active: true,
       },
     });
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, type, passengers, luggage, pricePerDay, surcharge, active } = body;
+    const { id, type, passengers, luggage, pricePerDay, surcharge, commission, active } = body;
 
     if (!id) {
       return NextResponse.json({ error: "id is required" }, { status: 400 });
@@ -76,6 +77,7 @@ export async function PUT(request: NextRequest) {
         ...(luggage !== undefined && { luggage }),
         ...(pricePerDay !== undefined && { pricePerDay }),
         ...(surcharge !== undefined && { surcharge }),
+        ...(commission !== undefined && { commission }),
         ...(active !== undefined && { active }),
       },
       include: { cars: { where: { active: true } } },
