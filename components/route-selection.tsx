@@ -963,18 +963,11 @@ export function RouteSelection() {
                               <div className="text-sm font-medium text-green-800">
                                 ระยะทาง: {distanceInfo.distanceText}
                               </div>
-                              <div className="text-xs text-green-600">
-                                เวลาเดินทางโดยประมาณ:{" "}
-                                {distanceInfo.durationText}
-                              </div>
                             </div>
                           </div>
                           <div className="text-right">
                             <div className="text-xl font-bold text-green-700">
-                              {calculatedPrice.toLocaleString()} ฿
-                            </div>
-                            <div className="text-xs text-green-500">
-                              {ratePerKm} ฿/กม.
+                              {calculatedPrice.toLocaleString()}
                             </div>
                           </div>
                         </div>
@@ -1201,11 +1194,6 @@ export function RouteSelection() {
                   <div>
                     <div className="text-sm font-medium text-green-800">
                       ระยะทาง: {distanceInfo.distanceText}
-                    </div>
-                    <div className="text-xs text-green-600">
-                      เวลาเดินทาง: {distanceInfo.durationText} | อัตรา:{" "}
-                      {ratePerKm} ฿/กม.
-                      {commission > 0 && ` | com: ${commission.toLocaleString()} ฿`}
                     </div>
                   </div>
                   <div className="text-right">
