@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -148,7 +148,7 @@ interface DriverApplication {
   updatedAt: string;
 }
 
-export default function DashboardPage() {
+function DashboardPageContent() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [driverApplications, setDriverApplications] = useState<
@@ -254,6 +254,9 @@ export default function DashboardPage() {
   );
   const [availableDriversLoading, setAvailableDriversLoading] = useState(false);
 
+  // Origin filter for จ่ายงาน tab
+  const [assignOriginFilter, setAssignOriginFilter] = useState<string>("all");
+
   // Banner states
   const [banners, setBanners] = useState<any[]>([]);
   const [bannersLoading, setBannersLoading] = useState(false);
@@ -327,6 +330,26 @@ export default function DashboardPage() {
   });
 
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Read tab from URL and sync
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
+
+  // Fetch data when activeTab changes
+  useEffect(() => {
+    if (activeTab === "จ่ายงาน") {
+      fetchAdminPickupOrigins();
+      fetchAvailableDriversForTomorrow();
+    }
+    if (activeTab === "ต้นทางรับงาน") {
+      fetchAdminPickupOrigins();
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     // Check authentication
@@ -1713,6 +1736,13 @@ export default function DashboardPage() {
     }
   });
 
+  // Filter tomorrow bookings by origin for job assignment
+  const filteredAssignBookings = assignOriginFilter === "all"
+    ? tomorrowBookings
+    : tomorrowBookings.filter((b: any) =>
+        b.origin === assignOriginFilter || b.originPlace?.toLowerCase().includes(assignOriginFilter?.toLowerCase())
+      );
+
   // Calculate statistics
   const totalBookings = filteredBookings.length;
   const totalRevenue = filteredBookings.reduce(
@@ -1799,6 +1829,7 @@ export default function DashboardPage() {
                   }
                   if (item.name === "จ่ายงาน") {
                     fetchAvailableDriversForTomorrow();
+                    fetchAdminPickupOrigins();
                   }
                 }}
                 className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-50 transition-colors ${
@@ -3457,12 +3488,54 @@ export default function DashboardPage() {
                 </Card>
               </div>
 
+              {/* Origin Filter */}
+              <div className="mb-6">
+                <p className="text-sm font-medium text-gray-600 mb-2">กรองตามต้นทาง:</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant={assignOriginFilter === "all" ? "default" : "outline"}
+                    onClick={() => setAssignOriginFilter("all")}
+                    className={assignOriginFilter === "all" ? "bg-blue-600 hover:bg-blue-700" : ""}
+                  >
+                    ทั้งหมด ({tomorrowBookings.length})
+                  </Button>
+                  {pickupOriginsLoading ? (
+                    <span className="text-sm text-gray-400 flex items-center">กำลังโหลดต้นทาง...</span>
+                  ) : adminPickupOrigins.length === 0 ? (
+                    <span className="text-sm text-gray-400 flex items-center">ยังไม่มีต้นทางรับงาน</span>
+                  ) : (
+                    adminPickupOrigins.map((origin: any) => {
+                      const count = tomorrowBookings.filter(
+                        (b: any) => b.origin === origin.value || b.originPlace?.toLowerCase().includes(origin.value?.toLowerCase())
+                      ).length;
+                      return (
+                        <Button
+                          key={origin.id}
+                          size="sm"
+                          variant={assignOriginFilter === origin.value ? "default" : "outline"}
+                          onClick={() => setAssignOriginFilter(origin.value)}
+                          className={assignOriginFilter === origin.value ? "bg-blue-600 hover:bg-blue-700" : ""}
+                        >
+                          {origin.name} ({count})
+                        </Button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
               {/* Job Assignment List */}
               <Card className="border-0 shadow-lg">
                 <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-t-lg">
                   <div className="flex justify-between items-center">
                     <CardTitle className="text-xl font-semibold text-gray-800">
                       รายการจ่ายงาน - วันพรุ่งนี้
+                      {assignOriginFilter !== "all" && (
+                        <span className="text-sm font-normal text-blue-600 ml-2">
+                          ({adminPickupOrigins.find((o: any) => o.value === assignOriginFilter)?.name || assignOriginFilter})
+                        </span>
+                      )}
                     </CardTitle>
                     <Button
                       onClick={fetchBookings}
@@ -3481,17 +3554,21 @@ export default function DashboardPage() {
                       <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
                       <p>Loading jobs...</p>
                     </div>
-                  ) : tomorrowBookings.length === 0 ? (
+                  ) : filteredAssignBookings.length === 0 ? (
                     <div className="text-center py-12 text-gray-500">
                       <ClipboardList className="h-16 w-16 mx-auto mb-4 opacity-30" />
-                      <p className="text-lg font-medium">ไม่มีงานวันพรุ่งนี้</p>
+                      <p className="text-lg font-medium">
+                        {assignOriginFilter === "all" ? "ไม่มีงานวันพรุ่งนี้" : "ไม่มีงานจากต้นทางนี้"}
+                      </p>
                       <p className="text-sm text-gray-400 mt-2">
-                        งานจะปรากฏที่นี่เมื่อมีการจองสำหรับวันพรุ่งนี้
+                        {assignOriginFilter === "all"
+                          ? "งานจะปรากฏที่นี่เมื่อมีการจองสำหรับวันพรุ่งนี้"
+                          : "ลองเลือกต้นทางอื่นหรือดูทั้งหมด"}
                       </p>
                     </div>
                   ) : (
                     <div className="p-6 space-y-4">
-                      {tomorrowBookings.map((booking: any) => (
+                      {filteredAssignBookings.map((booking: any) => (
                         <div
                           key={booking.id}
                           className="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-md transition-all duration-200 hover:border-blue-200"
@@ -6016,5 +6093,13 @@ export default function DashboardPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
+      <DashboardPageContent />
+    </Suspense>
   );
 }

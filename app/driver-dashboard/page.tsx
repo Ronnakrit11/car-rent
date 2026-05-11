@@ -76,6 +76,7 @@ export default function DriverDashboardPage() {
   const [selectedPickupOrigin, setSelectedPickupOrigin] = useState<
     string | null
   >(null);
+  const [jobOriginFilter, setJobOriginFilter] = useState<string>("all");
 
   useEffect(() => {
     // Check driver session
@@ -249,6 +250,13 @@ export default function DriverDashboardPage() {
 
     return locationMap[locationKey] || locationKey;
   };
+
+  // Filter driver jobs by origin
+  const filteredDriverJobs = jobOriginFilter === "all"
+    ? (jobData?.upcomingJobs || [])
+    : (jobData?.upcomingJobs || []).filter((j: any) =>
+        j.origin === jobOriginFilter || j.originPlace?.toLowerCase().includes(jobOriginFilter?.toLowerCase())
+      );
 
   if (!isAuthenticated) {
     return (
@@ -835,11 +843,47 @@ export default function DriverDashboardPage() {
                 </Card>
               </div>
 
+              {/* Origin Filter */}
+              <div className="mb-6">
+                <p className="text-sm font-medium text-gray-600 mb-2">กรองตามต้นทาง:</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant={jobOriginFilter === "all" ? "default" : "outline"}
+                    onClick={() => setJobOriginFilter("all")}
+                    className={jobOriginFilter === "all" ? "bg-green-600 hover:bg-green-700" : ""}
+                  >
+                    ทั้งหมด ({jobData?.upcomingJobs?.length || 0})
+                  </Button>
+                  {pickupOrigins.map((origin) => {
+                    const count = (jobData?.upcomingJobs || []).filter(
+                      (j: any) => j.origin === origin.value || j.originPlace?.toLowerCase().includes(origin.value?.toLowerCase())
+                    ).length;
+                    return (
+                      <Button
+                        key={origin.id}
+                        size="sm"
+                        variant={jobOriginFilter === origin.value ? "default" : "outline"}
+                        onClick={() => setJobOriginFilter(origin.value)}
+                        className={jobOriginFilter === origin.value ? "bg-green-600 hover:bg-green-700" : ""}
+                      >
+                        {origin.name} ({count})
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Jobs List */}
               <Card className="border-0 shadow-lg mb-8">
                 <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50">
                   <CardTitle className="text-xl font-semibold text-gray-800">
                     งานที่จะมาถึง
+                    {jobOriginFilter !== "all" && (
+                      <span className="text-sm font-normal text-green-600 ml-2">
+                        ({pickupOrigins.find((o) => o.value === jobOriginFilter)?.name || jobOriginFilter})
+                      </span>
+                    )}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-6">
@@ -848,19 +892,19 @@ export default function DriverDashboardPage() {
                       <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
                       <p>กำลังโหลดงาน...</p>
                     </div>
-                  ) : !jobData || jobData.upcomingJobs.length === 0 ? (
+                  ) : filteredDriverJobs.length === 0 ? (
                     <div className="text-center py-12">
                       <ClipboardList className="h-16 w-16 mx-auto mb-4 text-gray-300" />
                       <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                        ไม่มีงานที่จะมาถึง
+                        {jobOriginFilter === "all" ? "ไม่มีงานที่จะมาถึง" : "ไม่มีงานจากต้นทางนี้"}
                       </h3>
                       <p className="text-gray-600">
-                        คุณยังไม่มีงานที่รอดำเนินการ
+                        {jobOriginFilter === "all" ? "คุณยังไม่มีงานที่รอดำเนินการ" : "ลองเลือกต้นทางอื่นหรือดูทั้งหมด"}
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {jobData.upcomingJobs.map((job: any) => (
+                      {filteredDriverJobs.map((job: any) => (
                         <div
                           key={job.id}
                           className="p-6 border border-gray-200 rounded-xl hover:border-green-300 hover:bg-green-50 transition-all"
