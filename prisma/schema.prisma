@@ -90,6 +90,7 @@ model Vehicle {
   passengers  Int
   luggage     Int
   pricePerDay Int
+  surcharge   Int    @default(0) // ค่าบวกเพิ่มรุ่นรถ (บาท)
   active      Boolean @default(true)
 
   cars     Car[]
@@ -334,6 +335,7 @@ model Banner {
 model PricingConfig {
   id          String   @id @default(cuid())
   ratePerKm   Float    @default(15) // บาท/กม. - อัตราค่าบริการต่อกิโลเมตร
+  commission  Int      @default(0) // ค่า com (บาท)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

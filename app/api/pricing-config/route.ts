@@ -29,7 +29,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { ratePerKm } = body
+    const { ratePerKm, commission } = body
 
     if (ratePerKm === undefined || ratePerKm === null || ratePerKm < 0) {
       return NextResponse.json({ error: 'Valid ratePerKm is required' }, { status: 400 })
@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
     const config = await prisma.pricingConfig.create({
       data: {
         ratePerKm: parseFloat(ratePerKm),
+        commission: parseInt(commission) || 0,
         active: true
       }
     })

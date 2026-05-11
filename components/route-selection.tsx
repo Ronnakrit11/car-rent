@@ -238,6 +238,8 @@ export function RouteSelection() {
   } | null>(null);
   const [calculatedPrice, setCalculatedPrice] = React.useState<number>(0);
   const [ratePerKm, setRatePerKm] = React.useState<number>(15);
+  const [commission, setCommission] = React.useState<number>(0);
+  const [vehiclePrices, setVehiclePrices] = React.useState<Record<string, number>>({});
   const [distanceLoading, setDistanceLoading] = React.useState(false);
 
   // API Data
@@ -514,6 +516,8 @@ export function RouteSelection() {
         setDistanceInfo(data.distance);
         setCalculatedPrice(data.calculatedPrice);
         setRatePerKm(data.ratePerKm);
+        setCommission(data.commission ?? 0);
+        setVehiclePrices(data.vehiclePrices ?? {});
       }
     } catch (error) {
       console.error("Error calculating distance:", error);
@@ -1201,10 +1205,14 @@ export function RouteSelection() {
                     <div className="text-xs text-green-600">
                       เวลาเดินทาง: {distanceInfo.durationText} | อัตรา:{" "}
                       {ratePerKm} ฿/กม.
+                      {commission > 0 && ` | com: ${commission.toLocaleString()} ฿`}
                     </div>
                   </div>
-                  <div className="text-2xl font-bold text-green-700">
-                    {calculatedPrice.toLocaleString()} ฿
+                  <div className="text-right">
+                    <div className="text-lg font-bold text-green-700">
+                      {calculatedPrice.toLocaleString()} ฿
+                    </div>
+                    <div className="text-xs text-green-600">ราคาพื้นฐาน</div>
                   </div>
                 </div>
               </div>
@@ -1214,7 +1222,7 @@ export function RouteSelection() {
               </div>
             )}
 
-            {/* Car type selection (same price for all) */}
+            {/* Car type selection with per-vehicle pricing */}
             {selectedOrigin && selectedDestination ? (
               <>
                 {[
@@ -1282,7 +1290,7 @@ export function RouteSelection() {
                       {distanceInfo && calculatedPrice > 0 && (
                         <div className="text-right">
                           <div className="text-xl font-bold text-blue-600">
-                            {calculatedPrice.toLocaleString()} ฿
+                            {(vehiclePrices[car.id] || calculatedPrice).toLocaleString()} ฿
                           </div>
                         </div>
                       )}
@@ -1402,9 +1410,9 @@ export function RouteSelection() {
                 onClick={() => {
                   setShowPriceModal(false);
 
-                  // Use distance-based calculated price
+                  // Use per-vehicle price (includes surcharge + commission) or fallback to base price
                   const selectedPrice =
-                    calculatedPrice > 0 ? calculatedPrice : 0;
+                    vehiclePrices[selectedCarType] || calculatedPrice || 0;
 
                   // Navigate to payment page with booking data
                   const paymentParams = new URLSearchParams({

@@ -175,11 +175,13 @@ export default function DashboardPage() {
   const [editingProvince, setEditingProvince] = useState<string | null>(null);
 
   // Pricing config states
-  const [pricingConfig, setPricingConfig] = useState<{ ratePerKm: number }>({
+  const [pricingConfig, setPricingConfig] = useState<{ ratePerKm: number; commission: number }>({
     ratePerKm: 15,
+    commission: 0,
   });
   const [pricingConfigLoading, setPricingConfigLoading] = useState(false);
   const [editingRatePerKm, setEditingRatePerKm] = useState<number>(15);
+  const [editingCommission, setEditingCommission] = useState<number>(0);
   const [pricingConfigSaving, setPricingConfigSaving] = useState(false);
 
   // Article states
@@ -478,6 +480,7 @@ export default function DashboardPage() {
         const data = await response.json();
         setPricingConfig(data);
         setEditingRatePerKm(data.ratePerKm);
+        setEditingCommission(data.commission ?? 0);
       }
     } catch (error) {
       console.error("Error fetching pricing config:", error);
@@ -492,7 +495,7 @@ export default function DashboardPage() {
       const response = await fetch("/api/pricing-config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ratePerKm: editingRatePerKm }),
+        body: JSON.stringify({ ratePerKm: editingRatePerKm, commission: editingCommission }),
       });
       if (response.ok) {
         const data = await response.json();
@@ -2153,17 +2156,32 @@ export default function DashboardPage() {
                   ) : (
                     <div className="space-y-6">
                       {/* Current rate display */}
-                      <div className="rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 p-6">
-                        <div className="text-center">
-                          <p className="text-sm text-green-600 mb-2">
-                            อัตราค่าบริการปัจจุบัน
-                          </p>
-                          <div className="text-5xl font-bold text-green-700">
-                            {pricingConfig.ratePerKm}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 p-6">
+                          <div className="text-center">
+                            <p className="text-sm text-green-600 mb-2">
+                              อัตราค่าบริการ
+                            </p>
+                            <div className="text-4xl font-bold text-green-700">
+                              {pricingConfig.ratePerKm}
+                            </div>
+                            <p className="text-sm text-green-600 mt-1">
+                              บาท / กิโลเมตร
+                            </p>
                           </div>
-                          <p className="text-lg text-green-600 mt-1">
-                            บาท / กิโลเมตร
-                          </p>
+                        </div>
+                        <div className="rounded-xl bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 p-6">
+                          <div className="text-center">
+                            <p className="text-sm text-purple-600 mb-2">
+                              ค่า Commission
+                            </p>
+                            <div className="text-4xl font-bold text-purple-700">
+                              {(pricingConfig.commission ?? 0).toLocaleString()}
+                            </div>
+                            <p className="text-sm text-purple-600 mt-1">
+                              บาท
+                            </p>
+                          </div>
                         </div>
                       </div>
 
@@ -2173,11 +2191,10 @@ export default function DashboardPage() {
                           วิธีคำนวณราคา
                         </h4>
                         <p className="text-sm text-blue-700">
-                          ราคา = ระยะทาง (กม.) × อัตราค่าบริการ (บาท/กม.)
+                          ราคา = (ระยะทาง × อัตรา/กม.) + ค่าบวกเพิ่มรุ่นรถ + ค่า com
                         </p>
                         <p className="text-xs text-blue-500 mt-2">
-                          ระบบจะคำนวณระยะทางอัตโนมัติจาก Google Maps
-                          เมื่อลูกค้าเลือกสถานที่ต้นทางและปลายทาง
+                          ระบบจะคำนวณระยะทางจาก Google Maps + ค่าบวกเพิ่มรุ่นรถ (ตั้งค่าได้ในจัดการประเภทรถ) + ค่า com
                         </p>
                       </div>
 
@@ -2228,34 +2245,57 @@ export default function DashboardPage() {
                         <h4 className="font-semibold text-gray-800 mb-4">
                           เปลี่ยนอัตราค่าบริการ
                         </h4>
-                        <div className="flex items-center gap-4">
-                          <div className="flex-1">
-                            <Label
-                              htmlFor="rate-per-km"
-                              className="text-sm font-medium mb-1 block"
-                            >
-                              อัตราค่าบริการ (บาท/กม.)
-                            </Label>
-                            <Input
-                              id="rate-per-km"
-                              type="number"
-                              min="0"
-                              step="0.5"
-                              value={editingRatePerKm}
-                              onChange={(e) =>
-                                setEditingRatePerKm(
-                                  parseFloat(e.target.value) || 0,
-                                )
-                              }
-                              className="text-lg font-bold"
-                            />
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                              <Label
+                                htmlFor="rate-per-km"
+                                className="text-sm font-medium mb-1 block"
+                              >
+                                อัตราค่าบริการ (บาท/กม.)
+                              </Label>
+                              <Input
+                                id="rate-per-km"
+                                type="number"
+                                min="0"
+                                step="0.5"
+                                value={editingRatePerKm}
+                                onChange={(e) =>
+                                  setEditingRatePerKm(
+                                    parseFloat(e.target.value) || 0,
+                                  )
+                                }
+                                className="text-lg font-bold"
+                              />
+                            </div>
+                            <div>
+                              <Label
+                                htmlFor="commission"
+                                className="text-sm font-medium mb-1 block"
+                              >
+                                ค่า Commission (บาท)
+                              </Label>
+                              <Input
+                                id="commission"
+                                type="number"
+                                min="0"
+                                value={editingCommission}
+                                onChange={(e) =>
+                                  setEditingCommission(
+                                    parseInt(e.target.value) || 0,
+                                  )
+                                }
+                                className="text-lg font-bold"
+                              />
+                            </div>
                           </div>
-                          <div className="pt-6">
+                          <div>
                             <Button
                               onClick={savePricingConfig}
                               disabled={
                                 pricingConfigSaving ||
-                                editingRatePerKm === pricingConfig.ratePerKm
+                                (editingRatePerKm === pricingConfig.ratePerKm &&
+                                  editingCommission === (pricingConfig.commission ?? 0))
                               }
                               className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
                             >

@@ -33,6 +33,7 @@ import {
   Loader2,
   ToggleLeft,
   ToggleRight,
+  DollarSign,
 } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 
@@ -41,6 +42,7 @@ const emptyForm = {
   passengers: 0,
   luggage: 0,
   pricePerDay: 0,
+  surcharge: 0,
 };
 
 export default function VehiclesPage() {
@@ -80,6 +82,7 @@ export default function VehiclesPage() {
       passengers: v.passengers,
       luggage: v.luggage,
       pricePerDay: v.pricePerDay,
+      surcharge: v.surcharge ?? 0,
     });
     setEditingId(v.id);
     setShowDialog(true);
@@ -219,6 +222,15 @@ export default function VehiclesPage() {
                           {v.luggage} ใบ
                         </span>
                       </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-2 text-gray-500">
+                          <DollarSign className="h-4 w-4" />
+                          <span>ค่าบวกเพิ่มรุ่นรถ</span>
+                        </div>
+                        <span className="font-semibold text-indigo-600">
+                          {(v.surcharge ?? 0).toLocaleString()} ฿
+                        </span>
+                      </div>
                       <div className="flex items-center justify-between text-sm border-t pt-2 mt-2">
                         <span className="text-gray-500">รุ่นรถในประเภทนี้</span>
                         <Badge variant="secondary">
@@ -331,6 +343,20 @@ export default function VehiclesPage() {
                 value={form.pricePerDay}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, pricePerDay: num(e.target.value) }))
+                }
+              />
+            </div>
+
+            <div>
+              <Label>ค่าบวกเพิ่มรุ่นรถ (฿)</Label>
+              <p className="text-xs text-gray-500 mt-0.5">จะถูกบวกเพิ่มจากราคาระยะทางเมื่อลูกค้าเลือกรถรุ่นนี้</p>
+              <Input
+                className="mt-1"
+                type="number"
+                min={0}
+                value={form.surcharge}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, surcharge: num(e.target.value) }))
                 }
               />
             </div>
